@@ -30,6 +30,7 @@ venv/
 *.tmp
 *.log
 reports/_preview*
+reports/rt_snapshot.json
 
 # Secrets & local credentials
 .env
