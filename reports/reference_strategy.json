@@ -1,0 +1,4556 @@
+{
+  "meta": {
+    "title": "高增长高质量 · 参考调仓策略",
+    "subtitle": "点时点（PIT）高增长高质量筛选 × 一舟轻渡_ 高成长价值先锋历史调仓规则",
+    "as_of": "2026-12-21",
+    "generated_at": "2026-12-22T16:47:02+08:00",
+    "universe_note": "研究池 = 一舟轻渡_ 两个组合历史/当前出现过的85只A股（存在明显的参考池选择偏差，不是全市场策略）。",
+    "disclaimer": "仅用于研究与策略验证，不构成投资建议、收益承诺或自动交易。"
+  },
+  "rules": {
+    "universe_size": 85,
+    "high_growth": {
+      "revenue_yoy_min": 15.0,
+      "net_profit_yoy_min": 20.0
+    },
+    "high_quality": {
+      "roe_min": 15.0,
+      "gross_margin_min": 20.0
+    },
+    "ocf_to_profit_watch": 0.6,
+    "top_n": 10,
+    "max_industry_names": 3,
+    "max_single_weight": 0.12,
+    "hold_band": [
+      0.9,
+      1.1
+    ],
+    "no_add_prior20_above": 0.2,
+    "min_amount_20d": 50000000.0,
+    "costs_bps": {
+      "commission_bps": 2.5,
+      "slippage_bps": 5.0,
+      "stamp_duty_bps_sell": 5.0
+    },
+    "risk_free_rate": 0.015,
+    "annual_turnover_definition": "Σ|交易额| / 调仓前平均权益 / 年数（含买卖双边）",
+    "schedule": "月末最后交易日收盘产生信号，下一交易日收盘执行；持有带偏离在90%–110%之外才微调，近20日涨幅>20%不追高。",
+    "rules_summary": [
+      "PIT筛选：只使用信号日之前已公告的最近一期财报（公告日 < 信号日）；高增长=营收同比≥15%且净利同比≥20%；高质量=ROE年化≥15%且毛利率≥20%。",
+      "只从PIT双重达标（GQ）且20日估算日均成交额≥0.5亿元的股票中选；按成长质量分排序，取前10，同一行业最多3只。",
+      "等权基准约10%/只，单只上限12%；若同一行业已有3只则跳过下一只。",
+      "持有带：已有GQ持仓权重在基准的90%–110%内不动；高于上沿则减回基准（涨多兑现）；低于下沿则补至基准。",
+      "不追高：若低于下沿但近20日涨幅>20%，不补仓；等回落后再评估。",
+      "退出：不再进入Top10、或PIT不再为GQ、或流动性不达标 → 目标权重0；释放资金进入新入选GQ。",
+      "月末信号、下一交易日收盘执行；成本按佣金2.5bp+滑点5bp（买卖）+印花税5bp（卖）；现金收益0；不做杠杆/做空、不自动下单。"
+    ]
+  },
+  "metrics": {
+    "strategy": {
+      "total_return": 1.0965799902229514,
+      "cagr": 0.5280528253421073,
+      "ann_vol": 0.4221400870363228,
+      "sharpe": 1.1798719828131308,
+      "sortino": 1.7890131701489347,
+      "max_drawdown": -0.4621608948093686,
+      "calmar": 1.1425735739929221,
+      "beta": 1.93327541971612,
+      "alpha": 0.4714587565135708,
+      "tracking_error": 0.30993319066899455,
+      "information_ratio": 1.562613411382298,
+      "var95": 0.04383526508493519,
+      "cvar95": 0.056745926500993464,
+      "monthly_win_rate": 0.6363636363636364,
+      "annual_turnover": 4.628745493889229
+    },
+    "csi300": {
+      "total_return": 0.025457313544916094,
+      "cagr": 0.014501748128311176,
+      "ann_vol": 0.16928061490980928,
+      "sharpe": 0.08131764615759603,
+      "sortino": 0.11061136249564489,
+      "max_drawdown": -0.22954506824569232,
+      "calmar": 0.06317603875849473,
+      "beta": null,
+      "alpha": null,
+      "tracking_error": null,
+      "information_ratio": null,
+      "var95": 0.01678078507588554,
+      "cvar95": 0.025657089393355925,
+      "monthly_win_rate": 0.5909090909090909,
+      "annual_turnover": 0.0
+    },
+    "ref_universe_ew": {
+      "total_return": 0.4428145488123332,
+      "cagr": 0.233627956654471,
+      "ann_vol": 0.2657749603827758,
+      "sharpe": 0.8674606418373146,
+      "sortino": 1.2107488144223484,
+      "max_drawdown": -0.29015562182220755,
+      "calmar": 0.8051815614919438,
+      "beta": 1.3721566908664549,
+      "alpha": 0.21166089321926973,
+      "tracking_error": 0.14370599625490538,
+      "information_ratio": 1.508523111233458,
+      "var95": 0.02796298131276669,
+      "cvar95": 0.03794636490970794,
+      "monthly_win_rate": 0.5909090909090909,
+      "annual_turnover": 1.846617838794624
+    },
+    "gq_universe_ew": {
+      "total_return": 0.5258164740680795,
+      "cagr": 0.2737868807491788,
+      "ann_vol": 0.3639900320529996,
+      "sharpe": 0.8060059321378279,
+      "sortino": 1.1655492229643292,
+      "max_drawdown": -0.4374945568930598,
+      "calmar": 0.6258063704689762,
+      "beta": 1.770784500457018,
+      "alpha": 0.26900238900591733,
+      "tracking_error": 0.24424931675434208,
+      "information_ratio": 1.1447836483014813,
+      "var95": 0.03614180490105788,
+      "cvar95": 0.05106923107747592,
+      "monthly_win_rate": 0.6363636363636364,
+      "annual_turnover": 3.3431762419404776
+    }
+  },
+  "metrics_order": [
+    "strategy",
+    "csi300",
+    "ref_universe_ew",
+    "gq_universe_ew"
+  ],
+  "equity": [
+    {
+      "date": "2025-03-03",
+      "strategy": 1.0,
+      "csi300": 1.0,
+      "ref_universe_ew": 1.0,
+      "gq_universe_ew": 1.0
+    },
+    {
+      "date": "2025-03-04",
+      "strategy": 1.00884,
+      "csi300": 0.999164,
+      "ref_universe_ew": 1.006969,
+      "gq_universe_ew": 1.006787
+    },
+    {
+      "date": "2025-03-05",
+      "strategy": 1.032532,
+      "csi300": 1.003626,
+      "ref_universe_ew": 1.015303,
+      "gq_universe_ew": 1.014821
+    },
+    {
+      "date": "2025-03-06",
+      "strategy": 1.049861,
+      "csi300": 1.017428,
+      "ref_universe_ew": 1.027985,
+      "gq_universe_ew": 1.028986
+    },
+    {
+      "date": "2025-03-07",
+      "strategy": 1.050921,
+      "csi300": 1.014283,
+      "ref_universe_ew": 1.0243,
+      "gq_universe_ew": 1.026424
+    },
+    {
+      "date": "2025-03-10",
+      "strategy": 1.047221,
+      "csi300": 1.010372,
+      "ref_universe_ew": 1.031905,
+      "gq_universe_ew": 1.029949
+    },
+    {
+      "date": "2025-03-11",
+      "strategy": 1.045962,
+      "csi300": 1.013617,
+      "ref_universe_ew": 1.02707,
+      "gq_universe_ew": 1.022729
+    },
+    {
+      "date": "2025-03-12",
+      "strategy": 1.039611,
+      "csi300": 1.009968,
+      "ref_universe_ew": 1.036327,
+      "gq_universe_ew": 1.027677
+    },
+    {
+      "date": "2025-03-13",
+      "strategy": 1.032889,
+      "csi300": 1.005943,
+      "ref_universe_ew": 1.024968,
+      "gq_universe_ew": 1.022446
+    },
+    {
+      "date": "2025-03-14",
+      "strategy": 1.073123,
+      "csi300": 1.030369,
+      "ref_universe_ew": 1.052272,
+      "gq_universe_ew": 1.05396
+    },
+    {
+      "date": "2025-03-17",
+      "strategy": 1.067481,
+      "csi300": 1.027857,
+      "ref_universe_ew": 1.052907,
+      "gq_universe_ew": 1.047503
+    },
+    {
+      "date": "2025-03-18",
+      "strategy": 1.088249,
+      "csi300": 1.030668,
+      "ref_universe_ew": 1.06464,
+      "gq_universe_ew": 1.065726
+    },
+    {
+      "date": "2025-03-19",
+      "strategy": 1.079466,
+      "csi300": 1.031298,
+      "ref_universe_ew": 1.053066,
+      "gq_universe_ew": 1.058517
+    },
+    {
+      "date": "2025-03-20",
+      "strategy": 1.078889,
+      "csi300": 1.02225,
+      "ref_universe_ew": 1.046566,
+      "gq_universe_ew": 1.053837
+    },
+    {
+      "date": "2025-03-21",
+      "strategy": 1.064651,
+      "csi300": 1.006746,
+      "ref_universe_ew": 1.028804,
+      "gq_universe_ew": 1.03801
+    },
+    {
+      "date": "2025-03-24",
+      "strategy": 1.059766,
+      "csi300": 1.011928,
+      "ref_universe_ew": 1.028178,
+      "gq_universe_ew": 1.041512
+    },
+    {
+      "date": "2025-03-25",
+      "strategy": 1.058219,
+      "csi300": 1.011272,
+      "ref_universe_ew": 1.017367,
+      "gq_universe_ew": 1.036733
+    },
+    {
+      "date": "2025-03-26",
+      "strategy": 1.053873,
+      "csi300": 1.007944,
+      "ref_universe_ew": 1.016179,
+      "gq_universe_ew": 1.03359
+    },
+    {
+      "date": "2025-03-27",
+      "strategy": 1.065432,
+      "csi300": 1.0113,
+      "ref_universe_ew": 1.016591,
+      "gq_universe_ew": 1.037518
+    },
+    {
+      "date": "2025-03-28",
+      "strategy": 1.077388,
+      "csi300": 1.006866,
+      "ref_universe_ew": 1.006728,
+      "gq_universe_ew": 1.036738
+    },
+    {
+      "date": "2025-03-31",
+      "strategy": 1.083088,
+      "csi300": 0.999702,
+      "ref_universe_ew": 0.997673,
+      "gq_universe_ew": 1.035199
+    },
+    {
+      "date": "2025-04-01",
+      "strategy": 1.097008,
+      "csi300": 0.999797,
+      "ref_universe_ew": 0.999647,
+      "gq_universe_ew": 1.045037
+    },
+    {
+      "date": "2025-04-02",
+      "strategy": 1.101139,
+      "csi300": 0.998951,
+      "ref_universe_ew": 1.003623,
+      "gq_universe_ew": 1.050847
+    },
+    {
+      "date": "2025-04-03",
+      "strategy": 1.07146,
+      "csi300": 0.993064,
+      "ref_universe_ew": 0.975572,
+      "gq_universe_ew": 1.006546
+    },
+    {
+      "date": "2025-04-07",
+      "strategy": 0.964221,
+      "csi300": 0.923098,
+      "ref_universe_ew": 0.867115,
+      "gq_universe_ew": 0.888249
+    },
+    {
+      "date": "2025-04-08",
+      "strategy": 0.960953,
+      "csi300": 0.938868,
+      "ref_universe_ew": 0.860037,
+      "gq_universe_ew": 0.872649
+    },
+    {
+      "date": "2025-04-09",
+      "strategy": 0.974959,
+      "csi300": 0.948134,
+      "ref_universe_ew": 0.874422,
+      "gq_universe_ew": 0.87847
+    },
+    {
+      "date": "2025-04-10",
+      "strategy": 1.011306,
+      "csi300": 0.960563,
+      "ref_universe_ew": 0.911154,
+      "gq_universe_ew": 0.925707
+    },
+    {
+      "date": "2025-04-11",
+      "strategy": 1.030939,
+      "csi300": 0.964523,
+      "ref_universe_ew": 0.922043,
+      "gq_universe_ew": 0.936622
+    },
+    {
+      "date": "2025-04-14",
+      "strategy": 1.065987,
+      "csi300": 0.96674,
+      "ref_universe_ew": 0.936319,
+      "gq_universe_ew": 0.953529
+    },
+    {
+      "date": "2025-04-15",
+      "strategy": 1.068167,
+      "csi300": 0.967278,
+      "ref_universe_ew": 0.931149,
+      "gq_universe_ew": 0.951837
+    },
+    {
+      "date": "2025-04-16",
+      "strategy": 1.072594,
+      "csi300": 0.970258,
+      "ref_universe_ew": 0.922553,
+      "gq_universe_ew": 0.941134
+    },
+    {
+      "date": "2025-04-17",
+      "strategy": 1.064679,
+      "csi300": 0.970104,
+      "ref_universe_ew": 0.921208,
+      "gq_universe_ew": 0.93826
+    },
+    {
+      "date": "2025-04-18",
+      "strategy": 1.051733,
+      "csi300": 0.970181,
+      "ref_universe_ew": 0.919475,
+      "gq_universe_ew": 0.938951
+    },
+    {
+      "date": "2025-04-21",
+      "strategy": 1.087941,
+      "csi300": 0.97336,
+      "ref_universe_ew": 0.944623,
+      "gq_universe_ew": 0.969777
+    },
+    {
+      "date": "2025-04-22",
+      "strategy": 1.101085,
+      "csi300": 0.973121,
+      "ref_universe_ew": 0.94293,
+      "gq_universe_ew": 0.967603
+    },
+    {
+      "date": "2025-04-23",
+      "strategy": 1.087994,
+      "csi300": 0.973874,
+      "ref_universe_ew": 0.958192,
+      "gq_universe_ew": 0.985754
+    },
+    {
+      "date": "2025-04-24",
+      "strategy": 1.082506,
+      "csi300": 0.973226,
+      "ref_universe_ew": 0.951062,
+      "gq_universe_ew": 0.984228
+    },
+    {
+      "date": "2025-04-25",
+      "strategy": 1.076308,
+      "csi300": 0.973902,
+      "ref_universe_ew": 0.957472,
+      "gq_universe_ew": 0.990707
+    },
+    {
+      "date": "2025-04-28",
+      "strategy": 1.073865,
+      "csi300": 0.972521,
+      "ref_universe_ew": 0.948889,
+      "gq_universe_ew": 0.981136
+    },
+    {
+      "date": "2025-04-29",
+      "strategy": 1.079289,
+      "csi300": 0.970839,
+      "ref_universe_ew": 0.951578,
+      "gq_universe_ew": 0.979297
+    },
+    {
+      "date": "2025-04-30",
+      "strategy": 1.088635,
+      "csi300": 0.96968,
+      "ref_universe_ew": 0.954798,
+      "gq_universe_ew": 0.983502
+    },
+    {
+      "date": "2025-05-06",
+      "strategy": 1.099649,
+      "csi300": 0.979444,
+      "ref_universe_ew": 0.977622,
+      "gq_universe_ew": 1.001227
+    },
+    {
+      "date": "2025-05-07",
+      "strategy": 1.099451,
+      "csi300": 0.985382,
+      "ref_universe_ew": 0.981953,
+      "gq_universe_ew": 1.002487
+    },
+    {
+      "date": "2025-05-08",
+      "strategy": 1.126548,
+      "csi300": 0.990852,
+      "ref_universe_ew": 0.994844,
+      "gq_universe_ew": 1.02248
+    },
+    {
+      "date": "2025-05-09",
+      "strategy": 1.115592,
+      "csi300": 0.989119,
+      "ref_universe_ew": 0.983027,
+      "gq_universe_ew": 1.014506
+    },
+    {
+      "date": "2025-05-12",
+      "strategy": 1.127806,
+      "csi300": 1.00055,
+      "ref_universe_ew": 1.000729,
+      "gq_universe_ew": 1.034252
+    },
+    {
+      "date": "2025-05-13",
+      "strategy": 1.127286,
+      "csi300": 1.002003,
+      "ref_universe_ew": 0.998811,
+      "gq_universe_ew": 1.035013
+    },
+    {
+      "date": "2025-05-14",
+      "strategy": 1.144005,
+      "csi300": 1.014078,
+      "ref_universe_ew": 1.002916,
+      "gq_universe_ew": 1.044358
+    },
+    {
+      "date": "2025-05-15",
+      "strategy": 1.118065,
+      "csi300": 1.004817,
+      "ref_universe_ew": 0.987926,
+      "gq_universe_ew": 1.022856
+    },
+    {
+      "date": "2025-05-16",
+      "strategy": 1.129834,
+      "csi300": 1.000159,
+      "ref_universe_ew": 0.99317,
+      "gq_universe_ew": 1.034365
+    },
+    {
+      "date": "2025-05-19",
+      "strategy": 1.111808,
+      "csi300": 0.997089,
+      "ref_universe_ew": 0.991773,
+      "gq_universe_ew": 1.024923
+    },
+    {
+      "date": "2025-05-20",
+      "strategy": 1.122611,
+      "csi300": 1.002495,
+      "ref_universe_ew": 0.997662,
+      "gq_universe_ew": 1.036768
+    },
+    {
+      "date": "2025-05-21",
+      "strategy": 1.128852,
+      "csi300": 1.007178,
+      "ref_universe_ew": 0.997758,
+      "gq_universe_ew": 1.043942
+    },
+    {
+      "date": "2025-05-22",
+      "strategy": 1.122018,
+      "csi300": 1.006532,
+      "ref_universe_ew": 0.987043,
+      "gq_universe_ew": 1.03381
+    },
+    {
+      "date": "2025-05-23",
+      "strategy": 1.121942,
+      "csi300": 0.998406,
+      "ref_universe_ew": 0.980384,
+      "gq_universe_ew": 1.031948
+    },
+    {
+      "date": "2025-05-26",
+      "strategy": 1.121108,
+      "csi300": 0.992707,
+      "ref_universe_ew": 0.98201,
+      "gq_universe_ew": 1.029721
+    },
+    {
+      "date": "2025-05-27",
+      "strategy": 1.102162,
+      "csi300": 0.987381,
+      "ref_universe_ew": 0.970436,
+      "gq_universe_ew": 1.010985
+    },
+    {
+      "date": "2025-05-28",
+      "strategy": 1.121714,
+      "csi300": 0.986568,
+      "ref_universe_ew": 0.977492,
+      "gq_universe_ew": 1.025933
+    },
+    {
+      "date": "2025-05-29",
+      "strategy": 1.152315,
+      "csi300": 0.992344,
+      "ref_universe_ew": 0.994421,
+      "gq_universe_ew": 1.046077
+    },
+    {
+      "date": "2025-05-30",
+      "strategy": 1.158247,
+      "csi300": 0.987594,
+      "ref_universe_ew": 0.981453,
+      "gq_universe_ew": 1.04125
+    },
+    {
+      "date": "2025-06-03",
+      "strategy": 1.14961,
+      "csi300": 0.990624,
+      "ref_universe_ew": 0.981248,
+      "gq_universe_ew": 1.041985
+    },
+    {
+      "date": "2025-06-04",
+      "strategy": 1.197494,
+      "csi300": 0.994926,
+      "ref_universe_ew": 0.998232,
+      "gq_universe_ew": 1.073098
+    },
+    {
+      "date": "2025-06-05",
+      "strategy": 1.249785,
+      "csi300": 0.997194,
+      "ref_universe_ew": 1.013357,
+      "gq_universe_ew": 1.10156
+    },
+    {
+      "date": "2025-06-06",
+      "strategy": 1.274325,
+      "csi300": 0.996274,
+      "ref_universe_ew": 1.015949,
+      "gq_universe_ew": 1.110372
+    },
+    {
+      "date": "2025-06-09",
+      "strategy": 1.302444,
+      "csi300": 0.999172,
+      "ref_universe_ew": 1.027826,
+      "gq_universe_ew": 1.130054
+    },
+    {
+      "date": "2025-06-10",
+      "strategy": 1.308184,
+      "csi300": 0.994085,
+      "ref_universe_ew": 1.026332,
+      "gq_universe_ew": 1.13231
+    },
+    {
+      "date": "2025-06-11",
+      "strategy": 1.31322,
+      "csi300": 1.001584,
+      "ref_universe_ew": 1.033609,
+      "gq_universe_ew": 1.143871
+    },
+    {
+      "date": "2025-06-12",
+      "strategy": 1.340964,
+      "csi300": 1.000959,
+      "ref_universe_ew": 1.042003,
+      "gq_universe_ew": 1.164461
+    },
+    {
+      "date": "2025-06-13",
+      "strategy": 1.335031,
+      "csi300": 0.993753,
+      "ref_universe_ew": 1.029243,
+      "gq_universe_ew": 1.155175
+    },
+    {
+      "date": "2025-06-16",
+      "strategy": 1.372671,
+      "csi300": 0.996227,
+      "ref_universe_ew": 1.0349,
+      "gq_universe_ew": 1.165004
+    },
+    {
+      "date": "2025-06-17",
+      "strategy": 1.360863,
+      "csi300": 0.995348,
+      "ref_universe_ew": 1.031051,
+      "gq_universe_ew": 1.155367
+    },
+    {
+      "date": "2025-06-18",
+      "strategy": 1.413941,
+      "csi300": 0.996528,
+      "ref_universe_ew": 1.041209,
+      "gq_universe_ew": 1.182357
+    },
+    {
+      "date": "2025-06-19",
+      "strategy": 1.401434,
+      "csi300": 0.98833,
+      "ref_universe_ew": 1.030878,
+      "gq_universe_ew": 1.170658
+    },
+    {
+      "date": "2025-06-20",
+      "strategy": 1.379363,
+      "csi300": 0.989243,
+      "ref_universe_ew": 1.022602,
+      "gq_universe_ew": 1.157499
+    },
+    {
+      "date": "2025-06-23",
+      "strategy": 1.369316,
+      "csi300": 0.992138,
+      "ref_universe_ew": 1.024719,
+      "gq_universe_ew": 1.147492
+    },
+    {
+      "date": "2025-06-24",
+      "strategy": 1.369799,
+      "csi300": 1.004002,
+      "ref_universe_ew": 1.039847,
+      "gq_universe_ew": 1.153885
+    },
+    {
+      "date": "2025-06-25",
+      "strategy": 1.388383,
+      "csi300": 1.018413,
+      "ref_universe_ew": 1.050222,
+      "gq_universe_ew": 1.165134
+    },
+    {
+      "date": "2025-06-26",
+      "strategy": 1.404211,
+      "csi300": 1.0148,
+      "ref_universe_ew": 1.0495,
+      "gq_universe_ew": 1.170235
+    },
+    {
+      "date": "2025-06-27",
+      "strategy": 1.442798,
+      "csi300": 1.008561,
+      "ref_universe_ew": 1.06129,
+      "gq_universe_ew": 1.194167
+    },
+    {
+      "date": "2025-06-30",
+      "strategy": 1.466538,
+      "csi300": 1.012244,
+      "ref_universe_ew": 1.07723,
+      "gq_universe_ew": 1.212045
+    },
+    {
+      "date": "2025-07-01",
+      "strategy": 1.485386,
+      "csi300": 1.013962,
+      "ref_universe_ew": 1.08014,
+      "gq_universe_ew": 1.223776
+    },
+    {
+      "date": "2025-07-02",
+      "strategy": 1.454657,
+      "csi300": 1.014198,
+      "ref_universe_ew": 1.069319,
+      "gq_universe_ew": 1.204118
+    },
+    {
+      "date": "2025-07-03",
+      "strategy": 1.495749,
+      "csi300": 1.020471,
+      "ref_universe_ew": 1.082593,
+      "gq_universe_ew": 1.234137
+    },
+    {
+      "date": "2025-07-04",
+      "strategy": 1.490552,
+      "csi300": 1.024105,
+      "ref_universe_ew": 1.079334,
+      "gq_universe_ew": 1.227995
+    },
+    {
+      "date": "2025-07-07",
+      "strategy": 1.481621,
+      "csi300": 1.019725,
+      "ref_universe_ew": 1.074016,
+      "gq_universe_ew": 1.220687
+    },
+    {
+      "date": "2025-07-08",
+      "strategy": 1.552325,
+      "csi300": 1.028284,
+      "ref_universe_ew": 1.095025,
+      "gq_universe_ew": 1.257928
+    },
+    {
+      "date": "2025-07-09",
+      "strategy": 1.533774,
+      "csi300": 1.026471,
+      "ref_universe_ew": 1.089156,
+      "gq_universe_ew": 1.253384
+    },
+    {
+      "date": "2025-07-10",
+      "strategy": 1.538653,
+      "csi300": 1.031259,
+      "ref_universe_ew": 1.090487,
+      "gq_universe_ew": 1.247604
+    },
+    {
+      "date": "2025-07-11",
+      "strategy": 1.540074,
+      "csi300": 1.032491,
+      "ref_universe_ew": 1.090468,
+      "gq_universe_ew": 1.244464
+    },
+    {
+      "date": "2025-07-14",
+      "strategy": 1.55834,
+      "csi300": 1.033226,
+      "ref_universe_ew": 1.095184,
+      "gq_universe_ew": 1.251412
+    },
+    {
+      "date": "2025-07-15",
+      "strategy": 1.664115,
+      "csi300": 1.033584,
+      "ref_universe_ew": 1.105619,
+      "gq_universe_ew": 1.300564
+    },
+    {
+      "date": "2025-07-16",
+      "strategy": 1.636764,
+      "csi300": 1.030534,
+      "ref_universe_ew": 1.102995,
+      "gq_universe_ew": 1.286405
+    },
+    {
+      "date": "2025-07-17",
+      "strategy": 1.694223,
+      "csi300": 1.037552,
+      "ref_universe_ew": 1.123355,
+      "gq_universe_ew": 1.311553
+    },
+    {
+      "date": "2025-07-18",
+      "strategy": 1.678877,
+      "csi300": 1.04374,
+      "ref_universe_ew": 1.122572,
+      "gq_universe_ew": 1.299657
+    },
+    {
+      "date": "2025-07-21",
+      "strategy": 1.668367,
+      "csi300": 1.050699,
+      "ref_universe_ew": 1.131303,
+      "gq_universe_ew": 1.301567
+    },
+    {
+      "date": "2025-07-22",
+      "strategy": 1.689153,
+      "csi300": 1.059275,
+      "ref_universe_ew": 1.139483,
+      "gq_universe_ew": 1.312637
+    },
+    {
+      "date": "2025-07-23",
+      "strategy": 1.693622,
+      "csi300": 1.059484,
+      "ref_universe_ew": 1.134687,
+      "gq_universe_ew": 1.312311
+    },
+    {
+      "date": "2025-07-24",
+      "strategy": 1.681216,
+      "csi300": 1.067011,
+      "ref_universe_ew": 1.143859,
+      "gq_universe_ew": 1.3111
+    },
+    {
+      "date": "2025-07-25",
+      "strategy": 1.674454,
+      "csi300": 1.061384,
+      "ref_universe_ew": 1.144396,
+      "gq_universe_ew": 1.310384
+    },
+    {
+      "date": "2025-07-28",
+      "strategy": 1.734593,
+      "csi300": 1.063611,
+      "ref_universe_ew": 1.151348,
+      "gq_universe_ew": 1.329524
+    },
+    {
+      "date": "2025-07-29",
+      "strategy": 1.803166,
+      "csi300": 1.067777,
+      "ref_universe_ew": 1.164367,
+      "gq_universe_ew": 1.360681
+    },
+    {
+      "date": "2025-07-30",
+      "strategy": 1.804067,
+      "csi300": 1.067577,
+      "ref_universe_ew": 1.158803,
+      "gq_universe_ew": 1.357743
+    },
+    {
+      "date": "2025-07-31",
+      "strategy": 1.787578,
+      "csi300": 1.048122,
+      "ref_universe_ew": 1.148467,
+      "gq_universe_ew": 1.342621
+    },
+    {
+      "date": "2025-08-01",
+      "strategy": 1.773111,
+      "csi300": 1.042809,
+      "ref_universe_ew": 1.150137,
+      "gq_universe_ew": 1.337667
+    },
+    {
+      "date": "2025-08-04",
+      "strategy": 1.794391,
+      "csi300": 1.046864,
+      "ref_universe_ew": 1.162468,
+      "gq_universe_ew": 1.350784
+    },
+    {
+      "date": "2025-08-05",
+      "strategy": 1.808194,
+      "csi300": 1.055287,
+      "ref_universe_ew": 1.169773,
+      "gq_universe_ew": 1.360378
+    },
+    {
+      "date": "2025-08-06",
+      "strategy": 1.825414,
+      "csi300": 1.057869,
+      "ref_universe_ew": 1.180523,
+      "gq_universe_ew": 1.375079
+    },
+    {
+      "date": "2025-08-07",
+      "strategy": 1.813908,
+      "csi300": 1.058172,
+      "ref_universe_ew": 1.178584,
+      "gq_universe_ew": 1.370748
+    },
+    {
+      "date": "2025-08-08",
+      "strategy": 1.818103,
+      "csi300": 1.055677,
+      "ref_universe_ew": 1.174938,
+      "gq_universe_ew": 1.373692
+    },
+    {
+      "date": "2025-08-11",
+      "strategy": 1.836454,
+      "csi300": 1.060188,
+      "ref_universe_ew": 1.189475,
+      "gq_universe_ew": 1.383229
+    },
+    {
+      "date": "2025-08-12",
+      "strategy": 1.890684,
+      "csi300": 1.065671,
+      "ref_universe_ew": 1.202997,
+      "gq_universe_ew": 1.415646
+    },
+    {
+      "date": "2025-08-13",
+      "strategy": 2.010423,
+      "csi300": 1.074093,
+      "ref_universe_ew": 1.228651,
+      "gq_universe_ew": 1.47325
+    },
+    {
+      "date": "2025-08-14",
+      "strategy": 1.972806,
+      "csi300": 1.073252,
+      "ref_universe_ew": 1.208181,
+      "gq_universe_ew": 1.449855
+    },
+    {
+      "date": "2025-08-15",
+      "strategy": 1.974243,
+      "csi300": 1.080721,
+      "ref_universe_ew": 1.233089,
+      "gq_universe_ew": 1.463755
+    },
+    {
+      "date": "2025-08-18",
+      "strategy": 2.009853,
+      "csi300": 1.090251,
+      "ref_universe_ew": 1.253811,
+      "gq_universe_ew": 1.480222
+    },
+    {
+      "date": "2025-08-19",
+      "strategy": 2.045768,
+      "csi300": 1.086126,
+      "ref_universe_ew": 1.259703,
+      "gq_universe_ew": 1.502742
+    },
+    {
+      "date": "2025-08-20",
+      "strategy": 2.023027,
+      "csi300": 1.098478,
+      "ref_universe_ew": 1.272115,
+      "gq_universe_ew": 1.507897
+    },
+    {
+      "date": "2025-08-21",
+      "strategy": 1.991639,
+      "csi300": 1.102765,
+      "ref_universe_ew": 1.265595,
+      "gq_universe_ew": 1.495855
+    },
+    {
+      "date": "2025-08-22",
+      "strategy": 2.053717,
+      "csi300": 1.125893,
+      "ref_universe_ew": 1.293466,
+      "gq_universe_ew": 1.521903
+    },
+    {
+      "date": "2025-08-25",
+      "strategy": 2.175839,
+      "csi300": 1.149352,
+      "ref_universe_ew": 1.324363,
+      "gq_universe_ew": 1.573041
+    },
+    {
+      "date": "2025-08-26",
+      "strategy": 2.12311,
+      "csi300": 1.145075,
+      "ref_universe_ew": 1.328024,
+      "gq_universe_ew": 1.564105
+    },
+    {
+      "date": "2025-08-27",
+      "strategy": 2.181142,
+      "csi300": 1.127983,
+      "ref_universe_ew": 1.320338,
+      "gq_universe_ew": 1.574998
+    },
+    {
+      "date": "2025-08-28",
+      "strategy": 2.357517,
+      "csi300": 1.147953,
+      "ref_universe_ew": 1.358425,
+      "gq_universe_ew": 1.659097
+    },
+    {
+      "date": "2025-08-29",
+      "strategy": 2.403194,
+      "csi300": 1.156434,
+      "ref_universe_ew": 1.376385,
+      "gq_universe_ew": 1.702743
+    },
+    {
+      "date": "2025-09-01",
+      "strategy": 2.519467,
+      "csi300": 1.163365,
+      "ref_universe_ew": 1.410397,
+      "gq_universe_ew": 1.757924
+    },
+    {
+      "date": "2025-09-02",
+      "strategy": 2.408439,
+      "csi300": 1.154812,
+      "ref_universe_ew": 1.383526,
+      "gq_universe_ew": 1.7106
+    },
+    {
+      "date": "2025-09-03",
+      "strategy": 2.418738,
+      "csi300": 1.146937,
+      "ref_universe_ew": 1.381322,
+      "gq_universe_ew": 1.718974
+    },
+    {
+      "date": "2025-09-04",
+      "strategy": 2.222924,
+      "csi300": 1.122603,
+      "ref_universe_ew": 1.337112,
+      "gq_universe_ew": 1.641006
+    },
+    {
+      "date": "2025-09-05",
+      "strategy": 2.36334,
+      "csi300": 1.147063,
+      "ref_universe_ew": 1.384505,
+      "gq_universe_ew": 1.732839
+    },
+    {
+      "date": "2025-09-08",
+      "strategy": 2.273546,
+      "csi300": 1.148927,
+      "ref_universe_ew": 1.390792,
+      "gq_universe_ew": 1.707619
+    },
+    {
+      "date": "2025-09-09",
+      "strategy": 2.288627,
+      "csi300": 1.140875,
+      "ref_universe_ew": 1.376353,
+      "gq_universe_ew": 1.696951
+    },
+    {
+      "date": "2025-09-10",
+      "strategy": 2.347191,
+      "csi300": 1.143216,
+      "ref_universe_ew": 1.383071,
+      "gq_universe_ew": 1.713813
+    },
+    {
+      "date": "2025-09-11",
+      "strategy": 2.494181,
+      "csi300": 1.169619,
+      "ref_universe_ew": 1.432494,
+      "gq_universe_ew": 1.802567
+    },
+    {
+      "date": "2025-09-12",
+      "strategy": 2.474567,
+      "csi300": 1.162925,
+      "ref_universe_ew": 1.429458,
+      "gq_universe_ew": 1.786489
+    },
+    {
+      "date": "2025-09-15",
+      "strategy": 2.419724,
+      "csi300": 1.16577,
+      "ref_universe_ew": 1.42535,
+      "gq_universe_ew": 1.766613
+    },
+    {
+      "date": "2025-09-16",
+      "strategy": 2.441623,
+      "csi300": 1.16327,
+      "ref_universe_ew": 1.450214,
+      "gq_universe_ew": 1.793281
+    },
+    {
+      "date": "2025-09-17",
+      "strategy": 2.434033,
+      "csi300": 1.170388,
+      "ref_universe_ew": 1.461472,
+      "gq_universe_ew": 1.809269
+    },
+    {
+      "date": "2025-09-18",
+      "strategy": 2.406706,
+      "csi300": 1.156781,
+      "ref_universe_ew": 1.453877,
+      "gq_universe_ew": 1.804792
+    },
+    {
+      "date": "2025-09-19",
+      "strategy": 2.415797,
+      "csi300": 1.157761,
+      "ref_universe_ew": 1.448872,
+      "gq_universe_ew": 1.79777
+    },
+    {
+      "date": "2025-09-22",
+      "strategy": 2.415357,
+      "csi300": 1.163082,
+      "ref_universe_ew": 1.454558,
+      "gq_universe_ew": 1.797602
+    },
+    {
+      "date": "2025-09-23",
+      "strategy": 2.416049,
+      "csi300": 1.162354,
+      "ref_universe_ew": 1.451687,
+      "gq_universe_ew": 1.82648
+    },
+    {
+      "date": "2025-09-24",
+      "strategy": 2.401341,
+      "csi300": 1.174259,
+      "ref_universe_ew": 1.469763,
+      "gq_universe_ew": 1.842548
+    },
+    {
+      "date": "2025-09-25",
+      "strategy": 2.425479,
+      "csi300": 1.18131,
+      "ref_universe_ew": 1.479727,
+      "gq_universe_ew": 1.866566
+    },
+    {
+      "date": "2025-09-26",
+      "strategy": 2.364029,
+      "csi300": 1.170139,
+      "ref_universe_ew": 1.44874,
+      "gq_universe_ew": 1.821295
+    },
+    {
+      "date": "2025-09-29",
+      "strategy": 2.395363,
+      "csi300": 1.188141,
+      "ref_universe_ew": 1.476223,
+      "gq_universe_ew": 1.848569
+    },
+    {
+      "date": "2025-09-30",
+      "strategy": 2.397785,
+      "csi300": 1.193449,
+      "ref_universe_ew": 1.497943,
+      "gq_universe_ew": 1.859929
+    },
+    {
+      "date": "2025-10-09",
+      "strategy": 2.41843,
+      "csi300": 1.21114,
+      "ref_universe_ew": 1.516142,
+      "gq_universe_ew": 1.871382
+    },
+    {
+      "date": "2025-10-10",
+      "strategy": 2.338094,
+      "csi300": 1.187313,
+      "ref_universe_ew": 1.482101,
+      "gq_universe_ew": 1.813836
+    },
+    {
+      "date": "2025-10-13",
+      "strategy": 2.31632,
+      "csi300": 1.181436,
+      "ref_universe_ew": 1.46794,
+      "gq_universe_ew": 1.780236
+    },
+    {
+      "date": "2025-10-14",
+      "strategy": 2.223464,
+      "csi300": 1.167313,
+      "ref_universe_ew": 1.421545,
+      "gq_universe_ew": 1.715949
+    },
+    {
+      "date": "2025-10-15",
+      "strategy": 2.294547,
+      "csi300": 1.184602,
+      "ref_universe_ew": 1.450649,
+      "gq_universe_ew": 1.772084
+    },
+    {
+      "date": "2025-10-16",
+      "strategy": 2.270588,
+      "csi300": 1.187722,
+      "ref_universe_ew": 1.436885,
+      "gq_universe_ew": 1.770408
+    },
+    {
+      "date": "2025-10-17",
+      "strategy": 2.204681,
+      "csi300": 1.160927,
+      "ref_universe_ew": 1.391711,
+      "gq_universe_ew": 1.716652
+    },
+    {
+      "date": "2025-10-20",
+      "strategy": 2.241011,
+      "csi300": 1.167097,
+      "ref_universe_ew": 1.412505,
+      "gq_universe_ew": 1.750368
+    },
+    {
+      "date": "2025-10-21",
+      "strategy": 2.332319,
+      "csi300": 1.185008,
+      "ref_universe_ew": 1.448573,
+      "gq_universe_ew": 1.804186
+    },
+    {
+      "date": "2025-10-22",
+      "strategy": 2.334677,
+      "csi300": 1.181074,
+      "ref_universe_ew": 1.442232,
+      "gq_universe_ew": 1.80012
+    },
+    {
+      "date": "2025-10-23",
+      "strategy": 2.319931,
+      "csi300": 1.184615,
+      "ref_universe_ew": 1.438528,
+      "gq_universe_ew": 1.791496
+    },
+    {
+      "date": "2025-10-24",
+      "strategy": 2.427857,
+      "csi300": 1.19859,
+      "ref_universe_ew": 1.467883,
+      "gq_universe_ew": 1.854953
+    },
+    {
+      "date": "2025-10-27",
+      "strategy": 2.553913,
+      "csi300": 1.212821,
+      "ref_universe_ew": 1.491339,
+      "gq_universe_ew": 1.910968
+    },
+    {
+      "date": "2025-10-28",
+      "strategy": 2.528289,
+      "csi300": 1.206637,
+      "ref_universe_ew": 1.488344,
+      "gq_universe_ew": 1.918304
+    },
+    {
+      "date": "2025-10-29",
+      "strategy": 2.554051,
+      "csi300": 1.221005,
+      "ref_universe_ew": 1.512737,
+      "gq_universe_ew": 1.954658
+    },
+    {
+      "date": "2025-10-30",
+      "strategy": 2.442116,
+      "csi300": 1.21125,
+      "ref_universe_ew": 1.486255,
+      "gq_universe_ew": 1.892528
+    },
+    {
+      "date": "2025-10-31",
+      "strategy": 2.346589,
+      "csi300": 1.193444,
+      "ref_universe_ew": 1.474822,
+      "gq_universe_ew": 1.838305
+    },
+    {
+      "date": "2025-11-03",
+      "strategy": 2.320109,
+      "csi300": 1.196717,
+      "ref_universe_ew": 1.473979,
+      "gq_universe_ew": 1.833237
+    },
+    {
+      "date": "2025-11-04",
+      "strategy": 2.282368,
+      "csi300": 1.187794,
+      "ref_universe_ew": 1.443282,
+      "gq_universe_ew": 1.79979
+    },
+    {
+      "date": "2025-11-05",
+      "strategy": 2.285821,
+      "csi300": 1.189995,
+      "ref_universe_ew": 1.445855,
+      "gq_universe_ew": 1.803628
+    },
+    {
+      "date": "2025-11-06",
+      "strategy": 2.350623,
+      "csi300": 1.207004,
+      "ref_universe_ew": 1.474487,
+      "gq_universe_ew": 1.847452
+    },
+    {
+      "date": "2025-11-07",
+      "strategy": 2.36232,
+      "csi300": 1.203247,
+      "ref_universe_ew": 1.466732,
+      "gq_universe_ew": 1.836764
+    },
+    {
+      "date": "2025-11-10",
+      "strategy": 2.353699,
+      "csi300": 1.207429,
+      "ref_universe_ew": 1.466824,
+      "gq_universe_ew": 1.815976
+    },
+    {
+      "date": "2025-11-11",
+      "strategy": 2.306385,
+      "csi300": 1.196401,
+      "ref_universe_ew": 1.453813,
+      "gq_universe_ew": 1.788063
+    },
+    {
+      "date": "2025-11-12",
+      "strategy": 2.310022,
+      "csi300": 1.194791,
+      "ref_universe_ew": 1.445863,
+      "gq_universe_ew": 1.776275
+    },
+    {
+      "date": "2025-11-13",
+      "strategy": 2.31011,
+      "csi300": 1.209234,
+      "ref_universe_ew": 1.46781,
+      "gq_universe_ew": 1.779977
+    },
+    {
+      "date": "2025-11-14",
+      "strategy": 2.243717,
+      "csi300": 1.190221,
+      "ref_universe_ew": 1.442397,
+      "gq_universe_ew": 1.735452
+    },
+    {
+      "date": "2025-11-17",
+      "strategy": 2.217263,
+      "csi300": 1.182483,
+      "ref_universe_ew": 1.44166,
+      "gq_universe_ew": 1.720679
+    },
+    {
+      "date": "2025-11-18",
+      "strategy": 2.201783,
+      "csi300": 1.174804,
+      "ref_universe_ew": 1.424873,
+      "gq_universe_ew": 1.70401
+    },
+    {
+      "date": "2025-11-19",
+      "strategy": 2.242044,
+      "csi300": 1.179973,
+      "ref_universe_ew": 1.426035,
+      "gq_universe_ew": 1.728366
+    },
+    {
+      "date": "2025-11-20",
+      "strategy": 2.276543,
+      "csi300": 1.173971,
+      "ref_universe_ew": 1.41781,
+      "gq_universe_ew": 1.736411
+    },
+    {
+      "date": "2025-11-21",
+      "strategy": 2.182905,
+      "csi300": 1.145337,
+      "ref_universe_ew": 1.367748,
+      "gq_universe_ew": 1.679332
+    },
+    {
+      "date": "2025-11-24",
+      "strategy": 2.163969,
+      "csi300": 1.143908,
+      "ref_universe_ew": 1.379121,
+      "gq_universe_ew": 1.675748
+    },
+    {
+      "date": "2025-11-25",
+      "strategy": 2.234349,
+      "csi300": 1.154799,
+      "ref_universe_ew": 1.407128,
+      "gq_universe_ew": 1.723238
+    },
+    {
+      "date": "2025-11-26",
+      "strategy": 2.342172,
+      "csi300": 1.161801,
+      "ref_universe_ew": 1.422153,
+      "gq_universe_ew": 1.778161
+    },
+    {
+      "date": "2025-11-27",
+      "strategy": 2.329381,
+      "csi300": 1.161228,
+      "ref_universe_ew": 1.418715,
+      "gq_universe_ew": 1.779328
+    },
+    {
+      "date": "2025-11-28",
+      "strategy": 2.345136,
+      "csi300": 1.164124,
+      "ref_universe_ew": 1.431173,
+      "gq_universe_ew": 1.792812
+    },
+    {
+      "date": "2025-12-01",
+      "strategy": 2.377649,
+      "csi300": 1.176938,
+      "ref_universe_ew": 1.449559,
+      "gq_universe_ew": 1.811233
+    },
+    {
+      "date": "2025-12-02",
+      "strategy": 2.37387,
+      "csi300": 1.17124,
+      "ref_universe_ew": 1.433519,
+      "gq_universe_ew": 1.793697
+    },
+    {
+      "date": "2025-12-03",
+      "strategy": 2.393004,
+      "csi300": 1.165253,
+      "ref_universe_ew": 1.426652,
+      "gq_universe_ew": 1.806444
+    },
+    {
+      "date": "2025-12-04",
+      "strategy": 2.439036,
+      "csi300": 1.169244,
+      "ref_universe_ew": 1.432142,
+      "gq_universe_ew": 1.831119
+    },
+    {
+      "date": "2025-12-05",
+      "strategy": 2.453769,
+      "csi300": 1.179009,
+      "ref_universe_ew": 1.448899,
+      "gq_universe_ew": 1.854924
+    },
+    {
+      "date": "2025-12-08",
+      "strategy": 2.550235,
+      "csi300": 1.188578,
+      "ref_universe_ew": 1.477059,
+      "gq_universe_ew": 1.906073
+    },
+    {
+      "date": "2025-12-09",
+      "strategy": 2.610662,
+      "csi300": 1.182527,
+      "ref_universe_ew": 1.478554,
+      "gq_universe_ew": 1.932562
+    },
+    {
+      "date": "2025-12-10",
+      "strategy": 2.61419,
+      "csi300": 1.180883,
+      "ref_universe_ew": 1.493147,
+      "gq_universe_ew": 1.941989
+    },
+    {
+      "date": "2025-12-11",
+      "strategy": 2.557937,
+      "csi300": 1.170687,
+      "ref_universe_ew": 1.471624,
+      "gq_universe_ew": 1.901391
+    },
+    {
+      "date": "2025-12-12",
+      "strategy": 2.579628,
+      "csi300": 1.178085,
+      "ref_universe_ew": 1.48093,
+      "gq_universe_ew": 1.924564
+    },
+    {
+      "date": "2025-12-15",
+      "strategy": 2.557408,
+      "csi300": 1.170656,
+      "ref_universe_ew": 1.463811,
+      "gq_universe_ew": 1.887689
+    },
+    {
+      "date": "2025-12-16",
+      "strategy": 2.501152,
+      "csi300": 1.156637,
+      "ref_universe_ew": 1.440962,
+      "gq_universe_ew": 1.853063
+    },
+    {
+      "date": "2025-12-17",
+      "strategy": 2.61998,
+      "csi300": 1.17781,
+      "ref_universe_ew": 1.483064,
+      "gq_universe_ew": 1.928489
+    },
+    {
+      "date": "2025-12-18",
+      "strategy": 2.573713,
+      "csi300": 1.170844,
+      "ref_universe_ew": 1.47635,
+      "gq_universe_ew": 1.89295
+    },
+    {
+      "date": "2025-12-19",
+      "strategy": 2.595487,
+      "csi300": 1.174801,
+      "ref_universe_ew": 1.494308,
+      "gq_universe_ew": 1.913447
+    },
+    {
+      "date": "2025-12-22",
+      "strategy": 2.663282,
+      "csi300": 1.185973,
+      "ref_universe_ew": 1.51771,
+      "gq_universe_ew": 1.952639
+    },
+    {
+      "date": "2025-12-23",
+      "strategy": 2.673271,
+      "csi300": 1.188316,
+      "ref_universe_ew": 1.515805,
+      "gq_universe_ew": 1.955595
+    },
+    {
+      "date": "2025-12-24",
+      "strategy": 2.676274,
+      "csi300": 1.191744,
+      "ref_universe_ew": 1.53249,
+      "gq_universe_ew": 1.970084
+    },
+    {
+      "date": "2025-12-25",
+      "strategy": 2.632893,
+      "csi300": 1.193925,
+      "ref_universe_ew": 1.537613,
+      "gq_universe_ew": 1.971026
+    },
+    {
+      "date": "2025-12-26",
+      "strategy": 2.641797,
+      "csi300": 1.197705,
+      "ref_universe_ew": 1.53717,
+      "gq_universe_ew": 1.969693
+    },
+    {
+      "date": "2025-12-29",
+      "strategy": 2.631535,
+      "csi300": 1.193109,
+      "ref_universe_ew": 1.532942,
+      "gq_universe_ew": 1.962178
+    },
+    {
+      "date": "2025-12-30",
+      "strategy": 2.633463,
+      "csi300": 1.196172,
+      "ref_universe_ew": 1.538499,
+      "gq_universe_ew": 1.983939
+    },
+    {
+      "date": "2025-12-31",
+      "strategy": 2.574109,
+      "csi300": 1.190684,
+      "ref_universe_ew": 1.52877,
+      "gq_universe_ew": 1.955471
+    },
+    {
+      "date": "2026-01-05",
+      "strategy": 2.637467,
+      "csi300": 1.213266,
+      "ref_universe_ew": 1.558191,
+      "gq_universe_ew": 1.99471
+    },
+    {
+      "date": "2026-01-06",
+      "strategy": 2.620847,
+      "csi300": 1.232024,
+      "ref_universe_ew": 1.577591,
+      "gq_universe_ew": 1.980429
+    },
+    {
+      "date": "2026-01-07",
+      "strategy": 2.604303,
+      "csi300": 1.228419,
+      "ref_universe_ew": 1.580013,
+      "gq_universe_ew": 1.974495
+    },
+    {
+      "date": "2026-01-08",
+      "strategy": 2.53841,
+      "csi300": 1.218384,
+      "ref_universe_ew": 1.57585,
+      "gq_universe_ew": 1.941967
+    },
+    {
+      "date": "2026-01-09",
+      "strategy": 2.543953,
+      "csi300": 1.223854,
+      "ref_universe_ew": 1.599219,
+      "gq_universe_ew": 1.955788
+    },
+    {
+      "date": "2026-01-12",
+      "strategy": 2.526854,
+      "csi300": 1.231826,
+      "ref_universe_ew": 1.621122,
+      "gq_universe_ew": 1.953069
+    },
+    {
+      "date": "2026-01-13",
+      "strategy": 2.498612,
+      "csi300": 1.224397,
+      "ref_universe_ew": 1.605059,
+      "gq_universe_ew": 1.919535
+    },
+    {
+      "date": "2026-01-14",
+      "strategy": 2.504813,
+      "csi300": 1.219485,
+      "ref_universe_ew": 1.608551,
+      "gq_universe_ew": 1.916449
+    },
+    {
+      "date": "2026-01-15",
+      "strategy": 2.55079,
+      "csi300": 1.221928,
+      "ref_universe_ew": 1.62949,
+      "gq_universe_ew": 1.959385
+    },
+    {
+      "date": "2026-01-16",
+      "strategy": 2.548737,
+      "csi300": 1.216898,
+      "ref_universe_ew": 1.6356,
+      "gq_universe_ew": 1.984662
+    },
+    {
+      "date": "2026-01-19",
+      "strategy": 2.526316,
+      "csi300": 1.217564,
+      "ref_universe_ew": 1.652072,
+      "gq_universe_ew": 1.972228
+    },
+    {
+      "date": "2026-01-20",
+      "strategy": 2.470308,
+      "csi300": 1.213557,
+      "ref_universe_ew": 1.638045,
+      "gq_universe_ew": 1.928958
+    },
+    {
+      "date": "2026-01-21",
+      "strategy": 2.523007,
+      "csi300": 1.214635,
+      "ref_universe_ew": 1.653505,
+      "gq_universe_ew": 1.96651
+    },
+    {
+      "date": "2026-01-22",
+      "strategy": 2.570815,
+      "csi300": 1.214799,
+      "ref_universe_ew": 1.655021,
+      "gq_universe_ew": 1.973962
+    },
+    {
+      "date": "2026-01-23",
+      "strategy": 2.520093,
+      "csi300": 1.209345,
+      "ref_universe_ew": 1.661536,
+      "gq_universe_ew": 1.945979
+    },
+    {
+      "date": "2026-01-26",
+      "strategy": 2.56111,
+      "csi300": 1.210492,
+      "ref_universe_ew": 1.660847,
+      "gq_universe_ew": 1.955482
+    },
+    {
+      "date": "2026-01-27",
+      "strategy": 2.588445,
+      "csi300": 1.210165,
+      "ref_universe_ew": 1.669427,
+      "gq_universe_ew": 1.970225
+    },
+    {
+      "date": "2026-01-28",
+      "strategy": 2.655715,
+      "csi300": 1.213328,
+      "ref_universe_ew": 1.688321,
+      "gq_universe_ew": 1.980187
+    },
+    {
+      "date": "2026-01-29",
+      "strategy": 2.680083,
+      "csi300": 1.222555,
+      "ref_universe_ew": 1.672163,
+      "gq_universe_ew": 1.964926
+    },
+    {
+      "date": "2026-01-30",
+      "strategy": 2.665486,
+      "csi300": 1.210332,
+      "ref_universe_ew": 1.655356,
+      "gq_universe_ew": 1.968414
+    },
+    {
+      "date": "2026-02-02",
+      "strategy": 2.579051,
+      "csi300": 1.184522,
+      "ref_universe_ew": 1.602329,
+      "gq_universe_ew": 1.910856
+    },
+    {
+      "date": "2026-02-03",
+      "strategy": 2.629127,
+      "csi300": 1.198443,
+      "ref_universe_ew": 1.643423,
+      "gq_universe_ew": 1.954176
+    },
+    {
+      "date": "2026-02-04",
+      "strategy": 2.585864,
+      "csi300": 1.208362,
+      "ref_universe_ew": 1.649051,
+      "gq_universe_ew": 1.945768
+    },
+    {
+      "date": "2026-02-05",
+      "strategy": 2.531789,
+      "csi300": 1.201095,
+      "ref_universe_ew": 1.621143,
+      "gq_universe_ew": 1.901799
+    },
+    {
+      "date": "2026-02-06",
+      "strategy": 2.524179,
+      "csi300": 1.194197,
+      "ref_universe_ew": 1.621921,
+      "gq_universe_ew": 1.894301
+    },
+    {
+      "date": "2026-02-09",
+      "strategy": 2.620887,
+      "csi300": 1.213603,
+      "ref_universe_ew": 1.661105,
+      "gq_universe_ew": 1.958795
+    },
+    {
+      "date": "2026-02-10",
+      "strategy": 2.607715,
+      "csi300": 1.214951,
+      "ref_universe_ew": 1.675948,
+      "gq_universe_ew": 1.975152
+    },
+    {
+      "date": "2026-02-11",
+      "strategy": 2.596341,
+      "csi300": 1.212256,
+      "ref_universe_ew": 1.677131,
+      "gq_universe_ew": 1.959452
+    },
+    {
+      "date": "2026-02-12",
+      "strategy": 2.625797,
+      "csi300": 1.213737,
+      "ref_universe_ew": 1.69454,
+      "gq_universe_ew": 1.997813
+    },
+    {
+      "date": "2026-02-13",
+      "strategy": 2.585054,
+      "csi300": 1.19852,
+      "ref_universe_ew": 1.664236,
+      "gq_universe_ew": 1.958326
+    },
+    {
+      "date": "2026-02-24",
+      "strategy": 2.676689,
+      "csi300": 1.210641,
+      "ref_universe_ew": 1.697351,
+      "gq_universe_ew": 2.002124
+    },
+    {
+      "date": "2026-02-25",
+      "strategy": 2.722044,
+      "csi300": 1.217931,
+      "ref_universe_ew": 1.719994,
+      "gq_universe_ew": 2.018563
+    },
+    {
+      "date": "2026-02-26",
+      "strategy": 2.781049,
+      "csi300": 1.215612,
+      "ref_universe_ew": 1.727317,
+      "gq_universe_ew": 2.041399
+    },
+    {
+      "date": "2026-02-27",
+      "strategy": 2.737411,
+      "csi300": 1.21144,
+      "ref_universe_ew": 1.722219,
+      "gq_universe_ew": 2.019127
+    },
+    {
+      "date": "2026-03-02",
+      "strategy": 2.754185,
+      "csi300": 1.216075,
+      "ref_universe_ew": 1.726153,
+      "gq_universe_ew": 2.01857
+    },
+    {
+      "date": "2026-03-03",
+      "strategy": 2.67177,
+      "csi300": 1.19736,
+      "ref_universe_ew": 1.675219,
+      "gq_universe_ew": 1.96015
+    },
+    {
+      "date": "2026-03-04",
+      "strategy": 2.661877,
+      "csi300": 1.183658,
+      "ref_universe_ew": 1.661636,
+      "gq_universe_ew": 1.93807
+    },
+    {
+      "date": "2026-03-05",
+      "strategy": 2.671697,
+      "csi300": 1.195249,
+      "ref_universe_ew": 1.673654,
+      "gq_universe_ew": 1.952541
+    },
+    {
+      "date": "2026-03-06",
+      "strategy": 2.641407,
+      "csi300": 1.198528,
+      "ref_universe_ew": 1.674277,
+      "gq_universe_ew": 1.944807
+    },
+    {
+      "date": "2026-03-09",
+      "strategy": 2.57148,
+      "csi300": 1.18696,
+      "ref_universe_ew": 1.645259,
+      "gq_universe_ew": 1.901823
+    },
+    {
+      "date": "2026-03-10",
+      "strategy": 2.662773,
+      "csi300": 1.202211,
+      "ref_universe_ew": 1.684111,
+      "gq_universe_ew": 1.970427
+    },
+    {
+      "date": "2026-03-11",
+      "strategy": 2.656163,
+      "csi300": 1.209859,
+      "ref_universe_ew": 1.685593,
+      "gq_universe_ew": 1.975895
+    },
+    {
+      "date": "2026-03-12",
+      "strategy": 2.610627,
+      "csi300": 1.205502,
+      "ref_universe_ew": 1.669456,
+      "gq_universe_ew": 1.96369
+    },
+    {
+      "date": "2026-03-13",
+      "strategy": 2.623937,
+      "csi300": 1.200765,
+      "ref_universe_ew": 1.652959,
+      "gq_universe_ew": 1.960094
+    },
+    {
+      "date": "2026-03-16",
+      "strategy": 2.647288,
+      "csi300": 1.201388,
+      "ref_universe_ew": 1.659113,
+      "gq_universe_ew": 1.962586
+    },
+    {
+      "date": "2026-03-17",
+      "strategy": 2.592502,
+      "csi300": 1.192613,
+      "ref_universe_ew": 1.631408,
+      "gq_universe_ew": 1.929561
+    },
+    {
+      "date": "2026-03-18",
+      "strategy": 2.672669,
+      "csi300": 1.197985,
+      "ref_universe_ew": 1.652435,
+      "gq_universe_ew": 1.955124
+    },
+    {
+      "date": "2026-03-19",
+      "strategy": 2.618922,
+      "csi300": 1.178677,
+      "ref_universe_ew": 1.609629,
+      "gq_universe_ew": 1.908978
+    },
+    {
+      "date": "2026-03-20",
+      "strategy": 2.655013,
+      "csi300": 1.174503,
+      "ref_universe_ew": 1.591954,
+      "gq_universe_ew": 1.916797
+    },
+    {
+      "date": "2026-03-23",
+      "strategy": 2.536123,
+      "csi300": 1.13618,
+      "ref_universe_ew": 1.52724,
+      "gq_universe_ew": 1.838362
+    },
+    {
+      "date": "2026-03-24",
+      "strategy": 2.580294,
+      "csi300": 1.150766,
+      "ref_universe_ew": 1.562308,
+      "gq_universe_ew": 1.866065
+    },
+    {
+      "date": "2026-03-25",
+      "strategy": 2.649661,
+      "csi300": 1.166904,
+      "ref_universe_ew": 1.597534,
+      "gq_universe_ew": 1.915438
+    },
+    {
+      "date": "2026-03-26",
+      "strategy": 2.591317,
+      "csi300": 1.151489,
+      "ref_universe_ew": 1.566963,
+      "gq_universe_ew": 1.881985
+    },
+    {
+      "date": "2026-03-27",
+      "strategy": 2.61028,
+      "csi300": 1.157928,
+      "ref_universe_ew": 1.584687,
+      "gq_universe_ew": 1.890131
+    },
+    {
+      "date": "2026-03-30",
+      "strategy": 2.622719,
+      "csi300": 1.155197,
+      "ref_universe_ew": 1.586949,
+      "gq_universe_ew": 1.882423
+    },
+    {
+      "date": "2026-03-31",
+      "strategy": 2.546772,
+      "csi300": 1.144422,
+      "ref_universe_ew": 1.55522,
+      "gq_universe_ew": 1.830537
+    },
+    {
+      "date": "2026-04-01",
+      "strategy": 2.664585,
+      "csi300": 1.163972,
+      "ref_universe_ew": 1.596319,
+      "gq_universe_ew": 1.888556
+    },
+    {
+      "date": "2026-04-02",
+      "strategy": 2.630659,
+      "csi300": 1.151844,
+      "ref_universe_ew": 1.571354,
+      "gq_universe_ew": 1.871947
+    },
+    {
+      "date": "2026-04-03",
+      "strategy": 2.63447,
+      "csi300": 1.14204,
+      "ref_universe_ew": 1.562165,
+      "gq_universe_ew": 1.865391
+    },
+    {
+      "date": "2026-04-07",
+      "strategy": 2.597815,
+      "csi300": 1.141997,
+      "ref_universe_ew": 1.571236,
+      "gq_universe_ew": 1.844748
+    },
+    {
+      "date": "2026-04-08",
+      "strategy": 2.779401,
+      "csi300": 1.181843,
+      "ref_universe_ew": 1.646342,
+      "gq_universe_ew": 1.962298
+    },
+    {
+      "date": "2026-04-09",
+      "strategy": 2.74335,
+      "csi300": 1.174297,
+      "ref_universe_ew": 1.633205,
+      "gq_universe_ew": 1.949384
+    },
+    {
+      "date": "2026-04-10",
+      "strategy": 2.80739,
+      "csi300": 1.192389,
+      "ref_universe_ew": 1.65156,
+      "gq_universe_ew": 1.989128
+    },
+    {
+      "date": "2026-04-13",
+      "strategy": 2.762415,
+      "csi300": 1.194853,
+      "ref_universe_ew": 1.654514,
+      "gq_universe_ew": 1.979797
+    },
+    {
+      "date": "2026-04-14",
+      "strategy": 2.811252,
+      "csi300": 1.209031,
+      "ref_universe_ew": 1.677166,
+      "gq_universe_ew": 2.017623
+    },
+    {
+      "date": "2026-04-15",
+      "strategy": 2.781742,
+      "csi300": 1.204908,
+      "ref_universe_ew": 1.662716,
+      "gq_universe_ew": 1.989767
+    },
+    {
+      "date": "2026-04-16",
+      "strategy": 2.87099,
+      "csi300": 1.218117,
+      "ref_universe_ew": 1.693573,
+      "gq_universe_ew": 2.044595
+    },
+    {
+      "date": "2026-04-17",
+      "strategy": 2.951941,
+      "csi300": 1.216075,
+      "ref_universe_ew": 1.703603,
+      "gq_universe_ew": 2.087427
+    },
+    {
+      "date": "2026-04-20",
+      "strategy": 3.001412,
+      "csi300": 1.223473,
+      "ref_universe_ew": 1.715868,
+      "gq_universe_ew": 2.099229
+    },
+    {
+      "date": "2026-04-21",
+      "strategy": 2.98462,
+      "csi300": 1.226189,
+      "ref_universe_ew": 1.713872,
+      "gq_universe_ew": 2.096371
+    },
+    {
+      "date": "2026-04-22",
+      "strategy": 3.044898,
+      "csi300": 1.234324,
+      "ref_universe_ew": 1.729801,
+      "gq_universe_ew": 2.138525
+    },
+    {
+      "date": "2026-04-23",
+      "strategy": 2.987345,
+      "csi300": 1.230903,
+      "ref_universe_ew": 1.704221,
+      "gq_universe_ew": 2.102949
+    },
+    {
+      "date": "2026-04-24",
+      "strategy": 2.901025,
+      "csi300": 1.226542,
+      "ref_universe_ew": 1.693384,
+      "gq_universe_ew": 2.048854
+    },
+    {
+      "date": "2026-04-27",
+      "strategy": 2.856169,
+      "csi300": 1.226948,
+      "ref_universe_ew": 1.701738,
+      "gq_universe_ew": 2.043622
+    },
+    {
+      "date": "2026-04-28",
+      "strategy": 2.821364,
+      "csi300": 1.223672,
+      "ref_universe_ew": 1.680652,
+      "gq_universe_ew": 2.001945
+    },
+    {
+      "date": "2026-04-29",
+      "strategy": 2.860639,
+      "csi300": 1.23708,
+      "ref_universe_ew": 1.704252,
+      "gq_universe_ew": 2.033809
+    },
+    {
+      "date": "2026-04-30",
+      "strategy": 2.842592,
+      "csi300": 1.236299,
+      "ref_universe_ew": 1.714813,
+      "gq_universe_ew": 2.012784
+    },
+    {
+      "date": "2026-05-06",
+      "strategy": 2.890819,
+      "csi300": 1.254244,
+      "ref_universe_ew": 1.758408,
+      "gq_universe_ew": 2.052581
+    },
+    {
+      "date": "2026-05-07",
+      "strategy": 2.969682,
+      "csi300": 1.260267,
+      "ref_universe_ew": 1.782639,
+      "gq_universe_ew": 2.102068
+    },
+    {
+      "date": "2026-05-08",
+      "strategy": 2.980913,
+      "csi300": 1.252912,
+      "ref_universe_ew": 1.790466,
+      "gq_universe_ew": 2.109489
+    },
+    {
+      "date": "2026-05-11",
+      "strategy": 3.010358,
+      "csi300": 1.273467,
+      "ref_universe_ew": 1.825426,
+      "gq_universe_ew": 2.133726
+    },
+    {
+      "date": "2026-05-12",
+      "strategy": 3.088582,
+      "csi300": 1.272493,
+      "ref_universe_ew": 1.828478,
+      "gq_universe_ew": 2.162347
+    },
+    {
+      "date": "2026-05-13",
+      "strategy": 3.118401,
+      "csi300": 1.285426,
+      "ref_universe_ew": 1.847052,
+      "gq_universe_ew": 2.193859
+    },
+    {
+      "date": "2026-05-14",
+      "strategy": 3.05372,
+      "csi300": 1.26389,
+      "ref_universe_ew": 1.803448,
+      "gq_universe_ew": 2.138256
+    },
+    {
+      "date": "2026-05-15",
+      "strategy": 2.937705,
+      "csi300": 1.249743,
+      "ref_universe_ew": 1.782175,
+      "gq_universe_ew": 2.075092
+    },
+    {
+      "date": "2026-05-18",
+      "strategy": 2.900166,
+      "csi300": 1.243039,
+      "ref_universe_ew": 1.776246,
+      "gq_universe_ew": 2.05042
+    },
+    {
+      "date": "2026-05-19",
+      "strategy": 2.878165,
+      "csi300": 1.248018,
+      "ref_universe_ew": 1.788347,
+      "gq_universe_ew": 2.04891
+    },
+    {
+      "date": "2026-05-20",
+      "strategy": 2.909974,
+      "csi300": 1.247457,
+      "ref_universe_ew": 1.794585,
+      "gq_universe_ew": 2.065418
+    },
+    {
+      "date": "2026-05-21",
+      "strategy": 2.831046,
+      "csi300": 1.230072,
+      "ref_universe_ew": 1.758258,
+      "gq_universe_ew": 2.025006
+    },
+    {
+      "date": "2026-05-22",
+      "strategy": 2.924495,
+      "csi300": 1.246017,
+      "ref_universe_ew": 1.805422,
+      "gq_universe_ew": 2.117202
+    },
+    {
+      "date": "2026-05-25",
+      "strategy": 2.987954,
+      "csi300": 1.265691,
+      "ref_universe_ew": 1.827568,
+      "gq_universe_ew": 2.175935
+    },
+    {
+      "date": "2026-05-26",
+      "strategy": 3.043229,
+      "csi300": 1.272441,
+      "ref_universe_ew": 1.841424,
+      "gq_universe_ew": 2.220333
+    },
+    {
+      "date": "2026-05-27",
+      "strategy": 3.000102,
+      "csi300": 1.262237,
+      "ref_universe_ew": 1.815774,
+      "gq_universe_ew": 2.194372
+    },
+    {
+      "date": "2026-05-28",
+      "strategy": 3.009447,
+      "csi300": 1.26379,
+      "ref_universe_ew": 1.815557,
+      "gq_universe_ew": 2.229202
+    },
+    {
+      "date": "2026-05-29",
+      "strategy": 2.991118,
+      "csi300": 1.258109,
+      "ref_universe_ew": 1.784594,
+      "gq_universe_ew": 2.219009
+    },
+    {
+      "date": "2026-06-01",
+      "strategy": 2.930496,
+      "csi300": 1.245801,
+      "ref_universe_ew": 1.763781,
+      "gq_universe_ew": 2.155626
+    },
+    {
+      "date": "2026-06-02",
+      "strategy": 3.033389,
+      "csi300": 1.26388,
+      "ref_universe_ew": 1.78434,
+      "gq_universe_ew": 2.226391
+    },
+    {
+      "date": "2026-06-03",
+      "strategy": 3.109243,
+      "csi300": 1.270117,
+      "ref_universe_ew": 1.785415,
+      "gq_universe_ew": 2.24969
+    },
+    {
+      "date": "2026-06-04",
+      "strategy": 3.086497,
+      "csi300": 1.261357,
+      "ref_universe_ew": 1.771956,
+      "gq_universe_ew": 2.234213
+    },
+    {
+      "date": "2026-06-05",
+      "strategy": 2.964727,
+      "csi300": 1.23877,
+      "ref_universe_ew": 1.751186,
+      "gq_universe_ew": 2.152481
+    },
+    {
+      "date": "2026-06-08",
+      "strategy": 2.876062,
+      "csi300": 1.212209,
+      "ref_universe_ew": 1.698083,
+      "gq_universe_ew": 2.075774
+    },
+    {
+      "date": "2026-06-09",
+      "strategy": 2.970276,
+      "csi300": 1.234884,
+      "ref_universe_ew": 1.734925,
+      "gq_universe_ew": 2.150276
+    },
+    {
+      "date": "2026-06-10",
+      "strategy": 2.908806,
+      "csi300": 1.221198,
+      "ref_universe_ew": 1.694136,
+      "gq_universe_ew": 2.099865
+    },
+    {
+      "date": "2026-06-11",
+      "strategy": 2.882817,
+      "csi300": 1.214465,
+      "ref_universe_ew": 1.668375,
+      "gq_universe_ew": 2.084989
+    },
+    {
+      "date": "2026-06-12",
+      "strategy": 2.943169,
+      "csi300": 1.228586,
+      "ref_universe_ew": 1.69671,
+      "gq_universe_ew": 2.120313
+    },
+    {
+      "date": "2026-06-15",
+      "strategy": 3.113032,
+      "csi300": 1.258004,
+      "ref_universe_ew": 1.765906,
+      "gq_universe_ew": 2.254078
+    },
+    {
+      "date": "2026-06-16",
+      "strategy": 3.15551,
+      "csi300": 1.25608,
+      "ref_universe_ew": 1.78243,
+      "gq_universe_ew": 2.288481
+    },
+    {
+      "date": "2026-06-17",
+      "strategy": 3.244964,
+      "csi300": 1.268208,
+      "ref_universe_ew": 1.795889,
+      "gq_universe_ew": 2.344399
+    },
+    {
+      "date": "2026-06-18",
+      "strategy": 3.303604,
+      "csi300": 1.270834,
+      "ref_universe_ew": 1.801787,
+      "gq_universe_ew": 2.370856
+    },
+    {
+      "date": "2026-06-22",
+      "strategy": 3.454517,
+      "csi300": 1.301196,
+      "ref_universe_ew": 1.839688,
+      "gq_universe_ew": 2.4507
+    },
+    {
+      "date": "2026-06-23",
+      "strategy": 3.291237,
+      "csi300": 1.265122,
+      "ref_universe_ew": 1.79273,
+      "gq_universe_ew": 2.326143
+    },
+    {
+      "date": "2026-06-24",
+      "strategy": 3.376941,
+      "csi300": 1.271199,
+      "ref_universe_ew": 1.816711,
+      "gq_universe_ew": 2.373977
+    },
+    {
+      "date": "2026-06-25",
+      "strategy": 3.443212,
+      "csi300": 1.291022,
+      "ref_universe_ew": 1.819096,
+      "gq_universe_ew": 2.422606
+    },
+    {
+      "date": "2026-06-26",
+      "strategy": 3.276712,
+      "csi300": 1.251963,
+      "ref_universe_ew": 1.759475,
+      "gq_universe_ew": 2.343332
+    },
+    {
+      "date": "2026-06-29",
+      "strategy": 3.331843,
+      "csi300": 1.267059,
+      "ref_universe_ew": 1.763988,
+      "gq_universe_ew": 2.373664
+    },
+    {
+      "date": "2026-06-30",
+      "strategy": 3.428153,
+      "csi300": 1.280563,
+      "ref_universe_ew": 1.79606,
+      "gq_universe_ew": 2.419953
+    },
+    {
+      "date": "2026-07-01",
+      "strategy": 3.353589,
+      "csi300": 1.275304,
+      "ref_universe_ew": 1.793788,
+      "gq_universe_ew": 2.373829
+    },
+    {
+      "date": "2026-07-02",
+      "strategy": 3.292303,
+      "csi300": 1.237582,
+      "ref_universe_ew": 1.763641,
+      "gq_universe_ew": 2.324204
+    },
+    {
+      "date": "2026-07-03",
+      "strategy": 3.367425,
+      "csi300": 1.245264,
+      "ref_universe_ew": 1.793299,
+      "gq_universe_ew": 2.375104
+    },
+    {
+      "date": "2026-07-06",
+      "strategy": 3.340009,
+      "csi300": 1.24522,
+      "ref_universe_ew": 1.772577,
+      "gq_universe_ew": 2.335794
+    },
+    {
+      "date": "2026-07-07",
+      "strategy": 3.269279,
+      "csi300": 1.232428,
+      "ref_universe_ew": 1.731755,
+      "gq_universe_ew": 2.287964
+    },
+    {
+      "date": "2026-07-08",
+      "strategy": 3.170029,
+      "csi300": 1.222982,
+      "ref_universe_ew": 1.697084,
+      "gq_universe_ew": 2.238007
+    },
+    {
+      "date": "2026-07-09",
+      "strategy": 3.2637,
+      "csi300": 1.254043,
+      "ref_universe_ew": 1.721901,
+      "gq_universe_ew": 2.291548
+    },
+    {
+      "date": "2026-07-10",
+      "strategy": 3.177458,
+      "csi300": 1.229478,
+      "ref_universe_ew": 1.713144,
+      "gq_universe_ew": 2.240664
+    },
+    {
+      "date": "2026-07-13",
+      "strategy": 3.065913,
+      "csi300": 1.207513,
+      "ref_universe_ew": 1.644231,
+      "gq_universe_ew": 2.170132
+    },
+    {
+      "date": "2026-07-14",
+      "strategy": 3.239134,
+      "csi300": 1.233519,
+      "ref_universe_ew": 1.686484,
+      "gq_universe_ew": 2.276103
+    },
+    {
+      "date": "2026-07-15",
+      "strategy": 3.196836,
+      "csi300": 1.231019,
+      "ref_universe_ew": 1.685928,
+      "gq_universe_ew": 2.242168
+    },
+    {
+      "date": "2026-07-16",
+      "strategy": 3.132892,
+      "csi300": 1.208298,
+      "ref_universe_ew": 1.671028,
+      "gq_universe_ew": 2.206415
+    },
+    {
+      "date": "2026-07-17",
+      "strategy": 2.878289,
+      "csi300": 1.164751,
+      "ref_universe_ew": 1.587216,
+      "gq_universe_ew": 2.047203
+    },
+    {
+      "date": "2026-07-20",
+      "strategy": 2.854977,
+      "csi300": 1.182553,
+      "ref_universe_ew": 1.584208,
+      "gq_universe_ew": 2.030389
+    },
+    {
+      "date": "2026-07-21",
+      "strategy": 3.071135,
+      "csi300": 1.21879,
+      "ref_universe_ew": 1.629377,
+      "gq_universe_ew": 2.156265
+    },
+    {
+      "date": "2026-07-22",
+      "strategy": 3.071164,
+      "csi300": 1.213135,
+      "ref_universe_ew": 1.626858,
+      "gq_universe_ew": 2.162505
+    },
+    {
+      "date": "2026-07-23",
+      "strategy": 3.107513,
+      "csi300": 1.215902,
+      "ref_universe_ew": 1.641352,
+      "gq_universe_ew": 2.183283
+    },
+    {
+      "date": "2026-07-24",
+      "strategy": 2.993577,
+      "csi300": 1.195635,
+      "ref_universe_ew": 1.589853,
+      "gq_universe_ew": 2.100455
+    },
+    {
+      "date": "2026-07-27",
+      "strategy": 3.078701,
+      "csi300": 1.209327,
+      "ref_universe_ew": 1.631237,
+      "gq_universe_ew": 2.161994
+    },
+    {
+      "date": "2026-07-28",
+      "strategy": 2.836168,
+      "csi300": 1.175146,
+      "ref_universe_ew": 1.588732,
+      "gq_universe_ew": 2.041303
+    },
+    {
+      "date": "2026-07-29",
+      "strategy": 2.876825,
+      "csi300": 1.183051,
+      "ref_universe_ew": 1.618275,
+      "gq_universe_ew": 2.079319
+    },
+    {
+      "date": "2026-07-30",
+      "strategy": 2.748578,
+      "csi300": 1.170054,
+      "ref_universe_ew": 1.590615,
+      "gq_universe_ew": 2.008958
+    },
+    {
+      "date": "2026-07-31",
+      "strategy": 2.821683,
+      "csi300": 1.17995,
+      "ref_universe_ew": 1.62327,
+      "gq_universe_ew": 2.058456
+    },
+    {
+      "date": "2026-08-03",
+      "strategy": 2.782103,
+      "csi300": 1.168372,
+      "ref_universe_ew": 1.617944,
+      "gq_universe_ew": 2.029765
+    },
+    {
+      "date": "2026-08-04",
+      "strategy": 2.916163,
+      "csi300": 1.183224,
+      "ref_universe_ew": 1.660165,
+      "gq_universe_ew": 2.130989
+    },
+    {
+      "date": "2026-08-05",
+      "strategy": 3.010152,
+      "csi300": 1.197939,
+      "ref_universe_ew": 1.700927,
+      "gq_universe_ew": 2.218169
+    },
+    {
+      "date": "2026-08-06",
+      "strategy": 3.047283,
+      "csi300": 1.19618,
+      "ref_universe_ew": 1.703808,
+      "gq_universe_ew": 2.247801
+    },
+    {
+      "date": "2026-08-07",
+      "strategy": 3.154216,
+      "csi300": 1.207272,
+      "ref_universe_ew": 1.731016,
+      "gq_universe_ew": 2.325404
+    },
+    {
+      "date": "2026-08-10",
+      "strategy": 3.167572,
+      "csi300": 1.209221,
+      "ref_universe_ew": 1.738709,
+      "gq_universe_ew": 2.335936
+    },
+    {
+      "date": "2026-08-11",
+      "strategy": 3.09836,
+      "csi300": 1.199389,
+      "ref_universe_ew": 1.720632,
+      "gq_universe_ew": 2.279158
+    },
+    {
+      "date": "2026-08-12",
+      "strategy": 3.190689,
+      "csi300": 1.206367,
+      "ref_universe_ew": 1.741861,
+      "gq_universe_ew": 2.32559
+    },
+    {
+      "date": "2026-08-13",
+      "strategy": 3.144119,
+      "csi300": 1.199431,
+      "ref_universe_ew": 1.720856,
+      "gq_universe_ew": 2.298241
+    },
+    {
+      "date": "2026-08-14",
+      "strategy": 3.188782,
+      "csi300": 1.199927,
+      "ref_universe_ew": 1.727922,
+      "gq_universe_ew": 2.333869
+    },
+    {
+      "date": "2026-08-17",
+      "strategy": 3.344576,
+      "csi300": 1.219271,
+      "ref_universe_ew": 1.773822,
+      "gq_universe_ew": 2.425452
+    },
+    {
+      "date": "2026-08-18",
+      "strategy": 3.34589,
+      "csi300": 1.215339,
+      "ref_universe_ew": 1.769299,
+      "gq_universe_ew": 2.408165
+    },
+    {
+      "date": "2026-08-19",
+      "strategy": 3.19866,
+      "csi300": 1.180079,
+      "ref_universe_ew": 1.680692,
+      "gq_universe_ew": 2.285914
+    },
+    {
+      "date": "2026-08-20",
+      "strategy": 3.263238,
+      "csi300": 1.18112,
+      "ref_universe_ew": 1.698722,
+      "gq_universe_ew": 2.321863
+    },
+    {
+      "date": "2026-08-21",
+      "strategy": 3.358419,
+      "csi300": 1.187845,
+      "ref_universe_ew": 1.710551,
+      "gq_universe_ew": 2.374192
+    },
+    {
+      "date": "2026-08-24",
+      "strategy": 3.249953,
+      "csi300": 1.173503,
+      "ref_universe_ew": 1.676463,
+      "gq_universe_ew": 2.291705
+    },
+    {
+      "date": "2026-08-25",
+      "strategy": 3.229261,
+      "csi300": 1.170648,
+      "ref_universe_ew": 1.693484,
+      "gq_universe_ew": 2.284239
+    },
+    {
+      "date": "2026-08-26",
+      "strategy": 3.217591,
+      "csi300": 1.180616,
+      "ref_universe_ew": 1.703136,
+      "gq_universe_ew": 2.298567
+    },
+    {
+      "date": "2026-08-27",
+      "strategy": 3.324695,
+      "csi300": 1.190772,
+      "ref_universe_ew": 1.741,
+      "gq_universe_ew": 2.362264
+    },
+    {
+      "date": "2026-08-28",
+      "strategy": 3.281402,
+      "csi300": 1.185345,
+      "ref_universe_ew": 1.734402,
+      "gq_universe_ew": 2.334533
+    },
+    {
+      "date": "2026-08-31",
+      "strategy": 3.251426,
+      "csi300": 1.189437,
+      "ref_universe_ew": 1.742499,
+      "gq_universe_ew": 2.322438
+    },
+    {
+      "date": "2026-09-01",
+      "strategy": 3.175733,
+      "csi300": 1.185927,
+      "ref_universe_ew": 1.725601,
+      "gq_universe_ew": 2.27345
+    },
+    {
+      "date": "2026-09-02",
+      "strategy": 3.130826,
+      "csi300": 1.169601,
+      "ref_universe_ew": 1.695488,
+      "gq_universe_ew": 2.237663
+    },
+    {
+      "date": "2026-09-03",
+      "strategy": 3.164293,
+      "csi300": 1.17079,
+      "ref_universe_ew": 1.705204,
+      "gq_universe_ew": 2.253205
+    },
+    {
+      "date": "2026-09-04",
+      "strategy": 3.124612,
+      "csi300": 1.169625,
+      "ref_universe_ew": 1.692997,
+      "gq_universe_ew": 2.224843
+    },
+    {
+      "date": "2026-09-07",
+      "strategy": 3.248864,
+      "csi300": 1.17656,
+      "ref_universe_ew": 1.723522,
+      "gq_universe_ew": 2.293831
+    },
+    {
+      "date": "2026-09-08",
+      "strategy": 3.259258,
+      "csi300": 1.172374,
+      "ref_universe_ew": 1.728141,
+      "gq_universe_ew": 2.301848
+    },
+    {
+      "date": "2026-09-09",
+      "strategy": 3.292452,
+      "csi300": 1.175938,
+      "ref_universe_ew": 1.733113,
+      "gq_universe_ew": 2.326305
+    },
+    {
+      "date": "2026-09-10",
+      "strategy": 3.275441,
+      "csi300": 1.169712,
+      "ref_universe_ew": 1.71894,
+      "gq_universe_ew": 2.317265
+    },
+    {
+      "date": "2026-09-11",
+      "strategy": 3.285959,
+      "csi300": 1.15988,
+      "ref_universe_ew": 1.6935,
+      "gq_universe_ew": 2.300257
+    },
+    {
+      "date": "2026-09-14",
+      "strategy": 3.215082,
+      "csi300": 1.152145,
+      "ref_universe_ew": 1.679869,
+      "gq_universe_ew": 2.269034
+    },
+    {
+      "date": "2026-09-15",
+      "strategy": 3.206698,
+      "csi300": 1.144419,
+      "ref_universe_ew": 1.667609,
+      "gq_universe_ew": 2.259778
+    },
+    {
+      "date": "2026-09-16",
+      "strategy": 3.274008,
+      "csi300": 1.152194,
+      "ref_universe_ew": 1.686933,
+      "gq_universe_ew": 2.308761
+    },
+    {
+      "date": "2026-09-17",
+      "strategy": 3.267018,
+      "csi300": 1.147022,
+      "ref_universe_ew": 1.687606,
+      "gq_universe_ew": 2.283067
+    },
+    {
+      "date": "2026-09-18",
+      "strategy": 3.339839,
+      "csi300": 1.159168,
+      "ref_universe_ew": 1.712827,
+      "gq_universe_ew": 2.317832
+    },
+    {
+      "date": "2026-09-21",
+      "strategy": 3.372228,
+      "csi300": 1.167444,
+      "ref_universe_ew": 1.738663,
+      "gq_universe_ew": 2.342684
+    },
+    {
+      "date": "2026-09-22",
+      "strategy": 3.342309,
+      "csi300": 1.168735,
+      "ref_universe_ew": 1.735307,
+      "gq_universe_ew": 2.33973
+    },
+    {
+      "date": "2026-09-23",
+      "strategy": 3.330796,
+      "csi300": 1.161711,
+      "ref_universe_ew": 1.725602,
+      "gq_universe_ew": 2.333546
+    },
+    {
+      "date": "2026-09-24",
+      "strategy": 3.225206,
+      "csi300": 1.141616,
+      "ref_universe_ew": 1.683553,
+      "gq_universe_ew": 2.251518
+    },
+    {
+      "date": "2026-09-28",
+      "strategy": 3.070476,
+      "csi300": 1.116316,
+      "ref_universe_ew": 1.631083,
+      "gq_universe_ew": 2.13694
+    },
+    {
+      "date": "2026-09-29",
+      "strategy": 3.090167,
+      "csi300": 1.11746,
+      "ref_universe_ew": 1.641864,
+      "gq_universe_ew": 2.160818
+    },
+    {
+      "date": "2026-09-30",
+      "strategy": 3.087082,
+      "csi300": 1.120652,
+      "ref_universe_ew": 1.641169,
+      "gq_universe_ew": 2.150101
+    },
+    {
+      "date": "2026-10-08",
+      "strategy": 2.911747,
+      "csi300": 1.108477,
+      "ref_universe_ew": 1.60265,
+      "gq_universe_ew": 2.068703
+    },
+    {
+      "date": "2026-10-09",
+      "strategy": 2.872001,
+      "csi300": 1.11027,
+      "ref_universe_ew": 1.605527,
+      "gq_universe_ew": 2.058364
+    },
+    {
+      "date": "2026-10-12",
+      "strategy": 2.727748,
+      "csi300": 1.102742,
+      "ref_universe_ew": 1.572684,
+      "gq_universe_ew": 1.984019
+    },
+    {
+      "date": "2026-10-13",
+      "strategy": 2.748503,
+      "csi300": 1.099579,
+      "ref_universe_ew": 1.578042,
+      "gq_universe_ew": 2.008184
+    },
+    {
+      "date": "2026-10-14",
+      "strategy": 2.676785,
+      "csi300": 1.084663,
+      "ref_universe_ew": 1.54946,
+      "gq_universe_ew": 1.956366
+    },
+    {
+      "date": "2026-10-15",
+      "strategy": 2.547223,
+      "csi300": 1.071375,
+      "ref_universe_ew": 1.500664,
+      "gq_universe_ew": 1.880723
+    },
+    {
+      "date": "2026-10-16",
+      "strategy": 2.5429,
+      "csi300": 1.072558,
+      "ref_universe_ew": 1.500626,
+      "gq_universe_ew": 1.871841
+    },
+    {
+      "date": "2026-10-19",
+      "strategy": 2.522078,
+      "csi300": 1.073566,
+      "ref_universe_ew": 1.503441,
+      "gq_universe_ew": 1.853586
+    },
+    {
+      "date": "2026-10-20",
+      "strategy": 2.496893,
+      "csi300": 1.0678,
+      "ref_universe_ew": 1.509323,
+      "gq_universe_ew": 1.834749
+    },
+    {
+      "date": "2026-10-21",
+      "strategy": 2.505996,
+      "csi300": 1.057467,
+      "ref_universe_ew": 1.502203,
+      "gq_universe_ew": 1.836244
+    },
+    {
+      "date": "2026-10-22",
+      "strategy": 2.371179,
+      "csi300": 1.038018,
+      "ref_universe_ew": 1.458833,
+      "gq_universe_ew": 1.749785
+    },
+    {
+      "date": "2026-10-23",
+      "strategy": 2.44127,
+      "csi300": 1.05577,
+      "ref_universe_ew": 1.499013,
+      "gq_universe_ew": 1.794952
+    },
+    {
+      "date": "2026-10-26",
+      "strategy": 2.373535,
+      "csi300": 1.05531,
+      "ref_universe_ew": 1.483177,
+      "gq_universe_ew": 1.736701
+    },
+    {
+      "date": "2026-10-27",
+      "strategy": 2.315692,
+      "csi300": 1.041425,
+      "ref_universe_ew": 1.454782,
+      "gq_universe_ew": 1.704141
+    },
+    {
+      "date": "2026-10-28",
+      "strategy": 2.377428,
+      "csi300": 1.050251,
+      "ref_universe_ew": 1.48294,
+      "gq_universe_ew": 1.749514
+    },
+    {
+      "date": "2026-10-29",
+      "strategy": 2.258055,
+      "csi300": 1.039442,
+      "ref_universe_ew": 1.439082,
+      "gq_universe_ew": 1.659071
+    },
+    {
+      "date": "2026-10-30",
+      "strategy": 2.156676,
+      "csi300": 1.024953,
+      "ref_universe_ew": 1.398473,
+      "gq_universe_ew": 1.592823
+    },
+    {
+      "date": "2026-11-02",
+      "strategy": 2.197468,
+      "csi300": 1.033034,
+      "ref_universe_ew": 1.430036,
+      "gq_universe_ew": 1.594306
+    },
+    {
+      "date": "2026-11-03",
+      "strategy": 2.057018,
+      "csi300": 1.030963,
+      "ref_universe_ew": 1.413131,
+      "gq_universe_ew": 1.513972
+    },
+    {
+      "date": "2026-11-04",
+      "strategy": 2.221861,
+      "csi300": 1.054744,
+      "ref_universe_ew": 1.476457,
+      "gq_universe_ew": 1.625609
+    },
+    {
+      "date": "2026-11-05",
+      "strategy": 2.173715,
+      "csi300": 1.057848,
+      "ref_universe_ew": 1.508136,
+      "gq_universe_ew": 1.620905
+    },
+    {
+      "date": "2026-11-06",
+      "strategy": 2.045559,
+      "csi300": 1.042641,
+      "ref_universe_ew": 1.468259,
+      "gq_universe_ew": 1.53498
+    },
+    {
+      "date": "2026-11-09",
+      "strategy": 2.078921,
+      "csi300": 1.043112,
+      "ref_universe_ew": 1.466777,
+      "gq_universe_ew": 1.554312
+    },
+    {
+      "date": "2026-11-10",
+      "strategy": 2.089142,
+      "csi300": 1.043884,
+      "ref_universe_ew": 1.481981,
+      "gq_universe_ew": 1.565491
+    },
+    {
+      "date": "2026-11-11",
+      "strategy": 2.246192,
+      "csi300": 1.048153,
+      "ref_universe_ew": 1.507952,
+      "gq_universe_ew": 1.649094
+    },
+    {
+      "date": "2026-11-12",
+      "strategy": 2.191209,
+      "csi300": 1.03998,
+      "ref_universe_ew": 1.476615,
+      "gq_universe_ew": 1.61614
+    },
+    {
+      "date": "2026-11-13",
+      "strategy": 2.068717,
+      "csi300": 1.032872,
+      "ref_universe_ew": 1.438445,
+      "gq_universe_ew": 1.532613
+    },
+    {
+      "date": "2026-11-16",
+      "strategy": 1.952184,
+      "csi300": 1.023487,
+      "ref_universe_ew": 1.401185,
+      "gq_universe_ew": 1.445119
+    },
+    {
+      "date": "2026-11-17",
+      "strategy": 1.895743,
+      "csi300": 1.022628,
+      "ref_universe_ew": 1.387113,
+      "gq_universe_ew": 1.418255
+    },
+    {
+      "date": "2026-11-18",
+      "strategy": 1.931761,
+      "csi300": 1.024508,
+      "ref_universe_ew": 1.382173,
+      "gq_universe_ew": 1.436702
+    },
+    {
+      "date": "2026-11-19",
+      "strategy": 1.951754,
+      "csi300": 1.024784,
+      "ref_universe_ew": 1.372002,
+      "gq_universe_ew": 1.436198
+    },
+    {
+      "date": "2026-11-20",
+      "strategy": 1.874142,
+      "csi300": 1.016999,
+      "ref_universe_ew": 1.319863,
+      "gq_universe_ew": 1.378532
+    },
+    {
+      "date": "2026-11-23",
+      "strategy": 1.937027,
+      "csi300": 1.017956,
+      "ref_universe_ew": 1.356755,
+      "gq_universe_ew": 1.427273
+    },
+    {
+      "date": "2026-11-24",
+      "strategy": 1.925589,
+      "csi300": 1.019378,
+      "ref_universe_ew": 1.358174,
+      "gq_universe_ew": 1.420619
+    },
+    {
+      "date": "2026-11-25",
+      "strategy": 1.857974,
+      "csi300": 1.002513,
+      "ref_universe_ew": 1.316768,
+      "gq_universe_ew": 1.379615
+    },
+    {
+      "date": "2026-11-26",
+      "strategy": 1.877584,
+      "csi300": 1.003107,
+      "ref_universe_ew": 1.311119,
+      "gq_universe_ew": 1.395749
+    },
+    {
+      "date": "2026-11-27",
+      "strategy": 2.094668,
+      "csi300": 1.044899,
+      "ref_universe_ew": 1.409099,
+      "gq_universe_ew": 1.536987
+    },
+    {
+      "date": "2026-11-30",
+      "strategy": 2.225668,
+      "csi300": 1.058082,
+      "ref_universe_ew": 1.467426,
+      "gq_universe_ew": 1.617039
+    },
+    {
+      "date": "2026-12-01",
+      "strategy": 2.183644,
+      "csi300": 1.04984,
+      "ref_universe_ew": 1.45122,
+      "gq_universe_ew": 1.588922
+    },
+    {
+      "date": "2026-12-02",
+      "strategy": 2.223957,
+      "csi300": 1.04825,
+      "ref_universe_ew": 1.4649,
+      "gq_universe_ew": 1.615789
+    },
+    {
+      "date": "2026-12-03",
+      "strategy": 2.224865,
+      "csi300": 1.044094,
+      "ref_universe_ew": 1.467997,
+      "gq_universe_ew": 1.615943
+    },
+    {
+      "date": "2026-12-04",
+      "strategy": 2.120611,
+      "csi300": 1.030171,
+      "ref_universe_ew": 1.411701,
+      "gq_universe_ew": 1.52703
+    },
+    {
+      "date": "2026-12-07",
+      "strategy": 2.070518,
+      "csi300": 1.027167,
+      "ref_universe_ew": 1.395543,
+      "gq_universe_ew": 1.489477
+    },
+    {
+      "date": "2026-12-08",
+      "strategy": 2.110056,
+      "csi300": 1.032241,
+      "ref_universe_ew": 1.433442,
+      "gq_universe_ew": 1.526783
+    },
+    {
+      "date": "2026-12-09",
+      "strategy": 2.080519,
+      "csi300": 1.027615,
+      "ref_universe_ew": 1.420658,
+      "gq_universe_ew": 1.509066
+    },
+    {
+      "date": "2026-12-10",
+      "strategy": 2.123044,
+      "csi300": 1.033041,
+      "ref_universe_ew": 1.438725,
+      "gq_universe_ew": 1.530236
+    },
+    {
+      "date": "2026-12-11",
+      "strategy": 2.064759,
+      "csi300": 1.026046,
+      "ref_universe_ew": 1.426766,
+      "gq_universe_ew": 1.497691
+    },
+    {
+      "date": "2026-12-14",
+      "strategy": 2.050999,
+      "csi300": 1.028232,
+      "ref_universe_ew": 1.435687,
+      "gq_universe_ew": 1.497812
+    },
+    {
+      "date": "2026-12-15",
+      "strategy": 2.051628,
+      "csi300": 1.026453,
+      "ref_universe_ew": 1.438078,
+      "gq_universe_ew": 1.503922
+    },
+    {
+      "date": "2026-12-16",
+      "strategy": 2.095014,
+      "csi300": 1.027448,
+      "ref_universe_ew": 1.441612,
+      "gq_universe_ew": 1.525068
+    },
+    {
+      "date": "2026-12-17",
+      "strategy": 2.119313,
+      "csi300": 1.026764,
+      "ref_universe_ew": 1.438402,
+      "gq_universe_ew": 1.538986
+    },
+    {
+      "date": "2026-12-18",
+      "strategy": 2.101255,
+      "csi300": 1.026291,
+      "ref_universe_ew": 1.428941,
+      "gq_universe_ew": 1.524639
+    },
+    {
+      "date": "2026-12-21",
+      "strategy": 2.09658,
+      "csi300": 1.025457,
+      "ref_universe_ew": 1.442815,
+      "gq_universe_ew": 1.525816
+    }
+  ],
+  "current_signal": {
+    "signal_date": "2026-12-21",
+    "execution": "下一交易日收盘（研究信号，非自动交易）",
+    "selected": [
+      {
+        "symbol": "688825",
+        "name": "长鑫科技",
+        "industry": "半导体",
+        "gq_score": 96.4,
+        "growth_score": 100.0,
+        "quality_score": 92.7,
+        "revenue_yoy": 738.51,
+        "net_profit_yoy": 2600.77,
+        "roe_annualized": 128.61,
+        "gross_margin": 86.85,
+        "ocf_to_profit": 1.76,
+        "prior20_pct": -2.13,
+        "current_weight_pct": 11.13,
+        "target_weight_pct": 10.0,
+        "is_held": true,
+        "status": "权重高于持有带上沿：减至基准"
+      },
+      {
+        "symbol": "688498",
+        "name": "源杰科技",
+        "industry": "半导体",
+        "gq_score": 86.5,
+        "growth_score": 96.5,
+        "quality_score": 76.5,
+        "revenue_yoy": 319.83,
+        "net_profit_yoy": 866.88,
+        "roe_annualized": 46.01,
+        "gross_margin": 81.7,
+        "ocf_to_profit": 0.84,
+        "prior20_pct": -1.0,
+        "current_weight_pct": 10.12,
+        "target_weight_pct": 10.12,
+        "is_held": true,
+        "status": "在持有带内：不动"
+      },
+      {
+        "symbol": "603986",
+        "name": "兆易创新",
+        "industry": "半导体",
+        "gq_score": 84.7,
+        "growth_score": 97.1,
+        "quality_score": 72.4,
+        "revenue_yoy": 197.11,
+        "net_profit_yoy": 921.55,
+        "roe_annualized": 29.53,
+        "gross_margin": 66.22,
+        "ocf_to_profit": 0.91,
+        "prior20_pct": 0.27,
+        "current_weight_pct": 8.79,
+        "target_weight_pct": 10.0,
+        "is_held": true,
+        "status": "低于持有带下沿：补至基准"
+      },
+      {
+        "symbol": "601869",
+        "name": "长飞光纤",
+        "industry": "通信设备",
+        "gq_score": 83.3,
+        "growth_score": 95.3,
+        "quality_score": 71.3,
+        "revenue_yoy": 86.12,
+        "net_profit_yoy": 1204.63,
+        "roe_annualized": 48.87,
+        "gross_margin": 55.31,
+        "ocf_to_profit": 0.74,
+        "prior20_pct": 1.04,
+        "current_weight_pct": 9.57,
+        "target_weight_pct": 9.57,
+        "is_held": true,
+        "status": "在持有带内：不动"
+      },
+      {
+        "symbol": "605117",
+        "name": "德业股份",
+        "industry": "光伏设备",
+        "gq_score": 82.1,
+        "growth_score": 86.5,
+        "quality_score": 77.8,
+        "revenue_yoy": 94.2,
+        "net_profit_yoy": 82.03,
+        "roe_annualized": 49.11,
+        "gross_margin": 36.45,
+        "ocf_to_profit": 1.66,
+        "prior20_pct": 0.22,
+        "current_weight_pct": 9.25,
+        "target_weight_pct": 9.25,
+        "is_held": true,
+        "status": "在持有带内：不动"
+      },
+      {
+        "symbol": "300308",
+        "name": "中际旭创",
+        "industry": "通信设备",
+        "gq_score": 79.2,
+        "growth_score": 93.5,
+        "quality_score": 64.9,
+        "revenue_yoy": 178.13,
+        "net_profit_yoy": 211.81,
+        "roe_annualized": 59.01,
+        "gross_margin": 46.39,
+        "ocf_to_profit": 0.34,
+        "prior20_pct": -1.42,
+        "current_weight_pct": 9.38,
+        "target_weight_pct": 9.38,
+        "is_held": true,
+        "status": "在持有带内：不动"
+      },
+      {
+        "symbol": "600026",
+        "name": "中远海能",
+        "industry": "航运港口",
+        "gq_score": 78.5,
+        "growth_score": 87.6,
+        "quality_score": 69.3,
+        "revenue_yoy": 47.03,
+        "net_profit_yoy": 171.9,
+        "roe_annualized": 19.72,
+        "gross_margin": 40.76,
+        "ocf_to_profit": 1.4,
+        "prior20_pct": 1.17,
+        "current_weight_pct": 8.93,
+        "target_weight_pct": 10.0,
+        "is_held": true,
+        "status": "低于持有带下沿：补至基准"
+      },
+      {
+        "symbol": "688578",
+        "name": "艾力斯",
+        "industry": "化学制药",
+        "gq_score": 77.2,
+        "growth_score": 73.5,
+        "quality_score": 80.9,
+        "revenue_yoy": 37.57,
+        "net_profit_yoy": 44.41,
+        "roe_annualized": 38.2,
+        "gross_margin": 94.89,
+        "ocf_to_profit": 1.04,
+        "prior20_pct": 0.46,
+        "current_weight_pct": 10.25,
+        "target_weight_pct": 10.25,
+        "is_held": true,
+        "status": "在持有带内：不动"
+      },
+      {
+        "symbol": "600601",
+        "name": "方正科技",
+        "industry": "元件",
+        "gq_score": 75.6,
+        "growth_score": 91.8,
+        "quality_score": 59.4,
+        "revenue_yoy": 80.34,
+        "net_profit_yoy": 275.65,
+        "roe_annualized": 30.12,
+        "gross_margin": 34.26,
+        "ocf_to_profit": 0.91,
+        "prior20_pct": 0.79,
+        "current_weight_pct": 9.92,
+        "target_weight_pct": 9.92,
+        "is_held": true,
+        "status": "在持有带内：不动"
+      },
+      {
+        "symbol": "000426",
+        "name": "兴业银锡",
+        "industry": "贵金属",
+        "gq_score": 75.4,
+        "growth_score": 79.4,
+        "quality_score": 71.5,
+        "revenue_yoy": 32.66,
+        "net_profit_yoy": 85.38,
+        "roe_annualized": 31.56,
+        "gross_margin": 65.72,
+        "ocf_to_profit": 0.88,
+        "prior20_pct": -1.06,
+        "current_weight_pct": 10.53,
+        "target_weight_pct": 10.53,
+        "is_held": true,
+        "status": "在持有带内：不动"
+      }
+    ],
+    "exits": [],
+    "target_cash_pct": 0.98,
+    "current_cash_pct": 2.13,
+    "n_selected": 10
+  },
+  "current_holdings": [
+    {
+      "symbol": "688825",
+      "name": "长鑫科技",
+      "weight_pct": 11.13
+    },
+    {
+      "symbol": "000426",
+      "name": "兴业银锡",
+      "weight_pct": 10.53
+    },
+    {
+      "symbol": "688578",
+      "name": "艾力斯",
+      "weight_pct": 10.25
+    },
+    {
+      "symbol": "688498",
+      "name": "源杰科技",
+      "weight_pct": 10.12
+    },
+    {
+      "symbol": "600601",
+      "name": "方正科技",
+      "weight_pct": 9.92
+    },
+    {
+      "symbol": "601869",
+      "name": "长飞光纤",
+      "weight_pct": 9.57
+    },
+    {
+      "symbol": "300308",
+      "name": "中际旭创",
+      "weight_pct": 9.38
+    },
+    {
+      "symbol": "605117",
+      "name": "德业股份",
+      "weight_pct": 9.25
+    },
+    {
+      "symbol": "600026",
+      "name": "中远海能",
+      "weight_pct": 8.93
+    },
+    {
+      "symbol": "603986",
+      "name": "兆易创新",
+      "weight_pct": 8.79
+    }
+  ],
+  "rebalancing": [
+    {
+      "date": "2025-03-03",
+      "signal_date": "2025-02-28",
+      "selected": [
+        "688506",
+        "601127",
+        "688578",
+        "300394",
+        "300529",
+        "605499",
+        "600301",
+        "000426",
+        "600988",
+        "300502"
+      ],
+      "n_selected": 10,
+      "equity_pre": 1.0,
+      "turnover_ratio": 0.9992,
+      "cost": 0.00075,
+      "cash_after": 1e-06
+    },
+    {
+      "date": "2025-04-01",
+      "signal_date": "2025-03-31",
+      "selected": [
+        "688506",
+        "601127",
+        "688578",
+        "300394",
+        "605499",
+        "300529",
+        "600301",
+        "000426",
+        "600988",
+        "688208"
+      ],
+      "n_selected": 10,
+      "equity_pre": 1.096432,
+      "turnover_ratio": 0.2241,
+      "cost": 0.000244,
+      "cash_after": 0.000245
+    },
+    {
+      "date": "2025-05-06",
+      "signal_date": "2025-04-30",
+      "selected": [
+        "688506",
+        "601127",
+        "300502",
+        "000426",
+        "300570",
+        "600301",
+        "300476",
+        "688578",
+        "002463",
+        "688208"
+      ],
+      "n_selected": 10,
+      "equity_pre": 1.099724,
+      "turnover_ratio": 0.8141,
+      "cost": 0.000896,
+      "cash_after": 0.014898
+    },
+    {
+      "date": "2025-06-03",
+      "signal_date": "2025-05-30",
+      "selected": [
+        "300502",
+        "000426",
+        "300570",
+        "300476",
+        "688578",
+        "688208",
+        "300274",
+        "002463",
+        "600988",
+        "300308"
+      ],
+      "n_selected": 10,
+      "equity_pre": 1.149452,
+      "turnover_ratio": 0.6144,
+      "cost": 0.000703,
+      "cash_after": 0.003017
+    },
+    {
+      "date": "2025-07-01",
+      "signal_date": "2025-06-30",
+      "selected": [
+        "300502",
+        "000426",
+        "300570",
+        "300476",
+        "688578",
+        "688208",
+        "300274",
+        "002463",
+        "600988",
+        "300308"
+      ],
+      "n_selected": 10,
+      "equity_pre": 1.484517,
+      "turnover_ratio": 0.1651,
+      "cost": 0.000245,
+      "cash_after": 0.000244
+    },
+    {
+      "date": "2025-08-01",
+      "signal_date": "2025-07-31",
+      "selected": [
+        "300502",
+        "000426",
+        "300570",
+        "300476",
+        "688578",
+        "688208",
+        "300274",
+        "002463",
+        "300308",
+        "600988"
+      ],
+      "n_selected": 10,
+      "equity_pre": 1.771959,
+      "turnover_ratio": 0.096,
+      "cost": 0.000176,
+      "cash_after": 0.024666
+    },
+    {
+      "date": "2025-09-01",
+      "signal_date": "2025-08-29",
+      "selected": [
+        "300502",
+        "688578",
+        "603979",
+        "300476",
+        "300394",
+        "300570",
+        "002463",
+        "600988",
+        "605499",
+        "603129"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.519758,
+      "turnover_ratio": 0.8638,
+      "cost": 0.002178,
+      "cash_after": 0.031262
+    },
+    {
+      "date": "2025-10-09",
+      "signal_date": "2025-09-30",
+      "selected": [
+        "688578",
+        "300502",
+        "603979",
+        "300476",
+        "300394",
+        "300570",
+        "600988",
+        "002463",
+        "301061",
+        "603129"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.417288,
+      "turnover_ratio": 0.2807,
+      "cost": 0.000672,
+      "cash_after": 0.00067
+    },
+    {
+      "date": "2025-11-03",
+      "signal_date": "2025-10-31",
+      "selected": [
+        "300502",
+        "300394",
+        "600988",
+        "688578",
+        "300476",
+        "603979",
+        "605499",
+        "300308",
+        "002463",
+        "301061"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.319362,
+      "turnover_ratio": 0.4265,
+      "cost": 0.000991,
+      "cash_after": 0.006459
+    },
+    {
+      "date": "2025-12-01",
+      "signal_date": "2025-11-28",
+      "selected": [
+        "300502",
+        "300394",
+        "600988",
+        "688578",
+        "300476",
+        "603979",
+        "300308",
+        "605499",
+        "002463",
+        "301061"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.37596,
+      "turnover_ratio": 0.0399,
+      "cost": 9.1e-05,
+      "cash_after": 9.3e-05
+    },
+    {
+      "date": "2026-01-05",
+      "signal_date": "2025-12-31",
+      "selected": [
+        "300502",
+        "300394",
+        "600988",
+        "688578",
+        "300476",
+        "603979",
+        "300308",
+        "605499",
+        "002463",
+        "301061"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.635624,
+      "turnover_ratio": 0.0501,
+      "cost": 0.000134,
+      "cash_after": 0.008941
+    },
+    {
+      "date": "2026-02-02",
+      "signal_date": "2026-01-30",
+      "selected": [
+        "300502",
+        "300394",
+        "600988",
+        "688578",
+        "300476",
+        "603979",
+        "300308",
+        "605499",
+        "002463",
+        "301061"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.577265,
+      "turnover_ratio": 0.0546,
+      "cost": 0.000148,
+      "cash_after": 0.035703
+    },
+    {
+      "date": "2026-03-02",
+      "signal_date": "2026-02-27",
+      "selected": [
+        "300502",
+        "300394",
+        "600988",
+        "688578",
+        "300476",
+        "603979",
+        "300308",
+        "605499",
+        "002463",
+        "301061"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.752433,
+      "turnover_ratio": 0.1163,
+      "cost": 0.000311,
+      "cash_after": 0.000311
+    },
+    {
+      "date": "2026-04-01",
+      "signal_date": "2026-03-31",
+      "selected": [
+        "300502",
+        "600988",
+        "300394",
+        "688578",
+        "300476",
+        "603979",
+        "300308",
+        "605499",
+        "301061",
+        "603699"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.663368,
+      "turnover_ratio": 0.292,
+      "cost": 0.000779,
+      "cash_after": 0.007019
+    },
+    {
+      "date": "2026-05-06",
+      "signal_date": "2026-04-30",
+      "selected": [
+        "300308",
+        "688498",
+        "600601",
+        "688578",
+        "300502",
+        "600026",
+        "600988",
+        "601899",
+        "603993",
+        "605499"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.89179,
+      "turnover_ratio": 1.0851,
+      "cost": 0.003139,
+      "cash_after": 1e-06
+    },
+    {
+      "date": "2026-06-01",
+      "signal_date": "2026-05-29",
+      "selected": [
+        "000426",
+        "603986",
+        "300308",
+        "688498",
+        "605117",
+        "600601",
+        "688578",
+        "600988",
+        "300502",
+        "600026"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.930291,
+      "turnover_ratio": 0.6785,
+      "cost": 0.001993,
+      "cash_after": 0.013122
+    },
+    {
+      "date": "2026-07-01",
+      "signal_date": "2026-06-30",
+      "selected": [
+        "000426",
+        "603986",
+        "300308",
+        "688498",
+        "605117",
+        "600601",
+        "688578",
+        "600988",
+        "300502",
+        "600026"
+      ],
+      "n_selected": 10,
+      "equity_pre": 3.351761,
+      "turnover_ratio": 0.2054,
+      "cost": 0.000685,
+      "cash_after": 0.001137
+    },
+    {
+      "date": "2026-08-03",
+      "signal_date": "2026-07-31",
+      "selected": [
+        "688825",
+        "000426",
+        "603986",
+        "300308",
+        "688498",
+        "605117",
+        "600601",
+        "688578",
+        "600988",
+        "600026"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.781167,
+      "turnover_ratio": 0.4124,
+      "cost": 0.001149,
+      "cash_after": 0.005723
+    },
+    {
+      "date": "2026-09-01",
+      "signal_date": "2026-08-31",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "000426",
+        "605117",
+        "300308",
+        "601869",
+        "688578",
+        "300502",
+        "600026"
+      ],
+      "n_selected": 10,
+      "equity_pre": 3.17487,
+      "turnover_ratio": 0.4735,
+      "cost": 0.001518,
+      "cash_after": 0.061047
+    },
+    {
+      "date": "2026-10-08",
+      "signal_date": "2026-09-30",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "000426",
+        "605117",
+        "300308",
+        "601869",
+        "300502",
+        "688578",
+        "600026"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.909762,
+      "turnover_ratio": 0.0718,
+      "cost": 0.000197,
+      "cash_after": 0.009558
+    },
+    {
+      "date": "2026-11-02",
+      "signal_date": "2026-10-30",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "605117",
+        "601869",
+        "300308",
+        "688578",
+        "600026",
+        "300502",
+        "600601"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.196535,
+      "turnover_ratio": 0.3263,
+      "cost": 0.000715,
+      "cash_after": 0.000176
+    },
+    {
+      "date": "2026-12-01",
+      "signal_date": "2026-11-30",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "601869",
+        "605117",
+        "300308",
+        "600026",
+        "688578",
+        "600601",
+        "000426"
+      ],
+      "n_selected": 10,
+      "equity_pre": 2.18257,
+      "turnover_ratio": 0.2528,
+      "cost": 0.000563,
+      "cash_after": 0.044473
+    }
+  ],
+  "latest_signals": [
+    {
+      "signal_date": "2026-07-31",
+      "selected": [
+        "688825",
+        "000426",
+        "603986",
+        "300308",
+        "688498",
+        "605117",
+        "600601",
+        "688578",
+        "600988",
+        "600026"
+      ],
+      "all_gq": [
+        "000426",
+        "002463",
+        "300308",
+        "300394",
+        "300476",
+        "300502",
+        "600026",
+        "600176",
+        "600601",
+        "600872",
+        "600988",
+        "601899",
+        "603699",
+        "603979",
+        "603986",
+        "603993",
+        "605117",
+        "605376",
+        "605499",
+        "688498",
+        "688578",
+        "688825"
+      ],
+      "prior20": {
+        "688825": 2.0805749952714336,
+        "000426": 0.952380952380949,
+        "603986": 2.021018593371049,
+        "300308": 4.399305555555566,
+        "688498": 7.40558615263569,
+        "605117": -1.70611558332332,
+        "600601": 5.875576036866348,
+        "688578": -3.7729318103149834,
+        "600988": 6.429916599408125,
+        "600026": 0.1186943620178127
+      },
+      "gq_scores": {
+        "688825": {
+          "gq_score": 96.9,
+          "growth_score": 99.4,
+          "quality_score": 94.5
+        },
+        "000426": {
+          "gq_score": 87.0,
+          "growth_score": 92.9,
+          "quality_score": 81.1
+        },
+        "603986": {
+          "gq_score": 86.9,
+          "growth_score": 95.9,
+          "quality_score": 77.9
+        },
+        "300308": {
+          "gq_score": 83.9,
+          "growth_score": 95.3,
+          "quality_score": 72.6
+        },
+        "688498": {
+          "gq_score": 82.9,
+          "growth_score": 97.6,
+          "quality_score": 68.1
+        },
+        "605117": {
+          "gq_score": 82.8,
+          "growth_score": 85.3,
+          "quality_score": 80.2
+        },
+        "600601": {
+          "gq_score": 79.7,
+          "growth_score": 89.4,
+          "quality_score": 69.9
+        },
+        "688578": {
+          "gq_score": 79.2,
+          "growth_score": 77.6,
+          "quality_score": 80.7
+        },
+        "600988": {
+          "gq_score": 78.1,
+          "growth_score": 85.3,
+          "quality_score": 70.9
+        },
+        "600026": {
+          "gq_score": 77.6,
+          "growth_score": 80.0,
+          "quality_score": 75.3
+        }
+      },
+      "exec_date": "2026-08-03"
+    },
+    {
+      "signal_date": "2026-08-31",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "000426",
+        "605117",
+        "300308",
+        "601869",
+        "688578",
+        "300502",
+        "600026"
+      ],
+      "all_gq": [
+        "000426",
+        "000807",
+        "002463",
+        "300308",
+        "300394",
+        "300476",
+        "300502",
+        "600026",
+        "600176",
+        "600601",
+        "600988",
+        "601869",
+        "601899",
+        "603979",
+        "603986",
+        "603993",
+        "605117",
+        "605376",
+        "605499",
+        "688041",
+        "688498",
+        "688578",
+        "688825"
+      ],
+      "prior20": {
+        "688825": -1.0068259385665579,
+        "688498": -0.34777521370298325,
+        "603986": 2.3133914621238816,
+        "000426": -4.1606541606541425,
+        "605117": -4.615384615384588,
+        "300308": -0.7514417195782719,
+        "601869": -0.897338763140465,
+        "688578": -2.0492524186455308,
+        "300502": 0.7192982456140307,
+        "600026": 2.1796916533758814
+      },
+      "gq_scores": {
+        "688825": {
+          "gq_score": 96.6,
+          "growth_score": 100.0,
+          "quality_score": 93.1
+        },
+        "688498": {
+          "gq_score": 86.7,
+          "growth_score": 98.2,
+          "quality_score": 75.2
+        },
+        "603986": {
+          "gq_score": 86.6,
+          "growth_score": 96.5,
+          "quality_score": 76.7
+        },
+        "000426": {
+          "gq_score": 84.1,
+          "growth_score": 90.6,
+          "quality_score": 77.6
+        },
+        "605117": {
+          "gq_score": 82.0,
+          "growth_score": 85.9,
+          "quality_score": 78.2
+        },
+        "300308": {
+          "gq_score": 79.4,
+          "growth_score": 94.7,
+          "quality_score": 64.0
+        },
+        "601869": {
+          "gq_score": 78.5,
+          "growth_score": 91.2,
+          "quality_score": 65.9
+        },
+        "688578": {
+          "gq_score": 76.8,
+          "growth_score": 73.5,
+          "quality_score": 80.0
+        },
+        "300502": {
+          "gq_score": 76.7,
+          "growth_score": 88.2,
+          "quality_score": 65.2
+        },
+        "600026": {
+          "gq_score": 76.0,
+          "growth_score": 81.8,
+          "quality_score": 70.3
+        }
+      },
+      "exec_date": "2026-09-01"
+    },
+    {
+      "signal_date": "2026-09-30",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "000426",
+        "605117",
+        "300308",
+        "601869",
+        "300502",
+        "688578",
+        "600026"
+      ],
+      "all_gq": [
+        "000426",
+        "000807",
+        "002463",
+        "300308",
+        "300394",
+        "300476",
+        "300502",
+        "600026",
+        "600176",
+        "600601",
+        "600988",
+        "601869",
+        "601899",
+        "603979",
+        "603986",
+        "603993",
+        "605117",
+        "605376",
+        "605499",
+        "688041",
+        "688498",
+        "688578",
+        "688825"
+      ],
+      "prior20": {
+        "688825": -1.3681368136813643,
+        "688498": -1.5563014952700849,
+        "603986": -3.7190195064885745,
+        "000426": -0.22172949002216003,
+        "605117": 0.39820166987798444,
+        "300308": -0.5621087071499553,
+        "601869": 0.7868611349430177,
+        "300502": -0.9951388358657054,
+        "688578": 5.016470588235289,
+        "600026": 1.4306857424765784
+      },
+      "gq_scores": {
+        "688825": {
+          "gq_score": 96.6,
+          "growth_score": 100.0,
+          "quality_score": 93.1
+        },
+        "688498": {
+          "gq_score": 86.5,
+          "growth_score": 98.2,
+          "quality_score": 74.8
+        },
+        "603986": {
+          "gq_score": 86.4,
+          "growth_score": 96.5,
+          "quality_score": 76.2
+        },
+        "000426": {
+          "gq_score": 83.9,
+          "growth_score": 90.6,
+          "quality_score": 77.2
+        },
+        "605117": {
+          "gq_score": 82.3,
+          "growth_score": 86.5,
+          "quality_score": 78.2
+        },
+        "300308": {
+          "gq_score": 79.4,
+          "growth_score": 94.7,
+          "quality_score": 64.0
+        },
+        "601869": {
+          "gq_score": 78.3,
+          "growth_score": 91.2,
+          "quality_score": 65.5
+        },
+        "300502": {
+          "gq_score": 77.0,
+          "growth_score": 88.8,
+          "quality_score": 65.2
+        },
+        "688578": {
+          "gq_score": 76.9,
+          "growth_score": 74.1,
+          "quality_score": 79.6
+        },
+        "600026": {
+          "gq_score": 76.0,
+          "growth_score": 81.8,
+          "quality_score": 70.3
+        }
+      },
+      "exec_date": "2026-10-08"
+    },
+    {
+      "signal_date": "2026-10-30",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "605117",
+        "601869",
+        "300308",
+        "688578",
+        "600026",
+        "300502",
+        "600601"
+      ],
+      "all_gq": [
+        "000426",
+        "000807",
+        "001359",
+        "002463",
+        "300308",
+        "300394",
+        "300476",
+        "300502",
+        "600026",
+        "600176",
+        "600601",
+        "601869",
+        "603129",
+        "603979",
+        "603986",
+        "603993",
+        "605117",
+        "605376",
+        "605499",
+        "688041",
+        "688498",
+        "688578",
+        "688825"
+      ],
+      "prior20": {
+        "688825": -2.495917891299282,
+        "688498": -7.185483545054094,
+        "603986": -6.590818507916952,
+        "605117": -1.1119239209948506,
+        "601869": -7.5730994152046875,
+        "300308": -4.99098015634395,
+        "688578": -2.444899433939518,
+        "600026": 2.5945945945945903,
+        "300502": -14.185639229422065,
+        "600601": 0.8421052631578885
+      },
+      "gq_scores": {
+        "688825": {
+          "gq_score": 96.6,
+          "growth_score": 100.0,
+          "quality_score": 93.1
+        },
+        "688498": {
+          "gq_score": 87.4,
+          "growth_score": 98.2,
+          "quality_score": 76.5
+        },
+        "603986": {
+          "gq_score": 86.6,
+          "growth_score": 96.5,
+          "quality_score": 76.6
+        },
+        "605117": {
+          "gq_score": 81.8,
+          "growth_score": 85.9,
+          "quality_score": 77.7
+        },
+        "601869": {
+          "gq_score": 79.7,
+          "growth_score": 91.8,
+          "quality_score": 67.6
+        },
+        "300308": {
+          "gq_score": 78.6,
+          "growth_score": 94.1,
+          "quality_score": 63.2
+        },
+        "688578": {
+          "gq_score": 78.1,
+          "growth_score": 74.7,
+          "quality_score": 81.4
+        },
+        "600026": {
+          "gq_score": 77.8,
+          "growth_score": 87.1,
+          "quality_score": 68.6
+        },
+        "300502": {
+          "gq_score": 76.7,
+          "growth_score": 87.6,
+          "quality_score": 65.7
+        },
+        "600601": {
+          "gq_score": 76.2,
+          "growth_score": 92.4,
+          "quality_score": 60.0
+        }
+      },
+      "exec_date": "2026-11-02"
+    },
+    {
+      "signal_date": "2026-11-30",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "601869",
+        "605117",
+        "300308",
+        "600026",
+        "688578",
+        "600601",
+        "000426"
+      ],
+      "all_gq": [
+        "000426",
+        "000807",
+        "001359",
+        "002463",
+        "300308",
+        "300394",
+        "300502",
+        "600026",
+        "600176",
+        "600301",
+        "600601",
+        "601869",
+        "603129",
+        "603979",
+        "603986",
+        "603993",
+        "605117",
+        "605376",
+        "688041",
+        "688498",
+        "688578",
+        "688825"
+      ],
+      "prior20": {
+        "688825": 7.825616030327653,
+        "688498": 15.843270868824533,
+        "603986": 9.998159565657483,
+        "601869": 9.998193641618514,
+        "605117": -0.4881181759794462,
+        "300308": 3.1076237527850603,
+        "600026": 1.2485136741973824,
+        "688578": 2.1335919505394596,
+        "600601": 7.638888888888906,
+        "000426": 5.617977528089901
+      },
+      "gq_scores": {
+        "688825": {
+          "gq_score": 96.4,
+          "growth_score": 100.0,
+          "quality_score": 92.7
+        },
+        "688498": {
+          "gq_score": 86.5,
+          "growth_score": 96.5,
+          "quality_score": 76.5
+        },
+        "603986": {
+          "gq_score": 84.7,
+          "growth_score": 97.1,
+          "quality_score": 72.4
+        },
+        "601869": {
+          "gq_score": 83.3,
+          "growth_score": 95.3,
+          "quality_score": 71.3
+        },
+        "605117": {
+          "gq_score": 82.1,
+          "growth_score": 86.5,
+          "quality_score": 77.8
+        },
+        "300308": {
+          "gq_score": 79.2,
+          "growth_score": 93.5,
+          "quality_score": 64.9
+        },
+        "600026": {
+          "gq_score": 78.5,
+          "growth_score": 87.6,
+          "quality_score": 69.3
+        },
+        "688578": {
+          "gq_score": 77.2,
+          "growth_score": 73.5,
+          "quality_score": 80.9
+        },
+        "600601": {
+          "gq_score": 75.6,
+          "growth_score": 91.8,
+          "quality_score": 59.4
+        },
+        "000426": {
+          "gq_score": 75.4,
+          "growth_score": 79.4,
+          "quality_score": 71.5
+        }
+      },
+      "exec_date": "2026-12-01"
+    },
+    {
+      "signal_date": "2026-12-21",
+      "selected": [
+        "688825",
+        "688498",
+        "603986",
+        "601869",
+        "605117",
+        "300308",
+        "600026",
+        "688578",
+        "600601",
+        "000426"
+      ],
+      "all_gq": [
+        "000426",
+        "000807",
+        "001359",
+        "002463",
+        "300308",
+        "300394",
+        "300502",
+        "600026",
+        "600176",
+        "600301",
+        "600601",
+        "601869",
+        "603129",
+        "603979",
+        "603986",
+        "603993",
+        "605117",
+        "605376",
+        "688041",
+        "688498",
+        "688578",
+        "688825"
+      ],
+      "prior20": {
+        "688825": -2.1266312228129802,
+        "688498": -1.0012798313633997,
+        "603986": 0.27096659559344705,
+        "601869": 1.036144578313225,
+        "605117": 0.21943573667710936,
+        "300308": -1.4203539823008926,
+        "600026": 1.1656441717791344,
+        "688578": 0.4611741243923495,
+        "600601": 0.7874015748031482,
+        "000426": -1.0633379565418433
+      },
+      "gq_scores": {
+        "688825": {
+          "gq_score": 96.4,
+          "growth_score": 100.0,
+          "quality_score": 92.7
+        },
+        "688498": {
+          "gq_score": 86.5,
+          "growth_score": 96.5,
+          "quality_score": 76.5
+        },
+        "603986": {
+          "gq_score": 84.7,
+          "growth_score": 97.1,
+          "quality_score": 72.4
+        },
+        "601869": {
+          "gq_score": 83.3,
+          "growth_score": 95.3,
+          "quality_score": 71.3
+        },
+        "605117": {
+          "gq_score": 82.1,
+          "growth_score": 86.5,
+          "quality_score": 77.8
+        },
+        "300308": {
+          "gq_score": 79.2,
+          "growth_score": 93.5,
+          "quality_score": 64.9
+        },
+        "600026": {
+          "gq_score": 78.5,
+          "growth_score": 87.6,
+          "quality_score": 69.3
+        },
+        "688578": {
+          "gq_score": 77.2,
+          "growth_score": 73.5,
+          "quality_score": 80.9
+        },
+        "600601": {
+          "gq_score": 75.6,
+          "growth_score": 91.8,
+          "quality_score": 59.4
+        },
+        "000426": {
+          "gq_score": 75.4,
+          "growth_score": 79.4,
+          "quality_score": 71.5
+        }
+      },
+      "exec_date": null
+    }
+  ],
+  "limitations": [
+    "样本/选择偏差：研究池是参考组合同期及当前出现过的85只股票，不是全市场；其过去被主理人选中本身可能包含幸存者/事后选择偏差。",
+    "时间短：回测约2025-03至2026-12（约1.8年），覆盖科技/AI强市及2026年回撤，不能代表完整周期；结果对起点和参数敏感。",
+    "点时点财务：仅用公告日早于信号日的最近一期累计同比/ROE；单季度年化ROE(×4/q)与累计同比受季节/低基数影响，未做分析师预期与业绩预告。",
+    "未模拟涨跌停、停牌成交约束、整手、最低佣金、冲击成本；成交价用复权收盘价；换手/交易成本为近似。",
+    "只做多头、不含ETF/港股/美股；行业分类用当前行业快照；排名按成长质量分，不含估值/动量因子。",
+    "参考组合的「历史调仓规则」是我们对公开调仓记录的抽象与简化（小回撤加仓、涨多减仓、GQ核心持有），不是主理人真实策略的复刻；不能外推其未来收益。"
+  ]
+}

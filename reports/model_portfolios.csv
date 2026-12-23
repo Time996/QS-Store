@@ -1,0 +1,7 @@
+﻿sleeve,sleeve_label,asset_type,symbol,name,group,composite,weight,tags
+etf_rotation,ETF 多维轮动,etf,510300,沪深300ETF,大盘宽基,61.948082010582006,0.0625,候选；资金关注；低波稳健
+etf_rotation,ETF 多维轮动,etf,510050,上证50ETF,大盘蓝筹,63.05919312169311,0.0625,候选；资金关注；低波稳健
+etf_rotation,ETF 多维轮动,etf,512690,酒ETF,食品饮料,66.76289682539684,0.0625,候选；趋势向上；低波稳健
+etf_rotation,ETF 多维轮动,etf,159928,消费ETF,消费,68.91104497354497,0.0625,候选；趋势向上；低波稳健
+stock_multifactor,个股多因子精选,stock,600519,贵州茅台,食品饮料,70.4524297924298,0.125,综合优选；趋势向上；资金关注；低波稳健
+stock_multifactor,个股多因子精选,stock,300760,迈瑞医疗,医药生物,62.678471359558316,0.125,候选；估值低位；趋势向上

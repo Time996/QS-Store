@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "trend_vol_rule",
+      "version": "0.1.0",
+      "status": "planned",
+      "ex_ante": true,
+      "inputs": ["daily_bars", "trade_calendar"],
+      "description": "仅用截至当日的收盘/均线(20/60/200)/波动(ATR,20/60日)/量能(20日量比)划分阶段；阶段标签只写当时可知信息，禁止用事后高低点。"
+    },
+    {
+      "id": "hmm_regime",
+      "version": "0.1.0",
+      "status": "planned",
+      "ex_ante": true,
+      "inputs": ["daily_bars", "market_index"],
+      "description": "市场/个股收益、波动、成交量状态的隐马尔可夫模型；用扩展窗口fit，逐日predict；需额外依赖与滚动重估。"
+    }
+  ]
+}

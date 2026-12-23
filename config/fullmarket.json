@@ -1,0 +1,105 @@
+{
+  "stock": {
+    "min_listing_days": 365,
+    "min_amount_cny": 50000000,
+    "deep_candidates": 120,
+    "include_core_watchlist": true,
+    "min_history_bars": 250,
+    "min_avg_amount_20d_cny": 30000000,
+    "industry_min_group": 5,
+    "prescreen_weights": {
+      "quality": 0.45,
+      "valuation": 0.55
+    }
+  },
+  "etf": {
+    "min_amount_cny": 20000000,
+    "deep_candidates": 80,
+    "include_core_watchlist": true,
+    "min_history_bars": 250,
+    "min_avg_amount_20d_cny": 20000000
+  },
+  "history": {
+    "datalen": 1023,
+    "request_pause_seconds": 0.12,
+    "stock_deep_extra_core": true
+  },
+  "scoring": {
+    "min_dim_coverage": 0.5,
+    "min_total_coverage": 0.75,
+    "stock_weights": {
+      "quality": 0.20,
+      "valuation": 0.15,
+      "trend": 0.25,
+      "flow": 0.15,
+      "risk": 0.15,
+      "macro": 0.10
+    },
+    "etf_weights": {
+      "trend": 0.40,
+      "flow": 0.25,
+      "risk": 0.20,
+      "macro": 0.15
+    },
+    "quality_factors": {
+      "roe_annualized": 0.30,
+      "net_profit_yoy": 0.25,
+      "revenue_yoy": 0.15,
+      "gross_margin": 0.10,
+      "ocf_to_profit_ytd": 0.20
+    },
+    "valuation_factors": {
+      "pe_ttm": 0.45,
+      "pb": 0.35,
+      "ps_ttm": 0.20
+    },
+    "trend_factors": {
+      "ret_20": 0.25,
+      "ret_60": 0.30,
+      "ret_120": 0.20,
+      "ma200_gap": 0.25
+    },
+    "flow_stock_factors": {
+      "amount_20d": 0.25,
+      "volume_ratio_5_60": 0.25,
+      "amount_change_5_20": 0.25,
+      "obv_pressure_20": 0.25
+    },
+    "flow_etf_factors": {
+      "amount_20d": 0.30,
+      "volume_ratio_5_60": 0.25,
+      "amount_change_5_20": 0.25,
+      "obv_pressure_20": 0.20
+    },
+    "risk_factors": {
+      "vol_60": 0.40,
+      "downside_dev_60": 0.30,
+      "max_drawdown_120": 0.30
+    }
+  },
+  "etf_include_keywords": ["现金流", "A50", "标普A股", "标普中国A股"],
+  "etf_exclude": [
+    {
+      "category": "债券",
+      "keywords": ["债", "国开", "政金", "信用", "短融", "城投", "转债", "利率", "地方政府"]
+    },
+    {
+      "category": "货币",
+      "keywords": ["货币", "添益", "快线", "日利", "保证金"]
+    },
+    {
+      "category": "商品",
+      "keywords": ["豆粕", "能源化工", "原油", "商品", "白银", "期货", "饲料", "农产品", "黄金ETF", "黄金基金", "上海金", "金ETF", "有色ETF大成"]
+    },
+    {
+      "category": "海外",
+      "keywords": ["标普", "纳指", "纳斯达克", "道琼斯", "恒生", "港股", "H股", "中概", "日经", "日本", "东证", "TOPIX", "德国", "法国", "美国", "海外", "全球", "沙特", "越南", "韩国", "日韩", "东南亚", "新兴亚洲", "亚洲", "亚太", "中韩", "富时", "罗素", "巴西", "印度", "英国", "欧洲", "恒指", "香港", "港股通", "沪港深", "沪深港"]
+    }
+  ],
+  "report": {
+    "title": "系统量化研究平台 · 全市场扫描",
+    "subtitle": "全 A 股 + 全市场 ETF · 动态过滤 · 分层初筛 · 候选深度评分",
+    "top_stock_display": 25,
+    "top_etf_display": 20
+  }
+}

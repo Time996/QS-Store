@@ -1,0 +1,164 @@
+{
+  "scoring": {
+    "min_history_days": 200,
+    "min_avg_amount_20d_cny": 50000000,
+    "valuation_window_days": 1260,
+    "valuation_min_obs": 500,
+    "min_dimension_coverage": 0.5,
+    "min_total_coverage": 0.75,
+    "score_threshold": 60,
+    "dimensions": {
+      "quality": {
+        "label": "基本面质量",
+        "factors": {
+          "roe_annualized": {"weight": 0.30, "direction": 1, "kind": "cross_section"},
+          "net_profit_yoy": {"weight": 0.25, "direction": 1, "kind": "cross_section"},
+          "revenue_yoy": {"weight": 0.15, "direction": 1, "kind": "cross_section"},
+          "gross_margin": {"weight": 0.10, "direction": 1, "kind": "cross_section"},
+          "ocf_to_profit_ttm": {"weight": 0.20, "direction": 1, "kind": "cross_section"}
+        }
+      },
+      "valuation": {
+        "label": "估值性价比",
+        "factors": {
+          "pe_ttm": {"weight": 0.45, "direction": -1, "kind": "time_series"},
+          "pb": {"weight": 0.35, "direction": -1, "kind": "time_series"},
+          "ps_ttm": {"weight": 0.20, "direction": -1, "kind": "time_series"}
+        }
+      },
+      "trend": {
+        "label": "趋势动量",
+        "factors": {
+          "ret_20": {"weight": 0.25, "direction": 1, "kind": "cross_section"},
+          "ret_60": {"weight": 0.30, "direction": 1, "kind": "cross_section"},
+          "ret_120": {"weight": 0.20, "direction": 1, "kind": "cross_section"},
+          "ma200_gap": {"weight": 0.25, "direction": 1, "kind": "cross_section"}
+        }
+      },
+      "flow_stock": {
+        "label": "资金情绪",
+        "factors": {
+          "amount_20d": {"weight": 0.25, "direction": 1, "kind": "cross_section"},
+          "volume_ratio_5_60": {"weight": 0.25, "direction": 1, "kind": "cross_section"},
+          "amount_change_5_20": {"weight": 0.25, "direction": 1, "kind": "cross_section"},
+          "obv_pressure_20": {"weight": 0.25, "direction": 1, "kind": "cross_section"}
+        }
+      },
+      "flow_etf": {
+        "label": "资金情绪",
+        "factors": {
+          "shares_chg_5d": {"weight": 0.30, "direction": 1, "kind": "cross_section"},
+          "shares_chg_20d": {"weight": 0.30, "direction": 1, "kind": "cross_section"},
+          "amount_20d": {"weight": 0.20, "direction": 1, "kind": "cross_section"},
+          "volume_ratio_5_60": {"weight": 0.20, "direction": 1, "kind": "cross_section"}
+        }
+      },
+      "risk": {
+        "label": "风险质量",
+        "factors": {
+          "vol_60": {"weight": 0.40, "direction": -1, "kind": "cross_section"},
+          "downside_dev_60": {"weight": 0.30, "direction": -1, "kind": "cross_section"},
+          "max_drawdown_120": {"weight": 0.30, "direction": -1, "kind": "cross_section"}
+        }
+      },
+      "macro": {
+        "label": "宏观环境",
+        "factors": {
+          "regime_score": {"weight": 1.0, "direction": 1, "kind": "direct"}
+        }
+      }
+    },
+    "asset_types": {
+      "stock": {
+        "label": "A股个股",
+        "weights": {
+          "quality": 0.20,
+          "valuation": 0.15,
+          "trend": 0.25,
+          "flow_stock": 0.15,
+          "risk": 0.15,
+          "macro": 0.10
+        }
+      },
+      "etf": {
+        "label": "A股ETF",
+        "weights": {
+          "trend": 0.40,
+          "flow_etf": 0.25,
+          "risk": 0.20,
+          "macro": 0.15
+        }
+      }
+    }
+  },
+  "regime": {
+    "index": "000300",
+    "weights": {
+      "trend200": 0.30,
+      "mom60": 0.25,
+      "breadth60": 0.25,
+      "vol20": 0.20
+    },
+    "thresholds": {
+      "risk_on": 55,
+      "risk_off": 45
+    },
+    "exposure": {
+      "risk_on": 1.0,
+      "neutral": 0.65,
+      "risk_off": 0.25
+    },
+    "labels": {
+      "risk_on": "进攻",
+      "neutral": "均衡",
+      "risk_off": "防御"
+    },
+    "percentile_window_days": 1260,
+    "percentile_min_obs": 250
+  },
+  "backtest": {
+    "start_date": "2021-01-04",
+    "out_of_sample_start": "2024-01-01",
+    "initial_capital": 1000000,
+    "commission_bps": 2.5,
+    "slippage_bps": 5.0,
+    "stock_stamp_duty_bps_sell": 5.0,
+    "risk_free_rate": 0.015,
+    "ic_horizon_days": 5,
+    "min_names_for_ic": 5,
+    "strategies": {
+      "etf_rotation": {
+        "label": "ETF 多维轮动",
+        "asset_type": "etf",
+        "top_n": 5,
+        "min_score": 60,
+        "max_weight": 0.25,
+        "weighting": "equal"
+      },
+      "stock_multifactor": {
+        "label": "个股多因子精选",
+        "asset_type": "stock",
+        "top_n": 6,
+        "min_score": 60,
+        "max_weight": 0.20,
+        "weighting": "equal"
+      }
+    }
+  },
+  "sync": {
+    "price_start": "2019-01-01",
+    "valuation_start": "2016-01-01",
+    "fundamental_start": "2018-01-01",
+    "index_start": "2019-01-01",
+    "request_timeout_seconds": 25,
+    "request_retries": 3,
+    "request_pause_seconds": 0.12,
+    "refresh_recent_etf_shares": true
+  },
+  "report": {
+    "title": "系统量化研究平台",
+    "subtitle": "多维评分 · 市场状态 · 规则化回测 · 风险归因",
+    "top_k_display": 10,
+    "recent_trades_display": 18
+  }
+}

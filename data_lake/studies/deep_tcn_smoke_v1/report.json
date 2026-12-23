@@ -1,0 +1,161 @@
+{
+  "generated_at": "2026-12-23T02:51:33+08:00",
+  "type": "TCN small-batch smoke test — NOT the full OOS evaluation",
+  "pool": "fixed 500 most-liquid stocks present at 2019-01-02",
+  "features": [
+    "range_20",
+    "vol_20",
+    "turn_20",
+    "ret_20",
+    "ret_60",
+    "ma60_gap",
+    "ma200_gap",
+    "bp",
+    "ep_ttm",
+    "roe_ttm",
+    "gross_margin",
+    "ocf_to_eps",
+    "revenue_yoy",
+    "net_profit_yoy",
+    "high_250_gap",
+    "rsi_14",
+    "amihud_20",
+    "mom_12_1",
+    "trend_align",
+    "vol_ratio"
+  ],
+  "seq_len": 30,
+  "train": "monthly 2020-01~2022-12",
+  "val": {
+    "mean_rank_ic": 0.10975973959212726,
+    "top20_excess_mean": 0.011390578486801436,
+    "top20_win_rate": 0.6666666666666666,
+    "monthly_ic": [
+      0.136312905879883,
+      0.05915216186407942,
+      0.24231296262949317,
+      -0.03955619910260939,
+      0.036401179941002934,
+      0.3985567039541776,
+      0.13977897751680107,
+      0.13096774860403207,
+      -0.025444222717659587,
+      -0.06542457723383927,
+      0.026196348018371927,
+      0.2778628857517941
+    ]
+  },
+  "oos_2024_2026": "NOT evaluated in smoke test",
+  "loss": "top20% softmax portfolio excess (T+1 20d) within each date; single seed; no costs/turnover penalty",
+  "params": 43393,
+  "best_epoch": 1,
+  "baseline_equal_weight_rank": {
+    "mean_rank_ic": 0.08315543467871853,
+    "top20_excess_mean": 0.004431996203493327,
+    "top20_win_rate": 0.5
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": -0.018311254342228897,
+      "val_ic": 0.10975973959212726,
+      "val_top20_excess": 0.011390578486801436
+    },
+    {
+      "epoch": 3,
+      "train_loss": -0.02862462019159769,
+      "val_ic": 0.017564751366950602,
+      "val_top20_excess": -0.0029665654680381217
+    },
+    {
+      "epoch": 6,
+      "train_loss": -0.02012447582738888,
+      "val_ic": -0.01984538761275165,
+      "val_top20_excess": -0.006053114416621004
+    },
+    {
+      "epoch": 9,
+      "train_loss": -0.0223448742472101,
+      "val_ic": -0.018978880171906704,
+      "val_top20_excess": -0.0033721391761597865
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.02117497886582795,
+      "val_ic": -0.023700181645752955,
+      "val_top20_excess": -0.00491206235892605
+    },
+    {
+      "epoch": 15,
+      "train_loss": -0.016434052609838545,
+      "val_ic": -0.008165253906333575,
+      "val_top20_excess": -0.002495410273922971
+    },
+    {
+      "epoch": 18,
+      "train_loss": -0.02822804254376226,
+      "val_ic": 0.027777696633334403,
+      "val_top20_excess": 0.0049482892112185555
+    },
+    {
+      "epoch": 21,
+      "train_loss": -0.08732744890989529,
+      "val_ic": 0.03756606388295632,
+      "val_top20_excess": -0.0010260002842793863
+    },
+    {
+      "epoch": 24,
+      "train_loss": -0.05450762682206308,
+      "val_ic": 0.0257769879291881,
+      "val_top20_excess": -0.0008719443382384876
+    },
+    {
+      "epoch": 27,
+      "train_loss": -0.0928697321150038,
+      "val_ic": 0.011251712595278235,
+      "val_top20_excess": 0.000799165980424732
+    },
+    {
+      "epoch": 30,
+      "train_loss": -0.056171308523820095,
+      "val_ic": 0.04798763268743451,
+      "val_top20_excess": 0.0030700520728714764
+    },
+    {
+      "epoch": 33,
+      "train_loss": -0.07948190911297894,
+      "val_ic": 0.0915411984183329,
+      "val_top20_excess": 0.006353390286676586
+    },
+    {
+      "epoch": 36,
+      "train_loss": -0.06469351425443569,
+      "val_ic": 0.05181628399048765,
+      "val_top20_excess": 0.0026196364973050854
+    },
+    {
+      "epoch": 39,
+      "train_loss": -0.11926615970151033,
+      "val_ic": 0.044720832535046905,
+      "val_top20_excess": -0.00022479321341961622
+    },
+    {
+      "epoch": 42,
+      "train_loss": -0.07102745865833843,
+      "val_ic": 0.028674039173976467,
+      "val_top20_excess": 0.0050797940930351615
+    },
+    {
+      "epoch": 45,
+      "train_loss": -0.0640702144753757,
+      "val_ic": 0.05393585014167698,
+      "val_top20_excess": 0.009900250535186691
+    }
+  ],
+  "caveats": [
+    "Small fixed liquid pool of 500, not full-A; ranks within this pool.",
+    "Single seed; 2023 validation used for early stopping, so not an untouched OOS.",
+    "No transaction cost, no industry/size neutralization beyond rank transforms, no benchmark HS300; top20 excess vs equal-weight sample.",
+    "Smoke test only: validates data tensor / causal TCN / portfolio loss / eval loop; cannot support a strategy claim."
+  ]
+}

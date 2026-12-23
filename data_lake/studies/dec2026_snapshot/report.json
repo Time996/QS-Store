@@ -1,0 +1,581 @@
+{
+  "generated_at": "2026-12-22T05:55:51+08:00",
+  "month": "2026-12",
+  "days": 15,
+  "codes": 5220,
+  "rows": 78269,
+  "factor_count": 33,
+  "factors": [
+    "ret_1",
+    "ret_2",
+    "ret_3",
+    "ret_5",
+    "ret_10",
+    "gap",
+    "intraday",
+    "range",
+    "close_pos",
+    "upper_shadow",
+    "lower_shadow",
+    "body",
+    "vol_5",
+    "vol_10",
+    "downside_vol_5",
+    "maxdd_5",
+    "maxdd_10",
+    "ma5_gap",
+    "ma10_gap",
+    "rsv_5",
+    "rsv_10",
+    "dist_high_10",
+    "dist_low_10",
+    "rsi_6",
+    "turn_ratio_5",
+    "amount_ratio_5",
+    "amount_log",
+    "amihud_5",
+    "big_up_5",
+    "positive_days_5",
+    "range_mean_5",
+    "vol_ratio_5_10",
+    "listing_days"
+  ],
+  "method": "每日截面Spearman IC（factor_t vs fwd_1d=close[t+1]/close[t]-1；仅tradestatus=1且amount>0）；ICIR=mean/std，t=mean/std*sqrt(n_days)；fwd_t1供T+1执行口径参考；未做行业/市值中性、未做多重检验；仅15个交易日，属描述性快照。",
+  "stage_rule": "月内趋势阶段（ex ante，仅用t及之前）：强势=MA5_gap>0且ret_5>0；弱势=MA5_gap<0且ret_5<0；其余震荡；前5日不足标未定。",
+  "top_factors": [
+    {
+      "factor": "ma10_gap",
+      "label": "all",
+      "n_days": 10,
+      "mean_n": 5213,
+      "mean_ic": -0.1018,
+      "std_ic": 0.1856,
+      "t_stat": -1.73,
+      "positive_rate": 0.3,
+      "icir": -0.55
+    },
+    {
+      "factor": "amount_log",
+      "label": "all",
+      "n_days": 14,
+      "mean_n": 5213,
+      "mean_ic": -0.1014,
+      "std_ic": 0.1773,
+      "t_stat": -2.14,
+      "positive_rate": 0.29,
+      "icir": -0.57
+    },
+    {
+      "factor": "vol_5",
+      "label": "all",
+      "n_days": 12,
+      "mean_n": 5212,
+      "mean_ic": -0.0973,
+      "std_ic": 0.2163,
+      "t_stat": -1.56,
+      "positive_rate": 0.25,
+      "icir": -0.45
+    },
+    {
+      "factor": "dist_low_10",
+      "label": "all",
+      "n_days": 10,
+      "mean_n": 5213,
+      "mean_ic": -0.0917,
+      "std_ic": 0.1084,
+      "t_stat": -2.67,
+      "positive_rate": 0.3,
+      "icir": -0.85
+    },
+    {
+      "factor": "ret_3",
+      "label": "all",
+      "n_days": 11,
+      "mean_n": 5213,
+      "mean_ic": -0.0867,
+      "std_ic": 0.1845,
+      "t_stat": -1.56,
+      "positive_rate": 0.36,
+      "icir": -0.47
+    },
+    {
+      "factor": "ret_10",
+      "label": "all",
+      "n_days": 4,
+      "mean_n": 5210,
+      "mean_ic": -0.0855,
+      "std_ic": 0.1793,
+      "t_stat": -0.95,
+      "positive_rate": 0.25,
+      "icir": -0.48
+    },
+    {
+      "factor": "ma5_gap",
+      "label": "all",
+      "n_days": 12,
+      "mean_n": 5213,
+      "mean_ic": -0.0826,
+      "std_ic": 0.2028,
+      "t_stat": -1.41,
+      "positive_rate": 0.33,
+      "icir": -0.41
+    },
+    {
+      "factor": "ret_2",
+      "label": "all",
+      "n_days": 12,
+      "mean_n": 5213,
+      "mean_ic": -0.0737,
+      "std_ic": 0.2143,
+      "t_stat": -1.19,
+      "positive_rate": 0.42,
+      "icir": -0.34
+    },
+    {
+      "factor": "range_mean_5",
+      "label": "all",
+      "n_days": 12,
+      "mean_n": 5213,
+      "mean_ic": -0.0727,
+      "std_ic": 0.2544,
+      "t_stat": -0.99,
+      "positive_rate": 0.42,
+      "icir": -0.29
+    },
+    {
+      "factor": "rsv_10",
+      "label": "all",
+      "n_days": 10,
+      "mean_n": 5213,
+      "mean_ic": -0.067,
+      "std_ic": 0.1789,
+      "t_stat": -1.18,
+      "positive_rate": 0.3,
+      "icir": -0.37
+    },
+    {
+      "factor": "rsv_5",
+      "label": "all",
+      "n_days": 12,
+      "mean_n": 5213,
+      "mean_ic": -0.0622,
+      "std_ic": 0.1757,
+      "t_stat": -1.23,
+      "positive_rate": 0.42,
+      "icir": -0.35
+    },
+    {
+      "factor": "downside_vol_5",
+      "label": "all",
+      "n_days": 12,
+      "mean_n": 5213,
+      "mean_ic": -0.058,
+      "std_ic": 0.2353,
+      "t_stat": -0.85,
+      "positive_rate": 0.33,
+      "icir": -0.25
+    }
+  ],
+  "top_by_stage": {
+    "强势": [
+      {
+        "factor": "downside_vol_5",
+        "label": "强势",
+        "n_days": 9,
+        "mean_n": 2104,
+        "mean_ic": -0.097,
+        "std_ic": 0.1017,
+        "t_stat": -2.86,
+        "positive_rate": 0.11,
+        "icir": -0.95
+      },
+      {
+        "factor": "vol_5",
+        "label": "强势",
+        "n_days": 9,
+        "mean_n": 2104,
+        "mean_ic": -0.0935,
+        "std_ic": 0.0999,
+        "t_stat": -2.81,
+        "positive_rate": 0.22,
+        "icir": -0.94
+      },
+      {
+        "factor": "amount_log",
+        "label": "强势",
+        "n_days": 9,
+        "mean_n": 2104,
+        "mean_ic": -0.0682,
+        "std_ic": 0.1518,
+        "t_stat": -1.35,
+        "positive_rate": 0.33,
+        "icir": -0.45
+      },
+      {
+        "factor": "vol_ratio_5_10",
+        "label": "强势",
+        "n_days": 9,
+        "mean_n": 2104,
+        "mean_ic": -0.0667,
+        "std_ic": 0.1432,
+        "t_stat": -1.4,
+        "positive_rate": 0.33,
+        "icir": -0.47
+      },
+      {
+        "factor": "ret_10",
+        "label": "强势",
+        "n_days": 4,
+        "mean_n": 1781,
+        "mean_ic": -0.0637,
+        "std_ic": 0.1584,
+        "t_stat": -0.8,
+        "positive_rate": 0.25,
+        "icir": -0.4
+      },
+      {
+        "factor": "listing_days",
+        "label": "强势",
+        "n_days": 9,
+        "mean_n": 2104,
+        "mean_ic": -0.0613,
+        "std_ic": 0.1379,
+        "t_stat": -1.33,
+        "positive_rate": 0.22,
+        "icir": -0.44
+      },
+      {
+        "factor": "range_mean_5",
+        "label": "强势",
+        "n_days": 9,
+        "mean_n": 2104,
+        "mean_ic": -0.0606,
+        "std_ic": 0.1697,
+        "t_stat": -1.07,
+        "positive_rate": 0.44,
+        "icir": -0.36
+      },
+      {
+        "factor": "ma5_gap",
+        "label": "强势",
+        "n_days": 9,
+        "mean_n": 2104,
+        "mean_ic": -0.0598,
+        "std_ic": 0.0916,
+        "t_stat": -1.96,
+        "positive_rate": 0.33,
+        "icir": -0.65
+      }
+    ],
+    "弱势": [
+      {
+        "factor": "downside_vol_5",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1707,
+        "mean_ic": -0.0862,
+        "std_ic": 0.1542,
+        "t_stat": -1.68,
+        "positive_rate": 0.22,
+        "icir": -0.56
+      },
+      {
+        "factor": "vol_5",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1707,
+        "mean_ic": -0.0778,
+        "std_ic": 0.1551,
+        "t_stat": -1.5,
+        "positive_rate": 0.33,
+        "icir": -0.5
+      },
+      {
+        "factor": "vol_10",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1706,
+        "mean_ic": -0.0715,
+        "std_ic": 0.2061,
+        "t_stat": -1.04,
+        "positive_rate": 0.33,
+        "icir": -0.35
+      },
+      {
+        "factor": "listing_days",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1707,
+        "mean_ic": -0.0696,
+        "std_ic": 0.1479,
+        "t_stat": -1.41,
+        "positive_rate": 0.33,
+        "icir": -0.47
+      },
+      {
+        "factor": "maxdd_5",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1707,
+        "mean_ic": 0.0677,
+        "std_ic": 0.1354,
+        "t_stat": 1.5,
+        "positive_rate": 0.56,
+        "icir": 0.5
+      },
+      {
+        "factor": "ret_5",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1707,
+        "mean_ic": 0.0674,
+        "std_ic": 0.1178,
+        "t_stat": 1.72,
+        "positive_rate": 0.67,
+        "icir": 0.57
+      },
+      {
+        "factor": "big_up_5",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1707,
+        "mean_ic": -0.0596,
+        "std_ic": 0.0957,
+        "t_stat": -1.87,
+        "positive_rate": 0.22,
+        "icir": -0.62
+      },
+      {
+        "factor": "dist_high_10",
+        "label": "弱势",
+        "n_days": 9,
+        "mean_n": 1707,
+        "mean_ic": 0.0592,
+        "std_ic": 0.1592,
+        "t_stat": 1.12,
+        "positive_rate": 0.56,
+        "icir": 0.37
+      }
+    ],
+    "震荡": [
+      {
+        "factor": "amount_log",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": -0.0958,
+        "std_ic": 0.2268,
+        "t_stat": -1.27,
+        "positive_rate": 0.33,
+        "icir": -0.42
+      },
+      {
+        "factor": "amihud_5",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": 0.0865,
+        "std_ic": 0.2367,
+        "t_stat": 1.1,
+        "positive_rate": 0.56,
+        "icir": 0.37
+      },
+      {
+        "factor": "ma5_gap",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": -0.0772,
+        "std_ic": 0.1619,
+        "t_stat": -1.43,
+        "positive_rate": 0.22,
+        "icir": -0.48
+      },
+      {
+        "factor": "downside_vol_5",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": -0.0765,
+        "std_ic": 0.1328,
+        "t_stat": -1.73,
+        "positive_rate": 0.33,
+        "icir": -0.58
+      },
+      {
+        "factor": "ret_5",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": 0.0744,
+        "std_ic": 0.1777,
+        "t_stat": 1.26,
+        "positive_rate": 0.78,
+        "icir": 0.42
+      },
+      {
+        "factor": "ret_2",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": -0.0743,
+        "std_ic": 0.1938,
+        "t_stat": -1.15,
+        "positive_rate": 0.22,
+        "icir": -0.38
+      },
+      {
+        "factor": "listing_days",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": -0.0677,
+        "std_ic": 0.2001,
+        "t_stat": -1.01,
+        "positive_rate": 0.33,
+        "icir": -0.34
+      },
+      {
+        "factor": "dist_low_10",
+        "label": "震荡",
+        "n_days": 9,
+        "mean_n": 1401,
+        "mean_ic": -0.0611,
+        "std_ic": 0.1484,
+        "t_stat": -1.23,
+        "positive_rate": 0.33,
+        "icir": -0.41
+      }
+    ]
+  },
+  "market_context": [
+    {
+      "date": "2026-12-01",
+      "n": 5210,
+      "mean_ret": -0.009622268905950096,
+      "median_ret": -0.0099415,
+      "adv": 364063125.9812438,
+      "up_ratio": 0.2871401151631478
+    },
+    {
+      "date": "2026-12-02",
+      "n": 5212,
+      "mean_ret": 0.013293966039907904,
+      "median_ret": 0.0086575,
+      "adv": 348395216.1964908,
+      "up_ratio": 0.6719109746738297
+    },
+    {
+      "date": "2026-12-03",
+      "n": 5212,
+      "mean_ret": 0.007413967382962395,
+      "median_ret": 0.006106500000000001,
+      "adv": 311964990.96146965,
+      "up_ratio": 0.6454336147352264
+    },
+    {
+      "date": "2026-12-04",
+      "n": 5214,
+      "mean_ret": -0.03943797391637898,
+      "median_ret": -0.0423335,
+      "adv": 387644051.3416935,
+      "up_ratio": 0.08611430763329497
+    },
+    {
+      "date": "2026-12-07",
+      "n": 5215,
+      "mean_ret": -0.014224676126558006,
+      "median_ret": -0.014718,
+      "adv": 301616874.17486095,
+      "up_ratio": 0.29395973154362415
+    },
+    {
+      "date": "2026-12-08",
+      "n": 5215,
+      "mean_ret": 0.03574555014381592,
+      "median_ret": 0.034112,
+      "adv": 298396776.2386826,
+      "up_ratio": 0.9351869606903164
+    },
+    {
+      "date": "2026-12-09",
+      "n": 5216,
+      "mean_ret": -0.01117861694785276,
+      "median_ret": -0.0137585,
+      "adv": 272336014.7805349,
+      "up_ratio": 0.1898006134969325
+    },
+    {
+      "date": "2026-12-10",
+      "n": 5216,
+      "mean_ret": 0.015330223351226994,
+      "median_ret": 0.013067,
+      "adv": 319334228.1543194,
+      "up_ratio": 0.8355061349693251
+    },
+    {
+      "date": "2026-12-11",
+      "n": 5214,
+      "mean_ret": 0.0021665189873417722,
+      "median_ret": 0.0025884999999999997,
+      "adv": 328528816.31667626,
+      "up_ratio": 0.5435366321442271
+    },
+    {
+      "date": "2026-12-14",
+      "n": 5213,
+      "mean_ret": 0.007367006138499905,
+      "median_ret": 0.006438,
+      "adv": 285473297.8551698,
+      "up_ratio": 0.6610397084212546
+    },
+    {
+      "date": "2026-12-15",
+      "n": 5213,
+      "mean_ret": -0.0031230911183579516,
+      "median_ret": -0.003676,
+      "adv": 259019647.0397506,
+      "up_ratio": 0.38960291578745443
+    },
+    {
+      "date": "2026-12-16",
+      "n": 5211,
+      "mean_ret": -0.006764729610439455,
+      "median_ret": -0.008733999999999999,
+      "adv": 268754188.6224391,
+      "up_ratio": 0.2715409710228363
+    },
+    {
+      "date": "2026-12-17",
+      "n": 5212,
+      "mean_ret": 0.0026170306983883344,
+      "median_ret": 0.0,
+      "adv": 259048548.160967,
+      "up_ratio": 0.48867996930161167
+    },
+    {
+      "date": "2026-12-18",
+      "n": 5212,
+      "mean_ret": -0.006329088833461244,
+      "median_ret": -0.006098,
+      "adv": 258132104.02206063,
+      "up_ratio": 0.3039140445126631
+    },
+    {
+      "date": "2026-12-21",
+      "n": 5209,
+      "mean_ret": 0.021673019965444424,
+      "median_ret": 0.018182,
+      "adv": 260704888.0844116,
+      "up_ratio": 0.8414282971779612
+    }
+  ],
+  "caveats": [
+    "只有2026-12-01~12-21共15个交易日；IC/排名噪声极大，不能判定为长期'阶段强因子'。",
+    "仅用12月内数据可算的短窗价量/流动性因子；未含长回看因子（60/120/200日均线、60日动量、Alpha158/101大部分、RSI14等）——这些需要补2026-12之前的历史窗口。",
+    "未接PIT财务/估值，故无质量/价值/成长因子；仅当前行业快照未用于中性化。",
+    "月内trend5阶段不是机构阶段模型；它只是ex-ante的月内强弱/震荡划分，且样本短。",
+    "无T+1交易成本/容量/涨跌停模拟；fwd_1d为研究口径，fwd_t1为T+1执行口径参考。",
+    "ST、停牌、涨跌停未剔除（仅tradestatus=1且amount>0）；未做多重检验/去重。"
+  ]
+}

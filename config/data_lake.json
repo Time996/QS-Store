@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "root": "data_lake",
+  "source": "baostock",
+  "universe": {
+    "types": [1],
+    "include_delisted": true,
+    "note": "type=1 A股；用 query_stock_basic 的 outDate/status 保留退市股；具体行业仅当前快照，历史行业待接数据源。"
+  },
+  "history": {
+    "start_date": "2019-01-01",
+    "end_date": "2026-12-21",
+    "frequency": "daily",
+    "adjustflag": "3",
+    "note": "adjustflag=3不复权；同时保存preclose,pctChg,turn,tradestatus,isST；总收益/复权价在curated层按pctChg构建。"
+  },
+  "profiles": {
+    "dec_2026_daily_only": {
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-21",
+      "frequency": "daily",
+      "include_minute": false,
+      "note": "当前研究范围：只做2026年12月全A日线（15个交易日）；不做5分钟/tick；只补未抓股票的12月数据；已有全历史股票直接从raw过滤到12月。"
+    }
+  },
+  "daily_fields": [
+    "date", "code", "open", "high", "low", "close", "preclose",
+    "volume", "amount", "adjustflag", "turn", "tradestatus", "pctChg", "isST"
+  ],
+  "download": {
+    "workers": 6,
+    "chunk_size": 5,
+    "retries": 2
+  },
+  "intraday_on_demand": {
+    "source": "sina_1min_api",
+    "max_bars": 1500,
+    "approx_trading_days": "5–6",
+    "adjust": "unadjusted",
+    "scope": "按需只取选定股票的一周1分钟，不做全市场全历史；Baostock无1分钟，5分钟仍为planned",
+    "output": "intraday/1min/<symbol>/<tag>.parquet",
+    "manifest": "meta/intraday.json"
+  },
+  "datasets": {
+    "stock_basic": {"primary_key": ["code"], "raw_dir": "raw/baostock/stock_basic", "curated": "curated/stock_basic.parquet", "schema_version": 1},
+    "trade_calendar": {"primary_key": ["calendar_date"], "raw_dir": "raw/baostock/trade_calendar", "curated": "curated/trade_calendar.parquet", "schema_version": 1},
+    "industry_snapshot": {"primary_key": ["code", "update_date"], "raw_dir": "raw/baostock/industry_snapshot", "curated": "curated/industry_snapshot.parquet", "schema_version": 1},
+    "daily_bars": {"primary_key": ["code", "date"], "raw_dir": "raw/baostock/daily", "curated": "curated/daily_bars.parquet", "schema_version": 1},
+    "fundamentals_pit": {"primary_key": ["code", "report_date"], "raw_dir": "raw/baostock/fundamentals", "curated": "curated/fundamentals_pit.parquet", "schema_version": 0, "status": "planned"},
+    "minute_bars_5m": {"primary_key": ["code", "datetime"], "raw_dir": "raw/baostock/minute_5m", "curated": "curated/minute_5m.parquet", "schema_version": 0, "status": "planned"},
+    "industry_history": {"primary_key": ["code", "date"], "raw_dir": "raw/vendor/industry_history", "curated": "curated/industry_history.parquet", "schema_version": 0, "status": "planned"}
+  },
+  "extension": {
+    "factor_registry": "reports/library.json",
+    "factor_modules": ["quantlab.alpha158", "quantlab.alpha101", "quantlab.classic_factors"],
+    "stage_model_registry": "config/stage_models.json",
+    "factor_panel_dir": "factors/<factor_set>/v<version>/<year>/part.parquet",
+    "stage_panel_dir": "stages/<stage_model>/v<version>/<year>/part.parquet",
+    "study_dir": "studies/<study_id>/",
+    "note": "新增数据源只需实现 SourceAdapter 并在 sources 中登记；新增因子/阶段模型只要产出统一长表并写目录与manifest，不需要改数据湖与上游下载。"
+  }
+}

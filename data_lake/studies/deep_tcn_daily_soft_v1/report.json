@@ -1,0 +1,414 @@
+{
+  "generated_at": "2026-12-23T14:30:26+08:00",
+  "type": "TCN v2 daily soft rebalance v1",
+  "rules": {
+    "score": "TCN v2 3-seed average, dynamic high-liq top500 at signal day",
+    "target": "top30=1/30; existing rank31-60=1/60; >60=0",
+    "alpha": 0.25,
+    "no_trade_band": 0.01,
+    "daily_buy_cap": 0.2,
+    "min_total_turnover": 0.05,
+    "buffer": 60,
+    "execution": "signal at t-1 close -> execute t close (T+1)",
+    "cost": "buy 7.5bp / sell 12.5bp"
+  },
+  "val_2023": {
+    "start": "2023-01-03",
+    "end": "2023-12-29",
+    "days": 242,
+    "total": 0.0164,
+    "hs300_total": -0.1138,
+    "cagr": 0.017,
+    "ann_vol": 0.1185,
+    "sharpe": 0.07,
+    "mdd": -0.1416,
+    "ann_excess": 0.1405,
+    "ir": 2.08,
+    "t_excess": 2.04,
+    "trade_days": 233,
+    "trade_day_pct": 0.963,
+    "avg_daily_two_way_turnover": 0.1273,
+    "ann_turnover": 32.1,
+    "total_cost": 0.0307,
+    "avg_holdings": 40.4,
+    "last_holdings": [
+      {
+        "symbol": "sz.300769",
+        "weight": 0.0228
+      },
+      {
+        "symbol": "sz.002304",
+        "weight": 0.0219
+      },
+      {
+        "symbol": "sz.300207",
+        "weight": 0.0219
+      },
+      {
+        "symbol": "sh.600522",
+        "weight": 0.0218
+      },
+      {
+        "symbol": "sz.002049",
+        "weight": 0.0217
+      },
+      {
+        "symbol": "sh.600196",
+        "weight": 0.0217
+      },
+      {
+        "symbol": "sz.000661",
+        "weight": 0.0216
+      },
+      {
+        "symbol": "sh.600745",
+        "weight": 0.0215
+      },
+      {
+        "symbol": "sh.600383",
+        "weight": 0.0214
+      },
+      {
+        "symbol": "sz.300347",
+        "weight": 0.0212
+      },
+      {
+        "symbol": "sz.002142",
+        "weight": 0.0211
+      },
+      {
+        "symbol": "sz.000858",
+        "weight": 0.0209
+      },
+      {
+        "symbol": "sz.300450",
+        "weight": 0.0206
+      },
+      {
+        "symbol": "sz.002385",
+        "weight": 0.0204
+      },
+      {
+        "symbol": "sh.601633",
+        "weight": 0.0199
+      },
+      {
+        "symbol": "sz.000066",
+        "weight": 0.0193
+      },
+      {
+        "symbol": "sz.000568",
+        "weight": 0.0169
+      },
+      {
+        "symbol": "sh.600570",
+        "weight": 0.0168
+      },
+      {
+        "symbol": "sz.300496",
+        "weight": 0.0163
+      },
+      {
+        "symbol": "sz.002712",
+        "weight": 0.0126
+      },
+      {
+        "symbol": "sz.002624",
+        "weight": 0.0126
+      },
+      {
+        "symbol": "sz.300148",
+        "weight": 0.0125
+      },
+      {
+        "symbol": "sz.002555",
+        "weight": 0.0125
+      },
+      {
+        "symbol": "sh.603533",
+        "weight": 0.0125
+      },
+      {
+        "symbol": "sz.000917",
+        "weight": 0.0124
+      },
+      {
+        "symbol": "sz.002885",
+        "weight": 0.0124
+      },
+      {
+        "symbol": "sz.002603",
+        "weight": 0.0124
+      },
+      {
+        "symbol": "sz.000002",
+        "weight": 0.0123
+      },
+      {
+        "symbol": "sh.688120",
+        "weight": 0.0123
+      },
+      {
+        "symbol": "sz.000733",
+        "weight": 0.0073
+      },
+      {
+        "symbol": "sz.002821",
+        "weight": 0.0073
+      },
+      {
+        "symbol": "sz.300094",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sz.002352",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sz.300766",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sh.600754",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sz.002517",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sh.601628",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sz.002291",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sz.300620",
+        "weight": 0.0071
+      },
+      {
+        "symbol": "sh.603259",
+        "weight": 0.0071
+      }
+    ],
+    "last_action": {
+      "date": "2023-12-29",
+      "ret": 0.00061,
+      "n_buy": 19,
+      "n_sell": 0,
+      "turnover": 0.3157,
+      "cost": 0.00034
+    }
+  },
+  "oos_2024_2026": {
+    "start": "2024-01-02",
+    "end": "2026-12-21",
+    "days": 719,
+    "total": 0.3962,
+    "hs300_total": 0.1621,
+    "cagr": 0.1241,
+    "ann_vol": 0.1719,
+    "sharpe": 0.68,
+    "mdd": -0.1396,
+    "ann_excess": 0.0619,
+    "ir": 0.46,
+    "t_excess": 0.77,
+    "trade_days": 590,
+    "trade_day_pct": 0.821,
+    "avg_daily_two_way_turnover": 0.0978,
+    "ann_turnover": 24.6,
+    "total_cost": 0.0701,
+    "avg_holdings": 40.2,
+    "last_holdings": [
+      {
+        "symbol": "sz.300433",
+        "weight": 0.0243
+      },
+      {
+        "symbol": "sh.600673",
+        "weight": 0.023
+      },
+      {
+        "symbol": "sz.300750",
+        "weight": 0.0224
+      },
+      {
+        "symbol": "sh.600160",
+        "weight": 0.0221
+      },
+      {
+        "symbol": "sh.603993",
+        "weight": 0.0218
+      },
+      {
+        "symbol": "sz.002625",
+        "weight": 0.0217
+      },
+      {
+        "symbol": "sh.603501",
+        "weight": 0.0214
+      },
+      {
+        "symbol": "sz.002594",
+        "weight": 0.0212
+      },
+      {
+        "symbol": "sh.605117",
+        "weight": 0.0211
+      },
+      {
+        "symbol": "sh.600893",
+        "weight": 0.0208
+      },
+      {
+        "symbol": "sz.002202",
+        "weight": 0.0208
+      },
+      {
+        "symbol": "sz.002709",
+        "weight": 0.0207
+      },
+      {
+        "symbol": "sz.002028",
+        "weight": 0.0207
+      },
+      {
+        "symbol": "sz.000933",
+        "weight": 0.0206
+      },
+      {
+        "symbol": "sh.601138",
+        "weight": 0.0204
+      },
+      {
+        "symbol": "sh.601012",
+        "weight": 0.0203
+      },
+      {
+        "symbol": "sz.000807",
+        "weight": 0.0201
+      },
+      {
+        "symbol": "sz.002460",
+        "weight": 0.02
+      },
+      {
+        "symbol": "sh.600879",
+        "weight": 0.0198
+      },
+      {
+        "symbol": "sz.300014",
+        "weight": 0.0196
+      },
+      {
+        "symbol": "sz.300442",
+        "weight": 0.0196
+      },
+      {
+        "symbol": "sz.300274",
+        "weight": 0.0195
+      },
+      {
+        "symbol": "sz.002230",
+        "weight": 0.0194
+      },
+      {
+        "symbol": "sh.601995",
+        "weight": 0.0194
+      },
+      {
+        "symbol": "sz.000547",
+        "weight": 0.0194
+      },
+      {
+        "symbol": "sh.688521",
+        "weight": 0.0192
+      },
+      {
+        "symbol": "sh.600378",
+        "weight": 0.0189
+      },
+      {
+        "symbol": "sz.002938",
+        "weight": 0.0188
+      },
+      {
+        "symbol": "sh.600050",
+        "weight": 0.0187
+      },
+      {
+        "symbol": "sh.600089",
+        "weight": 0.0187
+      },
+      {
+        "symbol": "sh.601991",
+        "weight": 0.0162
+      },
+      {
+        "symbol": "sh.688111",
+        "weight": 0.0161
+      },
+      {
+        "symbol": "sh.600246",
+        "weight": 0.0155
+      },
+      {
+        "symbol": "sz.301205",
+        "weight": 0.0127
+      },
+      {
+        "symbol": "sz.300438",
+        "weight": 0.0127
+      },
+      {
+        "symbol": "sh.600362",
+        "weight": 0.0122
+      },
+      {
+        "symbol": "sh.601211",
+        "weight": 0.0119
+      },
+      {
+        "symbol": "sz.002837",
+        "weight": 0.0118
+      },
+      {
+        "symbol": "sh.601006",
+        "weight": 0.0118
+      },
+      {
+        "symbol": "sh.601229",
+        "weight": 0.0118
+      },
+      {
+        "symbol": "sh.601127",
+        "weight": 0.0117
+      },
+      {
+        "symbol": "sh.601318",
+        "weight": 0.0068
+      },
+      {
+        "symbol": "sh.601688",
+        "weight": 0.0068
+      }
+    ],
+    "last_action": {
+      "date": "2026-12-21",
+      "ret": 0.01524,
+      "n_buy": 13,
+      "n_sell": 1,
+      "turnover": 0.1038,
+      "cost": 0.0001
+    }
+  },
+  "caveats": [
+    "Thresholds fixed a priori (alpha .25/band 1%/cap 20%); not tuned on OOS.",
+    "Same TCN v2 models trained monthly 2020-2022 + 2023 early stopping; daily scores are model inference, not retrained for daily labels.",
+    "Daily soft rebalance is exploratory: no capacity/impact; no limit/suspend execution model; costs 7.5/12.5bp; industry cap not enforced in daily version (target top30 only); use half-weight buffer.",
+    "2023 validation is early-stopping period (model selection), not independent; 2024-2026 OOS read once.",
+    "Not investment advice."
+  ]
+}

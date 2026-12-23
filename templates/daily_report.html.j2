@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量化研究日报 · {{ as_of }}</title>
+<style>
+:root{--bg:#060a12;--panel:#0b1320;--panel-2:#0e1828;--line:rgba(148,163,184,.14);--line-2:rgba(148,163,184,.28);--text:#e9eff8;--text-2:#a6b5c8;--text-3:#72849c;--accent:#2dd4bf;--accent-2:#5eead4;--gold:#f0c05a;--rose:#fb7185;--blue:#60a5fa;--violet:#a78bfa;--up:#34d399;--down:#fb7185;--pos:#f87171;--neg:#34d399;--font-sans:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;--shadow:0 22px 50px -34px rgba(0,0,0,.9)}
+*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(1100px 500px at 8% -10%,rgba(45,212,191,.13),transparent 60%),var(--bg);color:var(--text);font-family:var(--font-sans);font-size:14px;line-height:1.55}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1400px;margin:0 auto;padding:0 28px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#2dd4bf,#60a5fa);display:flex;align-items:center;justify-content:center;color:#04211d;font-weight:800;font-size:12px}
+.brand b{font-size:14px;letter-spacing:.12em}.brand small{display:block;font-size:9.5px;color:var(--text-3);letter-spacing:.14em}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--text-2);background:var(--panel-2)}.nav a:hover{border-color:var(--accent);color:var(--accent-2)}
+.hero{padding:26px 0 14px;display:flex;justify-content:space-between;gap:22px;align-items:flex-end;flex-wrap:wrap}
+.kick{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;display:flex;align-items:center;gap:7px}.kick:before{content:"";width:16px;height:1px;background:currentColor}
+h1{font-size:30px;letter-spacing:-.03em;margin:8px 0 6px;font-weight:700}.sub{color:var(--text-3);font-size:12px;line-height:1.7;max-width:900px;margin:0}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.chip{display:inline-flex;gap:5px;align-items:center;font-size:10px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--text-2);background:var(--panel-2)}.chip.mono{font-family:var(--mono)}.chip.gold{color:var(--gold);border-color:rgba(240,192,90,.3);background:rgba(240,192,90,.08)}
+.card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,var(--panel-2),var(--panel));box-shadow:var(--shadow);padding:18px 20px;margin-top:14px;position:relative;overflow:hidden}
+.card.accent:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),var(--blue),transparent);opacity:.7}
+.stance{border:1px dashed rgba(240,192,90,.35);background:rgba(240,192,90,.07);border-radius:11px;padding:12px 14px;margin-top:12px;color:var(--text-2);font-size:12.5px;line-height:1.7}.stance b{color:var(--gold)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.actions span{font-size:10.5px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:3px 7px;color:var(--text-2)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 2px 8px}
+.sec-head h2{font-size:18px;margin:0;letter-spacing:-.01em}.sec-head .en{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--text-3);text-transform:uppercase}.sec-head p{font-size:11px;color:var(--text-3);margin:2px 0 0}
+.selector{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.sbtn{border:1px solid var(--line);background:var(--panel-2);color:var(--text-2);border-radius:10px;padding:8px 13px;cursor:pointer;text-align:left;font-family:inherit}
+.sbtn small{display:block;font-size:9.5px;color:var(--text-3);margin-top:2px}.sbtn b{font-size:12.5px}.sbtn.is-active{border-color:var(--accent);color:var(--accent-2);background:rgba(45,212,191,.09);box-shadow:0 0 0 1px rgba(45,212,191,.12) inset}
+.strat-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}.strat-head h3{margin:0;font-size:16px}.tag{font-size:9.5px;border:1px solid var(--line);border-radius:5px;padding:2px 6px;margin-left:6px;color:var(--text-3);vertical-align:middle}
+.strat-desc{font-size:11px;color:var(--text-3);margin:3px 0 0}.strat-status{font-size:11.5px;line-height:1.7;color:var(--text-2);border-left:3px solid var(--gold);padding:5px 10px;margin:9px 0 4px;background:rgba(240,192,90,.05)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:11px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel-2);border-top:2px solid var(--accent)}.kpi[data-tone=gold]{border-top-color:var(--gold)}.kpi[data-tone=rose]{border-top-color:var(--rose)}.kpi[data-tone=blue]{border-top-color:var(--blue)}
+.kpi .l{font-size:9.5px;color:var(--text-3)}.kpi .v{font-family:var(--mono);font-size:20px;font-weight:650;margin:2px 0;letter-spacing:-.02em}.kpi .s{font-size:9.5px;color:var(--text-3);line-height:1.45}
+.op{border:1px solid rgba(45,212,191,.28);background:rgba(45,212,191,.055);border-radius:11px;padding:11px 13px;margin:10px 0}
+.op-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.op-date{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--accent)}.op-state{font-weight:650;font-size:13px;color:var(--text)}.op-state.no{color:var(--gold)}.op-note{font-size:10.5px;color:var(--text-3);margin-left:4px}
+.op-last{font-size:11.5px;color:var(--text-2);margin-top:7px;line-height:1.7}.op-last b{color:var(--text)}.op-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:7px;font-size:10.5px;color:var(--text-2);line-height:1.65}
+.op-lists b.buy{color:var(--pos)}.op-lists b.sell{color:var(--neg)}
+.holdings{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.hold{font-size:9.5px;border:1px solid var(--line);background:var(--panel-2);border-radius:5px;padding:2px 6px;color:var(--text-2)}.hold b{color:var(--text)}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}
+.table{width:100%;border-collapse:collapse;font-size:11px}.table th{font-size:9.5px;font-weight:500;color:var(--text-3);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.table td{padding:7px 8px;border-bottom:1px solid var(--line);color:var(--text-2)}.table tr:last-child td{border-bottom:0}.table td.num,.table th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mini{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--panel-2)}.mini .l{font-size:9.5px;color:var(--text-3)}.mini .v{font-family:var(--mono);font-size:15px;font-weight:650;margin:2px 0}.mini .s{font-size:9.5px;color:var(--text-3)}
+.kline-card{margin-top:12px}.kline{width:100%;height:auto;display:block}.kl-legend{display:flex;gap:11px;flex-wrap:wrap;font-size:9.5px;color:var(--text-3);margin-top:4px}.kl-legend i{display:inline-block;width:12px;height:2px;vertical-align:middle;margin-right:4px}
+.tl{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.tl span{font-size:10px;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.22);color:#fda4af;border-radius:5px;padding:2px 6px}
+.outlook li{font-size:12px;color:var(--text-2);line-height:1.8;margin:3px 0}.outlook ul{padding-left:18px;margin:6px 0 0}
+.foot{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:10px;color:var(--text-3);line-height:1.7}
+@media(max-width:1000px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.op-lists{grid-template-columns:1fr}}
+@media(max-width:600px){.wrap{padding:0 14px 30px}.hero h1{font-size:24px}.mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="mark">QL</div><div><b>QUANTLAB DAILY</b><small>量化研究日报 · 参照中欧瑞博周报栏目结构</small></div></div>
+    <div class="nav"><a href="dashboard.html#backtest">策略回测 / K线</a><a href="dashboard.html">研究仪表盘</a><a href="full_market.html">全市场扫描</a></div>
+  </div>
+  <div class="hero">
+    <div>
+      <div class="kick">DAILY BRIEF · 按日更新</div>
+      <h1>量化研究日报 · {{ as_of }}</h1>
+      <p class="sub">参照机构周报的三段式栏目：<b>① 策略运作情况 · ② 市场情况 · ③ 策略与展望</b>，但采用<strong>日报</strong>口径：今天/MTD/最新调仓与最新持仓。TCN v2/GQ按月末调仓；TCN日频弱调仓每日评估，可不动/微增/微减；每个策略视图顶部固定展示“当日/最新交易日调仓 + 最近一次调仓”。</p>
+      <div class="chips"><span class="chip mono">AS OF {{ as_of }}</span><span class="chip">指数/情绪 12-22</span><span class="chip">全A数据 12-21</span><span class="chip gold">研究记录 · 非投资建议</span></div>
+    </div>
+  </div>
+  <div class="stance"><b>今日判断：</b>{{ stance }}<div class="actions">{% for a in actions %}<span>{{ a }}</span>{% endfor %}</div></div>
+
+  <div class="sec-head"><div><div class="en">01 · STRATEGY OPERATIONS</div><h2>一、策略运作情况</h2><p>选择策略查看：当日调仓 · 最新持仓 · 净值与风险</p></div></div>
+  <div class="selector" id="selector"></div>
+  <div class="card accent" id="strat-card"></div>
+
+  <div class="sec-head"><div><div class="en">02 · MARKET REVIEW</div><h2>二、市场情况</h2><p>指数、行业、宽度、成交与多条件状态</p></div></div>
+  <div class="two">
+    <div class="card">
+      <div class="sec-head" style="margin-top:0"><h2 style="font-size:14px">主要指数</h2><span class="en">INDICES</span></div>
+      <table class="table"><thead><tr><th>指数</th><th class="num">收盘</th><th class="num">今日</th><th class="num">近5日</th><th class="num">12月MTD</th><th class="num">年初至今</th></tr></thead><tbody>
+      {% for x in indices %}<tr><td>{{ x.name }}</td><td class="num">{{ '%.2f'|format(x.close) }}</td>{% for k in ['day','week','mtd','ytd'] %}<td class="num {{ 'pos' if x[k]>0 else 'neg' if x[k]<0 else '' }}">{{ '%+.2f'|format(x[k]*100) }}%</td>{% endfor %}</tr>{% endfor %}
+      </tbody></table>
+      <div class="sec-head" style="margin-top:16px"><h2 style="font-size:14px">行业涨跌（12-21，全A）</h2><span class="en">SECTORS</span></div>
+      <div class="mini-grid"><div class="mini"><div class="l">领涨</div>{% for i in top_industries %}<div style="font-size:11px;margin-top:3px">{{ i.name }} <b class="pos">{{ '%+.2f'|format(i.ret) }}%</b></div>{% endfor %}</div><div class="mini"><div class="l">领跌</div>{% for i in bottom_industries %}<div style="font-size:11px;margin-top:3px">{{ i.name }} <b class="neg">{{ '%+.2f'|format(i.ret) }}%</b></div>{% endfor %}</div></div>
+    </div>
+    <div class="card">
+      <div class="sec-head" style="margin-top:0"><h2 style="font-size:14px">宽度 / 成交 / 风格</h2><span class="en">BREADTH</span></div>
+      <div class="mini-grid">
+        <div class="mini"><div class="l">全A站上MA20</div><div class="v">{{ '%.1f'|format(market.breadth20*100) }}%</div><div class="s">站上MA60 {{ '%.1f'|format(market.breadth60*100) }}%</div></div>
+        <div class="mini"><div class="l">HS300距252日高</div><div class="v neg">{{ '%.1f'|format(market.dd252*100) }}%</div><div class="s">距250日低 +2.03%</div></div>
+        <div class="mini"><div class="l">HS300 RSI14</div><div class="v">{{ '%.1f'|format(market.rsi14) }}</div><div class="s">低于MA200 {{ '%.1f'|format(market.below200*100) }}%</div></div>
+        <div class="mini"><div class="l">成交额z（120日）</div><div class="v neg">{{ '%.2f'|format(market.amt_z) }}</div><div class="s">缩量；涨停 {{ market.limitup }} / 跌停 {{ market.limitdown }}</div></div>
+        <div class="mini"><div class="l">风格</div><div class="v" style="color:var(--blue)">{{ market.style }}</div><div class="s">银行+红利60日相对创业板 {{ '%+.1f'|format(market.style_spread60*100) }}%</div></div>
+        <div class="mini"><div class="l">多条件底部</div><div class="v" style="color:var(--gold)">未触发</div><div class="s">深回撤+广度冰点+放量</div></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--text-3);margin-top:9px">已触发：{% for t in triggers %}<span style="color:#fda4af">{{ t }}</span>{{ '、' if not loop.last else '' }}{% endfor %}。未触发：{{ no_triggers|join('、') }}。</div>
+    </div>
+  </div>
+  <div class="card kline-card">
+    <div class="sec-head" style="margin-top:0"><h2 style="font-size:14px">沪深300 周K线</h2><span class="en">HS300 · WEEKLY K-LINE</span></div>
+    {{ kline_svg | safe }}
+    <div class="kl-legend"><span><i style="background:#f87171"></i>上涨（红）</span><span><i style="background:#34d399"></i>下跌（绿）</span><span><i style="background:#60a5fa"></i>MA5</span><span><i style="background:#f0c05a"></i>MA10</span><span><i style="background:#c4b5fd"></i>MA20</span><span><i style="background:#94a3b8"></i>MA30</span><span><i style="background:#f0c05a;border-radius:50%;width:6px;height:6px"></i>TCN v2调仓执行周</span><span style="margin-left:auto">{{ kline_note }}</span></div>
+  </div>
+
+  <div class="sec-head"><div><div class="en">03 · OUTLOOK</div><h2>三、策略与展望</h2><p>当前状态对应的动作；不构成投资建议</p></div></div>
+  <div class="card outlook">
+    <ul>
+      <li><b>先防守，不抢跑：</b>趋势下行、防守风格占优；深回撤/超卖但广度77.2%、量能−1.23 → 多条件底部未触发；不追趋势、不左侧抄底。</li>
+      <li><b>风格：</b>银行+红利60日相对创业板+37.3%；高流动池内低波/价值/质量/反投机更强，规避MAX/涨停等投机票。</li>
+      <li><b>TCN v2：</b>12月MTD −1.28% vs HS300 −2.32%；扩展OOS至12-21 +84.21%、IR0.74、MDD−10.72%；但2023验证绝对−10.62%、2025年超额−14.01%；仍为研究原型，下一步5 seeds/walk-forward/成本容量/涨跌停模拟。</li>
+      <li><b>GQ主线：</b>GQ等权34月+47.43% vs HS300 +26.87%，是稳健基线；GQ+价值N10 OOS未证明超额，价值只宜做轻权重。</li>
+      <li><b>节奏：</b>TCN v2/GQ月频（下一信号2026-12-31）；TCN日频弱调仓每日评估（最新12-21微增13/微减1；12-22全A数据未更新）；最新净值到12-21。</li>
+    </ul>
+  </div>
+
+  <div class="sec-head"><div><div class="en">04 · RISK & DATA</div><h2>四、风险与数据口径</h2></div></div>
+  <div class="card" style="font-size:11px;color:var(--text-3);line-height:1.75">
+    {% for r in risks %}<div>• {{ r }}</div>{% endfor %}
+    <div style="margin-top:8px">数据：{{ data_cutoff }}。K线为000300日线聚合成周K（红涨绿跌）；调仓点为TCN v2信号次交易日执行周。页面生成：量化研究平台。</div>
+  </div>
+  <div class="foot">版式参考公开机构周报栏目结构（产品/策略运作情况 · 市场情况 · 策略展望），按日报频率与A股数据口径重写；不构成任何投资建议。</div>
+</div>
+<script>
+const DAILY = {{ daily_json | safe }};
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STRATS = DAILY.strategies || [];
+let selected = STRATS.length ? STRATS[0].id : '';
+function pctClass(s){ return String(s).startsWith('-') ? 'neg' : String(s).startsWith('+') ? 'pos' : ''; }
+function renderSelector(){
+  const el = document.getElementById('selector');
+  el.innerHTML = STRATS.map(s => '<button class="sbtn' + (s.id===selected?' is-active':'') + '" data-id="' + esc(s.id) + '"><b>' + esc(s.name) + '</b><small>' + esc(s.tag) + '</small></button>').join('');
+  el.querySelectorAll('.sbtn').forEach(b => b.addEventListener('click', () => { selected = b.getAttribute('data-id'); renderSelector(); renderStrategy(); }));
+}
+function renderStrategy(){
+  const s = STRATS.find(x => x.id === selected) || STRATS[0]; if (!s) return;
+  const kpis = (s.kpis||[]).map(k => '<div class="kpi" data-tone="' + esc(k.tone||'teal') + '"><div class="l">' + esc(k.label) + '</div><div class="v">' + esc(k.value) + '</div><div class="s">' + esc(k.sub||'') + '</div></div>').join('');
+  const r = s.rebalance || {}; const l = r.last || {};
+  const h = (s.holdings||[]);
+  const hist = (r.history||[]).map(x => '<details class="tcn-reb" style="border-bottom:1px solid var(--line)"><summary style="cursor:pointer;padding:6px 0;font-size:11px;color:var(--text-2)"><span style="font-family:var(--mono)">' + esc(x.date) + ' → ' + esc(x.exec) + '</span> · 买' + esc(x.buy) + ' 卖' + esc(x.sell) + ' · 换手' + esc(x.turnover) + ' · 收益 ' + esc(x.ret) + '</summary><div style="font-size:10.5px;line-height:1.7;color:var(--text-2)"><b style="color:var(--pos)">买入：</b>' + esc((x.buys||[]).join('、')||'无') + '<br><b style="color:var(--neg)">卖出：</b>' + esc((x.sells||[]).join('、')||'无') + '</div></details>').join('');
+  document.getElementById('strat-card').innerHTML =
+    '<div class="strat-head"><div><h3>' + esc(s.name) + '<span class="tag">' + esc(s.tag) + '</span></h3><p class="strat-desc">' + esc(s.desc) + '</p></div></div>' +
+    '<div class="strat-status">' + esc(s.status) + '</div>' +
+    '<div class="kpis">' + kpis + '</div>' +
+    '<div class="op"><div class="op-top"><span class="op-date">当日调仓 · ' + esc(r.date) + '</span><span class="op-state ' + (String(r.state).includes('无')?'no':'') + '">' + esc(r.state) + '</span><span class="op-note">' + esc(r.note||'') + '</span></div>' +
+      '<div class="op-last"><b>最近一次调仓：</b>' + esc(l.signal||'—') + ' 信号 → ' + esc(l.exec||'—') + ' 执行 · 买 ' + esc(l.buy==null?'—':l.buy) + ' / 卖 ' + esc(l.sell==null?'—':l.sell) + ' · 换手 ' + esc(l.turnover||'—') + ' · 成本 ' + esc(l.cost||'—') + ' · 期收益 <b>' + esc(l.ret||'—') + '</b></div>' +
+      '<div class="op-lists"><div><b class="buy">买入：</b>' + esc((l.buys||[]).join('、')||'无') + '</div><div><b class="sell">卖出：</b>' + esc((l.sells||[]).join('、')||'无') + '</div></div>' +
+    '</div>' +
+    (h.length ? '<div style="font-size:11px;color:var(--text-3);margin-top:10px">当前持仓（' + h.length + '只 · 最新信号）：</div><div class="holdings">' + h.map(x => '<span class="hold"><b>' + esc(x.name) + '</b> ' + esc(x.symbol) + ' · ' + (Number(x.weight)*100).toFixed(1) + '%</span>').join('') + '</div>' : '<div class="op-note" style="margin-top:8px">当前策略为等权池基线，不逐一列出持仓。</div>') +
+    (hist ? '<div style="font-size:11px;color:var(--text-3);margin-top:12px">最近调仓记录（最近8次，可展开）：</div>' + hist : '');
+}
+renderSelector(); renderStrategy();
+</script>
+</body>
+</html>

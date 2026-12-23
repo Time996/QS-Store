@@ -1,0 +1,55 @@
+# Large raw data / databases / models — NOT in GitHub
+data/
+002130/
+logs/
+data_lake/*
+!data_lake/README.md
+!data_lake/studies/
+data_lake/studies/*
+!data_lake/studies/*/
+data_lake/studies/*/*
+!data_lake/studies/*/README.md
+!data_lake/studies/*/report.json
+!data_lake/studies/*/manifest.json
+!data_lake/factors/
+data_lake/factors/*
+!data_lake/factors/tcn_dataset_v3/
+data_lake/factors/tcn_dataset_v3/*
+!data_lake/factors/tcn_dataset_v3/manifest.json
+!data_lake/factors/tcn_dataset_v4/
+data_lake/factors/tcn_dataset_v4/*
+!data_lake/factors/tcn_dataset_v4/manifest.json
+
+# Python / cache / temp
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.tmp
+*.log
+reports/_preview*
+
+# Secrets & local credentials
+.env
+.env.*
+.gh_token
+*.token
+*.pem
+*.key
+
+# Archives / binaries
+*.zip
+*.7z
+*.rar
+*.exe
+*.msi
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.parquet
+*.db
+*.sqlite
+*.sqlite3

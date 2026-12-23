@@ -1,0 +1,26 @@
+{
+  "name": "高增长高质量 · 参考调仓策略",
+  "description": "点时点高增长高质量筛选 + 参考一舟轻渡_高成长价值先锋的历史调仓规则（小回撤加仓、涨多减仓、GQ核心持有）。",
+  "start_signal_month": "2025-02",
+  "top_n": 10,
+  "max_industry_names": 3,
+  "max_single_weight": 0.12,
+  "hold_band_low": 0.9,
+  "hold_band_high": 1.1,
+  "no_add_prior20_above": 0.2,
+  "min_amount_20d": 50000000,
+  "thresholds": {
+    "revenue_yoy_min": 15.0,
+    "net_profit_yoy_min": 20.0,
+    "roe_min": 15.0,
+    "gross_margin_min": 20.0,
+    "ocf_to_profit_watch": 0.6
+  },
+  "costs": {
+    "commission_bps": 2.5,
+    "slippage_bps": 5.0,
+    "stamp_duty_bps_sell": 5.0
+  },
+  "risk_free_rate": 0.015,
+  "schedule_note": "月末最后交易日收盘产生信号，下一交易日收盘执行；持有带偏离在90%–110%之外才微调，近20日涨幅>20%不追高。"
+}

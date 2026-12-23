@@ -1,0 +1,2739 @@
+{
+  "generated_at": "2026-12-23T02:56:26+08:00",
+  "n_signals": 83,
+  "conditions": {
+    "ALL": {
+      "months": 83,
+      "stocks": 354499
+    },
+    "trend_up": {
+      "months": 33,
+      "stocks": 135744
+    },
+    "trend_down": {
+      "months": 30,
+      "stocks": 131080
+    },
+    "trend_neutral": {
+      "months": 20,
+      "stocks": 87675
+    },
+    "near_high": {
+      "months": 9,
+      "stocks": 34967
+    },
+    "away_high": {
+      "months": 74,
+      "stocks": 319532
+    },
+    "high_vol": {
+      "months": 36,
+      "stocks": 153095
+    },
+    "low_vol": {
+      "months": 47,
+      "stocks": 201404
+    },
+    "defensive_style": {
+      "months": 43,
+      "stocks": 192807
+    },
+    "growth_style": {
+      "months": 40,
+      "stocks": 161692
+    },
+    "high_liq": {
+      "months": 83,
+      "stocks": 106158
+    },
+    "mid_liq": {
+      "months": 83,
+      "stocks": 141500
+    },
+    "low_liq": {
+      "months": 83,
+      "stocks": 106841
+    },
+    "high_liq&up": {
+      "months": 33,
+      "stocks": 40668
+    },
+    "high_liq&down": {
+      "months": 30,
+      "stocks": 39250
+    },
+    "high_liq&near_high": {
+      "months": 9,
+      "stocks": 10475
+    },
+    "high_liq&away_high": {
+      "months": 74,
+      "stocks": 95683
+    },
+    "high_liq&defensive": {
+      "months": 43,
+      "stocks": 57725
+    },
+    "high_liq&growth": {
+      "months": 40,
+      "stocks": 48433
+    },
+    "mid_liq&up": {
+      "months": 33,
+      "stocks": 54206
+    },
+    "low_liq&up": {
+      "months": 33,
+      "stocks": 40870
+    }
+  },
+  "rows": [
+    {
+      "cond": "ALL",
+      "factor": "trend_align",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": -0.0461,
+      "t_stat": -2.79,
+      "pos_rate": 0.45
+    },
+    {
+      "cond": "ALL",
+      "factor": "ma60_gap",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": -0.0602,
+      "t_stat": -3.33,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "ALL",
+      "factor": "ret_60",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": -0.0572,
+      "t_stat": -3.28,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "ALL",
+      "factor": "mom_12_1",
+      "n_days": 82,
+      "n_stocks": 354499,
+      "mean_ic": -0.0223,
+      "t_stat": -1.26,
+      "pos_rate": 0.43
+    },
+    {
+      "cond": "ALL",
+      "factor": "breakout_20",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": 0.0211,
+      "t_stat": 1.33,
+      "pos_rate": 0.59
+    },
+    {
+      "cond": "ALL",
+      "factor": "gap_open_20",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": 0.037,
+      "t_stat": 4.66,
+      "pos_rate": 0.69
+    },
+    {
+      "cond": "ALL",
+      "factor": "rev_accel",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": 0.0164,
+      "t_stat": 2.97,
+      "pos_rate": 0.61
+    },
+    {
+      "cond": "ALL",
+      "factor": "profit_accel",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": 0.0162,
+      "t_stat": 2.97,
+      "pos_rate": 0.61
+    },
+    {
+      "cond": "ALL",
+      "factor": "max_ret_20",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": -0.0757,
+      "t_stat": -4.41,
+      "pos_rate": 0.34
+    },
+    {
+      "cond": "ALL",
+      "factor": "limit_up_20",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": -0.0736,
+      "t_stat": -6.33,
+      "pos_rate": 0.2
+    },
+    {
+      "cond": "ALL",
+      "factor": "range_20",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": -0.086,
+      "t_stat": -3.67,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "ALL",
+      "factor": "bp",
+      "n_days": 83,
+      "n_stocks": 354499,
+      "mean_ic": 0.0602,
+      "t_stat": 2.87,
+      "pos_rate": 0.61
+    },
+    {
+      "cond": "ALL",
+      "factor": "ep_ttm",
+      "n_days": 72,
+      "n_stocks": 354499,
+      "mean_ic": 0.0424,
+      "t_stat": 2.51,
+      "pos_rate": 0.61
+    },
+    {
+      "cond": "ALL",
+      "factor": "roe_ttm",
+      "n_days": 72,
+      "n_stocks": 354499,
+      "mean_ic": 0.0139,
+      "t_stat": 0.86,
+      "pos_rate": 0.5
+    },
+    {
+      "cond": "trend_up",
+      "factor": "trend_align",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": -0.0207,
+      "t_stat": -0.65,
+      "pos_rate": 0.45
+    },
+    {
+      "cond": "trend_up",
+      "factor": "ma60_gap",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": -0.0278,
+      "t_stat": -0.86,
+      "pos_rate": 0.42
+    },
+    {
+      "cond": "trend_up",
+      "factor": "ret_60",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": -0.049,
+      "t_stat": -1.48,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "trend_up",
+      "factor": "mom_12_1",
+      "n_days": 32,
+      "n_stocks": 135744,
+      "mean_ic": -0.0479,
+      "t_stat": -1.51,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "trend_up",
+      "factor": "breakout_20",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": 0.0663,
+      "t_stat": 3.38,
+      "pos_rate": 0.7
+    },
+    {
+      "cond": "trend_up",
+      "factor": "gap_open_20",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": 0.0391,
+      "t_stat": 3.48,
+      "pos_rate": 0.7
+    },
+    {
+      "cond": "trend_up",
+      "factor": "rev_accel",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": 0.01,
+      "t_stat": 1.26,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "trend_up",
+      "factor": "profit_accel",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": 0.0161,
+      "t_stat": 1.92,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "trend_up",
+      "factor": "max_ret_20",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": -0.095,
+      "t_stat": -3.28,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "trend_up",
+      "factor": "limit_up_20",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": -0.0857,
+      "t_stat": -4.01,
+      "pos_rate": 0.15
+    },
+    {
+      "cond": "trend_up",
+      "factor": "range_20",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": -0.122,
+      "t_stat": -3.42,
+      "pos_rate": 0.24
+    },
+    {
+      "cond": "trend_up",
+      "factor": "bp",
+      "n_days": 33,
+      "n_stocks": 135744,
+      "mean_ic": 0.0952,
+      "t_stat": 2.91,
+      "pos_rate": 0.67
+    },
+    {
+      "cond": "trend_up",
+      "factor": "ep_ttm",
+      "n_days": 27,
+      "n_stocks": 135744,
+      "mean_ic": 0.0658,
+      "t_stat": 2.47,
+      "pos_rate": 0.67
+    },
+    {
+      "cond": "trend_up",
+      "factor": "roe_ttm",
+      "n_days": 27,
+      "n_stocks": 135744,
+      "mean_ic": 0.022,
+      "t_stat": 0.71,
+      "pos_rate": 0.48
+    },
+    {
+      "cond": "trend_down",
+      "factor": "trend_align",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0738,
+      "t_stat": -3.1,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "trend_down",
+      "factor": "ma60_gap",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0958,
+      "t_stat": -3.38,
+      "pos_rate": 0.27
+    },
+    {
+      "cond": "trend_down",
+      "factor": "ret_60",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0817,
+      "t_stat": -3.05,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "trend_down",
+      "factor": "mom_12_1",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0006,
+      "t_stat": -0.02,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "trend_down",
+      "factor": "breakout_20",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0055,
+      "t_stat": -0.19,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "trend_down",
+      "factor": "gap_open_20",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": 0.0292,
+      "t_stat": 1.72,
+      "pos_rate": 0.63
+    },
+    {
+      "cond": "trend_down",
+      "factor": "rev_accel",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": 0.0182,
+      "t_stat": 1.8,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "trend_down",
+      "factor": "profit_accel",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": 0.0103,
+      "t_stat": 1.02,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "trend_down",
+      "factor": "max_ret_20",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0709,
+      "t_stat": -2.53,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "trend_down",
+      "factor": "limit_up_20",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0691,
+      "t_stat": -4.07,
+      "pos_rate": 0.13
+    },
+    {
+      "cond": "trend_down",
+      "factor": "range_20",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": -0.0686,
+      "t_stat": -1.66,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "trend_down",
+      "factor": "bp",
+      "n_days": 30,
+      "n_stocks": 131080,
+      "mean_ic": 0.0359,
+      "t_stat": 0.95,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "trend_down",
+      "factor": "ep_ttm",
+      "n_days": 25,
+      "n_stocks": 131080,
+      "mean_ic": 0.0286,
+      "t_stat": 0.98,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "trend_down",
+      "factor": "roe_ttm",
+      "n_days": 25,
+      "n_stocks": 131080,
+      "mean_ic": 0.0097,
+      "t_stat": 0.37,
+      "pos_rate": 0.52
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "trend_align",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.0465,
+      "t_stat": -1.8,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "ma60_gap",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.0603,
+      "t_stat": -2.03,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "ret_60",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.0342,
+      "t_stat": -1.3,
+      "pos_rate": 0.45
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "mom_12_1",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.0138,
+      "t_stat": -0.51,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "breakout_20",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.0136,
+      "t_stat": -0.42,
+      "pos_rate": 0.45
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "gap_open_20",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": 0.0454,
+      "t_stat": 4.22,
+      "pos_rate": 0.75
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "rev_accel",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": 0.0245,
+      "t_stat": 2.13,
+      "pos_rate": 0.8
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "profit_accel",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": 0.0249,
+      "t_stat": 2.63,
+      "pos_rate": 0.75
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "max_ret_20",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.051,
+      "t_stat": -1.54,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "limit_up_20",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.0605,
+      "t_stat": -2.8,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "range_20",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": -0.0527,
+      "t_stat": -1.12,
+      "pos_rate": 0.45
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "bp",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": 0.0388,
+      "t_stat": 1.01,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "ep_ttm",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": 0.0281,
+      "t_stat": 0.84,
+      "pos_rate": 0.5
+    },
+    {
+      "cond": "trend_neutral",
+      "factor": "roe_ttm",
+      "n_days": 20,
+      "n_stocks": 87675,
+      "mean_ic": 0.0084,
+      "t_stat": 0.33,
+      "pos_rate": 0.5
+    },
+    {
+      "cond": "near_high",
+      "factor": "trend_align",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.0654,
+      "t_stat": -0.84,
+      "pos_rate": 0.56
+    },
+    {
+      "cond": "near_high",
+      "factor": "ma60_gap",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.0338,
+      "t_stat": -0.46,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "near_high",
+      "factor": "ret_60",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.0598,
+      "t_stat": -0.73,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "near_high",
+      "factor": "mom_12_1",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.1103,
+      "t_stat": -1.71,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "near_high",
+      "factor": "breakout_20",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": 0.032,
+      "t_stat": 0.79,
+      "pos_rate": 0.67
+    },
+    {
+      "cond": "near_high",
+      "factor": "gap_open_20",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": 0.0537,
+      "t_stat": 2.41,
+      "pos_rate": 0.78
+    },
+    {
+      "cond": "near_high",
+      "factor": "rev_accel",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.0096,
+      "t_stat": -1.0,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "near_high",
+      "factor": "profit_accel",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.0021,
+      "t_stat": -0.19,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "near_high",
+      "factor": "max_ret_20",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.1316,
+      "t_stat": -1.87,
+      "pos_rate": 0.22
+    },
+    {
+      "cond": "near_high",
+      "factor": "limit_up_20",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.1055,
+      "t_stat": -1.82,
+      "pos_rate": 0.22
+    },
+    {
+      "cond": "near_high",
+      "factor": "range_20",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": -0.1701,
+      "t_stat": -2.1,
+      "pos_rate": 0.11
+    },
+    {
+      "cond": "near_high",
+      "factor": "bp",
+      "n_days": 9,
+      "n_stocks": 34967,
+      "mean_ic": 0.1316,
+      "t_stat": 1.92,
+      "pos_rate": 0.67
+    },
+    {
+      "cond": "near_high",
+      "factor": "ep_ttm",
+      "n_days": 7,
+      "n_stocks": 34967,
+      "mean_ic": 0.0743,
+      "t_stat": 1.19,
+      "pos_rate": 0.86
+    },
+    {
+      "cond": "near_high",
+      "factor": "roe_ttm",
+      "n_days": 7,
+      "n_stocks": 34967,
+      "mean_ic": 0.0459,
+      "t_stat": 0.69,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "away_high",
+      "factor": "trend_align",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": -0.0438,
+      "t_stat": -2.7,
+      "pos_rate": 0.43
+    },
+    {
+      "cond": "away_high",
+      "factor": "ma60_gap",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": -0.0634,
+      "t_stat": -3.45,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "away_high",
+      "factor": "ret_60",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": -0.0569,
+      "t_stat": -3.31,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "away_high",
+      "factor": "mom_12_1",
+      "n_days": 73,
+      "n_stocks": 319532,
+      "mean_ic": -0.0114,
+      "t_stat": -0.63,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "away_high",
+      "factor": "breakout_20",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": 0.0197,
+      "t_stat": 1.15,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "away_high",
+      "factor": "gap_open_20",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": 0.035,
+      "t_stat": 4.11,
+      "pos_rate": 0.68
+    },
+    {
+      "cond": "away_high",
+      "factor": "rev_accel",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": 0.0196,
+      "t_stat": 3.26,
+      "pos_rate": 0.65
+    },
+    {
+      "cond": "away_high",
+      "factor": "profit_accel",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": 0.0184,
+      "t_stat": 3.1,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "away_high",
+      "factor": "max_ret_20",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": -0.0689,
+      "t_stat": -3.98,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "away_high",
+      "factor": "limit_up_20",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": -0.0697,
+      "t_stat": -6.27,
+      "pos_rate": 0.2
+    },
+    {
+      "cond": "away_high",
+      "factor": "range_20",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": -0.0758,
+      "t_stat": -3.11,
+      "pos_rate": 0.38
+    },
+    {
+      "cond": "away_high",
+      "factor": "bp",
+      "n_days": 74,
+      "n_stocks": 319532,
+      "mean_ic": 0.0515,
+      "t_stat": 2.34,
+      "pos_rate": 0.61
+    },
+    {
+      "cond": "away_high",
+      "factor": "ep_ttm",
+      "n_days": 65,
+      "n_stocks": 319532,
+      "mean_ic": 0.039,
+      "t_stat": 2.22,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "away_high",
+      "factor": "roe_ttm",
+      "n_days": 65,
+      "n_stocks": 319532,
+      "mean_ic": 0.0105,
+      "t_stat": 0.63,
+      "pos_rate": 0.49
+    },
+    {
+      "cond": "high_vol",
+      "factor": "trend_align",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": -0.067,
+      "t_stat": -2.24,
+      "pos_rate": 0.39
+    },
+    {
+      "cond": "high_vol",
+      "factor": "ma60_gap",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": -0.0785,
+      "t_stat": -2.39,
+      "pos_rate": 0.31
+    },
+    {
+      "cond": "high_vol",
+      "factor": "ret_60",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": -0.0773,
+      "t_stat": -2.32,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "high_vol",
+      "factor": "mom_12_1",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": -0.0223,
+      "t_stat": -0.73,
+      "pos_rate": 0.42
+    },
+    {
+      "cond": "high_vol",
+      "factor": "breakout_20",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": 0.0044,
+      "t_stat": 0.16,
+      "pos_rate": 0.56
+    },
+    {
+      "cond": "high_vol",
+      "factor": "gap_open_20",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": 0.0408,
+      "t_stat": 3.0,
+      "pos_rate": 0.67
+    },
+    {
+      "cond": "high_vol",
+      "factor": "rev_accel",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": 0.0169,
+      "t_stat": 1.93,
+      "pos_rate": 0.53
+    },
+    {
+      "cond": "high_vol",
+      "factor": "profit_accel",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": 0.0146,
+      "t_stat": 1.7,
+      "pos_rate": 0.56
+    },
+    {
+      "cond": "high_vol",
+      "factor": "max_ret_20",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": -0.0832,
+      "t_stat": -2.75,
+      "pos_rate": 0.31
+    },
+    {
+      "cond": "high_vol",
+      "factor": "limit_up_20",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": -0.0657,
+      "t_stat": -2.97,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "high_vol",
+      "factor": "range_20",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": -0.093,
+      "t_stat": -2.31,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "high_vol",
+      "factor": "bp",
+      "n_days": 36,
+      "n_stocks": 153095,
+      "mean_ic": 0.082,
+      "t_stat": 2.37,
+      "pos_rate": 0.69
+    },
+    {
+      "cond": "high_vol",
+      "factor": "ep_ttm",
+      "n_days": 30,
+      "n_stocks": 153095,
+      "mean_ic": 0.0411,
+      "t_stat": 1.45,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "high_vol",
+      "factor": "roe_ttm",
+      "n_days": 30,
+      "n_stocks": 153095,
+      "mean_ic": -0.0016,
+      "t_stat": -0.06,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "low_vol",
+      "factor": "trend_align",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": -0.0301,
+      "t_stat": -1.67,
+      "pos_rate": 0.49
+    },
+    {
+      "cond": "low_vol",
+      "factor": "ma60_gap",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": -0.0462,
+      "t_stat": -2.34,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "low_vol",
+      "factor": "ret_60",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": -0.0418,
+      "t_stat": -2.42,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "low_vol",
+      "factor": "mom_12_1",
+      "n_days": 46,
+      "n_stocks": 201404,
+      "mean_ic": -0.0222,
+      "t_stat": -1.05,
+      "pos_rate": 0.43
+    },
+    {
+      "cond": "low_vol",
+      "factor": "breakout_20",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": 0.0338,
+      "t_stat": 1.87,
+      "pos_rate": 0.62
+    },
+    {
+      "cond": "low_vol",
+      "factor": "gap_open_20",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": 0.0341,
+      "t_stat": 3.59,
+      "pos_rate": 0.7
+    },
+    {
+      "cond": "low_vol",
+      "factor": "rev_accel",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": 0.0161,
+      "t_stat": 2.23,
+      "pos_rate": 0.68
+    },
+    {
+      "cond": "low_vol",
+      "factor": "profit_accel",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": 0.0174,
+      "t_stat": 2.45,
+      "pos_rate": 0.66
+    },
+    {
+      "cond": "low_vol",
+      "factor": "max_ret_20",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": -0.07,
+      "t_stat": -3.52,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "low_vol",
+      "factor": "limit_up_20",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": -0.0797,
+      "t_stat": -6.77,
+      "pos_rate": 0.11
+    },
+    {
+      "cond": "low_vol",
+      "factor": "range_20",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": -0.0806,
+      "t_stat": -2.87,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "low_vol",
+      "factor": "bp",
+      "n_days": 47,
+      "n_stocks": 201404,
+      "mean_ic": 0.0435,
+      "t_stat": 1.68,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "low_vol",
+      "factor": "ep_ttm",
+      "n_days": 42,
+      "n_stocks": 201404,
+      "mean_ic": 0.0433,
+      "t_stat": 2.07,
+      "pos_rate": 0.62
+    },
+    {
+      "cond": "low_vol",
+      "factor": "roe_ttm",
+      "n_days": 42,
+      "n_stocks": 201404,
+      "mean_ic": 0.025,
+      "t_stat": 1.24,
+      "pos_rate": 0.52
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "trend_align",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.0554,
+      "t_stat": -2.78,
+      "pos_rate": 0.42
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "ma60_gap",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.0764,
+      "t_stat": -3.31,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "ret_60",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.0505,
+      "t_stat": -2.35,
+      "pos_rate": 0.37
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "mom_12_1",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.005,
+      "t_stat": -0.23,
+      "pos_rate": 0.42
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "breakout_20",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.0051,
+      "t_stat": -0.21,
+      "pos_rate": 0.53
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "gap_open_20",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": 0.0298,
+      "t_stat": 2.4,
+      "pos_rate": 0.65
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "rev_accel",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": 0.0175,
+      "t_stat": 2.02,
+      "pos_rate": 0.65
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "profit_accel",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": 0.0145,
+      "t_stat": 1.79,
+      "pos_rate": 0.63
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "max_ret_20",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.0524,
+      "t_stat": -2.35,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "limit_up_20",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.0632,
+      "t_stat": -4.44,
+      "pos_rate": 0.23
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "range_20",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": -0.0444,
+      "t_stat": -1.38,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "bp",
+      "n_days": 43,
+      "n_stocks": 192807,
+      "mean_ic": 0.0232,
+      "t_stat": 0.86,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "ep_ttm",
+      "n_days": 39,
+      "n_stocks": 192807,
+      "mean_ic": 0.0108,
+      "t_stat": 0.47,
+      "pos_rate": 0.54
+    },
+    {
+      "cond": "defensive_style",
+      "factor": "roe_ttm",
+      "n_days": 39,
+      "n_stocks": 192807,
+      "mean_ic": 0.003,
+      "t_stat": 0.15,
+      "pos_rate": 0.46
+    },
+    {
+      "cond": "growth_style",
+      "factor": "trend_align",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": -0.0361,
+      "t_stat": -1.34,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "growth_style",
+      "factor": "ma60_gap",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": -0.0428,
+      "t_stat": -1.52,
+      "pos_rate": 0.42
+    },
+    {
+      "cond": "growth_style",
+      "factor": "ret_60",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": -0.0645,
+      "t_stat": -2.29,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "growth_style",
+      "factor": "mom_12_1",
+      "n_days": 39,
+      "n_stocks": 161692,
+      "mean_ic": -0.0413,
+      "t_stat": -1.46,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "growth_style",
+      "factor": "breakout_20",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": 0.0492,
+      "t_stat": 2.64,
+      "pos_rate": 0.65
+    },
+    {
+      "cond": "growth_style",
+      "factor": "gap_open_20",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": 0.0448,
+      "t_stat": 4.63,
+      "pos_rate": 0.72
+    },
+    {
+      "cond": "growth_style",
+      "factor": "rev_accel",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": 0.0153,
+      "t_stat": 2.23,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "growth_style",
+      "factor": "profit_accel",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": 0.0179,
+      "t_stat": 2.47,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "growth_style",
+      "factor": "max_ret_20",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": -0.1007,
+      "t_stat": -3.86,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "growth_style",
+      "factor": "limit_up_20",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": -0.0848,
+      "t_stat": -4.54,
+      "pos_rate": 0.17
+    },
+    {
+      "cond": "growth_style",
+      "factor": "range_20",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": -0.1308,
+      "t_stat": -3.92,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "growth_style",
+      "factor": "bp",
+      "n_days": 40,
+      "n_stocks": 161692,
+      "mean_ic": 0.0999,
+      "t_stat": 3.15,
+      "pos_rate": 0.65
+    },
+    {
+      "cond": "growth_style",
+      "factor": "ep_ttm",
+      "n_days": 33,
+      "n_stocks": 161692,
+      "mean_ic": 0.0798,
+      "t_stat": 3.34,
+      "pos_rate": 0.7
+    },
+    {
+      "cond": "growth_style",
+      "factor": "roe_ttm",
+      "n_days": 33,
+      "n_stocks": 161692,
+      "mean_ic": 0.0269,
+      "t_stat": 1.03,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "high_liq",
+      "factor": "trend_align",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": -0.0577,
+      "t_stat": -3.17,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "high_liq",
+      "factor": "ma60_gap",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": -0.0784,
+      "t_stat": -3.87,
+      "pos_rate": 0.39
+    },
+    {
+      "cond": "high_liq",
+      "factor": "ret_60",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": -0.0698,
+      "t_stat": -3.46,
+      "pos_rate": 0.4
+    },
+    {
+      "cond": "high_liq",
+      "factor": "mom_12_1",
+      "n_days": 82,
+      "n_stocks": 106158,
+      "mean_ic": -0.0106,
+      "t_stat": -0.47,
+      "pos_rate": 0.5
+    },
+    {
+      "cond": "high_liq",
+      "factor": "breakout_20",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": 0.014,
+      "t_stat": 0.76,
+      "pos_rate": 0.59
+    },
+    {
+      "cond": "high_liq",
+      "factor": "gap_open_20",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": 0.0427,
+      "t_stat": 3.7,
+      "pos_rate": 0.66
+    },
+    {
+      "cond": "high_liq",
+      "factor": "rev_accel",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": 0.0208,
+      "t_stat": 2.78,
+      "pos_rate": 0.63
+    },
+    {
+      "cond": "high_liq",
+      "factor": "profit_accel",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": 0.0167,
+      "t_stat": 2.32,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "high_liq",
+      "factor": "max_ret_20",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": -0.0821,
+      "t_stat": -4.17,
+      "pos_rate": 0.31
+    },
+    {
+      "cond": "high_liq",
+      "factor": "limit_up_20",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": -0.083,
+      "t_stat": -5.19,
+      "pos_rate": 0.25
+    },
+    {
+      "cond": "high_liq",
+      "factor": "range_20",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": -0.1,
+      "t_stat": -3.89,
+      "pos_rate": 0.34
+    },
+    {
+      "cond": "high_liq",
+      "factor": "bp",
+      "n_days": 83,
+      "n_stocks": 106158,
+      "mean_ic": 0.0439,
+      "t_stat": 1.89,
+      "pos_rate": 0.59
+    },
+    {
+      "cond": "high_liq",
+      "factor": "ep_ttm",
+      "n_days": 72,
+      "n_stocks": 106158,
+      "mean_ic": 0.0837,
+      "t_stat": 3.84,
+      "pos_rate": 0.69
+    },
+    {
+      "cond": "high_liq",
+      "factor": "roe_ttm",
+      "n_days": 72,
+      "n_stocks": 106158,
+      "mean_ic": 0.0637,
+      "t_stat": 3.4,
+      "pos_rate": 0.68
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "trend_align",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": -0.0323,
+      "t_stat": -2.21,
+      "pos_rate": 0.48
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "ma60_gap",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": -0.0398,
+      "t_stat": -2.4,
+      "pos_rate": 0.46
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "ret_60",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": -0.0327,
+      "t_stat": -2.05,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "mom_12_1",
+      "n_days": 82,
+      "n_stocks": 141500,
+      "mean_ic": 0.0065,
+      "t_stat": 0.43,
+      "pos_rate": 0.54
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "breakout_20",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": -0.0141,
+      "t_stat": -0.96,
+      "pos_rate": 0.45
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "gap_open_20",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": 0.0196,
+      "t_stat": 2.55,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "rev_accel",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": 0.0192,
+      "t_stat": 3.53,
+      "pos_rate": 0.66
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "profit_accel",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": 0.0181,
+      "t_stat": 3.28,
+      "pos_rate": 0.66
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "max_ret_20",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": -0.0439,
+      "t_stat": -2.92,
+      "pos_rate": 0.37
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "limit_up_20",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": -0.04,
+      "t_stat": -4.34,
+      "pos_rate": 0.28
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "range_20",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": -0.0492,
+      "t_stat": -2.25,
+      "pos_rate": 0.39
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "bp",
+      "n_days": 83,
+      "n_stocks": 141500,
+      "mean_ic": 0.0454,
+      "t_stat": 2.35,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "ep_ttm",
+      "n_days": 72,
+      "n_stocks": 141500,
+      "mean_ic": 0.0518,
+      "t_stat": 3.12,
+      "pos_rate": 0.68
+    },
+    {
+      "cond": "mid_liq",
+      "factor": "roe_ttm",
+      "n_days": 72,
+      "n_stocks": 141500,
+      "mean_ic": 0.0278,
+      "t_stat": 1.87,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "low_liq",
+      "factor": "trend_align",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": -0.0055,
+      "t_stat": -0.42,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "low_liq",
+      "factor": "ma60_gap",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": -0.0111,
+      "t_stat": -0.63,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "low_liq",
+      "factor": "ret_60",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": -0.0046,
+      "t_stat": -0.31,
+      "pos_rate": 0.49
+    },
+    {
+      "cond": "low_liq",
+      "factor": "mom_12_1",
+      "n_days": 82,
+      "n_stocks": 106841,
+      "mean_ic": 0.0154,
+      "t_stat": 1.18,
+      "pos_rate": 0.61
+    },
+    {
+      "cond": "low_liq",
+      "factor": "breakout_20",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": -0.0059,
+      "t_stat": -0.41,
+      "pos_rate": 0.54
+    },
+    {
+      "cond": "low_liq",
+      "factor": "gap_open_20",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": 0.0098,
+      "t_stat": 1.27,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "low_liq",
+      "factor": "rev_accel",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": 0.0167,
+      "t_stat": 2.8,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "low_liq",
+      "factor": "profit_accel",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": 0.0222,
+      "t_stat": 3.82,
+      "pos_rate": 0.69
+    },
+    {
+      "cond": "low_liq",
+      "factor": "max_ret_20",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": -0.0137,
+      "t_stat": -1.03,
+      "pos_rate": 0.48
+    },
+    {
+      "cond": "low_liq",
+      "factor": "limit_up_20",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": -0.0199,
+      "t_stat": -4.08,
+      "pos_rate": 0.28
+    },
+    {
+      "cond": "low_liq",
+      "factor": "range_20",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": -0.0201,
+      "t_stat": -0.96,
+      "pos_rate": 0.46
+    },
+    {
+      "cond": "low_liq",
+      "factor": "bp",
+      "n_days": 83,
+      "n_stocks": 106841,
+      "mean_ic": 0.0309,
+      "t_stat": 1.82,
+      "pos_rate": 0.63
+    },
+    {
+      "cond": "low_liq",
+      "factor": "ep_ttm",
+      "n_days": 72,
+      "n_stocks": 106841,
+      "mean_ic": 0.0293,
+      "t_stat": 1.93,
+      "pos_rate": 0.53
+    },
+    {
+      "cond": "low_liq",
+      "factor": "roe_ttm",
+      "n_days": 72,
+      "n_stocks": 106841,
+      "mean_ic": 0.0164,
+      "t_stat": 1.09,
+      "pos_rate": 0.53
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "trend_align",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": -0.0152,
+      "t_stat": -0.45,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "ma60_gap",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": -0.0421,
+      "t_stat": -1.12,
+      "pos_rate": 0.48
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "ret_60",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": -0.0619,
+      "t_stat": -1.63,
+      "pos_rate": 0.42
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "mom_12_1",
+      "n_days": 32,
+      "n_stocks": 40668,
+      "mean_ic": -0.0369,
+      "t_stat": -0.98,
+      "pos_rate": 0.5
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "breakout_20",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": 0.074,
+      "t_stat": 3.19,
+      "pos_rate": 0.76
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "gap_open_20",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": 0.0445,
+      "t_stat": 2.53,
+      "pos_rate": 0.7
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "rev_accel",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": 0.0164,
+      "t_stat": 1.36,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "profit_accel",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": 0.0203,
+      "t_stat": 1.92,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "max_ret_20",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": -0.093,
+      "t_stat": -2.87,
+      "pos_rate": 0.24
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "limit_up_20",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": -0.0946,
+      "t_stat": -3.51,
+      "pos_rate": 0.21
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "range_20",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": -0.1264,
+      "t_stat": -3.19,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "bp",
+      "n_days": 33,
+      "n_stocks": 40668,
+      "mean_ic": 0.074,
+      "t_stat": 1.93,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "ep_ttm",
+      "n_days": 27,
+      "n_stocks": 40668,
+      "mean_ic": 0.1151,
+      "t_stat": 3.72,
+      "pos_rate": 0.81
+    },
+    {
+      "cond": "high_liq&up",
+      "factor": "roe_ttm",
+      "n_days": 27,
+      "n_stocks": 40668,
+      "mean_ic": 0.0753,
+      "t_stat": 2.27,
+      "pos_rate": 0.74
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "trend_align",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": -0.1067,
+      "t_stat": -4.09,
+      "pos_rate": 0.23
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "ma60_gap",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": -0.1371,
+      "t_stat": -4.47,
+      "pos_rate": 0.23
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "ret_60",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": -0.1015,
+      "t_stat": -3.28,
+      "pos_rate": 0.27
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "mom_12_1",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": 0.0084,
+      "t_stat": 0.21,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "breakout_20",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": -0.0193,
+      "t_stat": -0.56,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "gap_open_20",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": 0.0458,
+      "t_stat": 1.97,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "rev_accel",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": 0.0189,
+      "t_stat": 1.57,
+      "pos_rate": 0.6
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "profit_accel",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": 0.0081,
+      "t_stat": 0.66,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "max_ret_20",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": -0.0967,
+      "t_stat": -2.86,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "limit_up_20",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": -0.093,
+      "t_stat": -3.58,
+      "pos_rate": 0.23
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "range_20",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": -0.0998,
+      "t_stat": -2.18,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "bp",
+      "n_days": 30,
+      "n_stocks": 39250,
+      "mean_ic": 0.0207,
+      "t_stat": 0.5,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "ep_ttm",
+      "n_days": 25,
+      "n_stocks": 39250,
+      "mean_ic": 0.0619,
+      "t_stat": 1.52,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "high_liq&down",
+      "factor": "roe_ttm",
+      "n_days": 25,
+      "n_stocks": 39250,
+      "mean_ic": 0.0538,
+      "t_stat": 1.73,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "trend_align",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.0688,
+      "t_stat": -0.79,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "ma60_gap",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.0636,
+      "t_stat": -0.69,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "ret_60",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.08,
+      "t_stat": -0.84,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "mom_12_1",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.1038,
+      "t_stat": -1.3,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "breakout_20",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": 0.0464,
+      "t_stat": 0.78,
+      "pos_rate": 0.78
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "gap_open_20",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": 0.0427,
+      "t_stat": 1.01,
+      "pos_rate": 0.67
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "rev_accel",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.0069,
+      "t_stat": -0.42,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "profit_accel",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.0055,
+      "t_stat": -0.44,
+      "pos_rate": 0.44
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "max_ret_20",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.1275,
+      "t_stat": -1.57,
+      "pos_rate": 0.22
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "limit_up_20",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.1223,
+      "t_stat": -1.64,
+      "pos_rate": 0.22
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "range_20",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": -0.1711,
+      "t_stat": -1.87,
+      "pos_rate": 0.22
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "bp",
+      "n_days": 9,
+      "n_stocks": 10475,
+      "mean_ic": 0.0836,
+      "t_stat": 1.03,
+      "pos_rate": 0.56
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "ep_ttm",
+      "n_days": 7,
+      "n_stocks": 10475,
+      "mean_ic": 0.1061,
+      "t_stat": 1.55,
+      "pos_rate": 0.86
+    },
+    {
+      "cond": "high_liq&near_high",
+      "factor": "roe_ttm",
+      "n_days": 7,
+      "n_stocks": 10475,
+      "mean_ic": 0.1118,
+      "t_stat": 1.43,
+      "pos_rate": 0.86
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "trend_align",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": -0.0564,
+      "t_stat": -3.17,
+      "pos_rate": 0.39
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "ma60_gap",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": -0.0802,
+      "t_stat": -4.0,
+      "pos_rate": 0.38
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "ret_60",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": -0.0685,
+      "t_stat": -3.46,
+      "pos_rate": 0.41
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "mom_12_1",
+      "n_days": 73,
+      "n_stocks": 95683,
+      "mean_ic": 0.0009,
+      "t_stat": 0.04,
+      "pos_rate": 0.52
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "breakout_20",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": 0.0101,
+      "t_stat": 0.52,
+      "pos_rate": 0.57
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "gap_open_20",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": 0.0428,
+      "t_stat": 3.56,
+      "pos_rate": 0.66
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "rev_accel",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": 0.0241,
+      "t_stat": 2.98,
+      "pos_rate": 0.65
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "profit_accel",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": 0.0194,
+      "t_stat": 2.46,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "max_ret_20",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": -0.0766,
+      "t_stat": -3.85,
+      "pos_rate": 0.32
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "limit_up_20",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": -0.0783,
+      "t_stat": -5.0,
+      "pos_rate": 0.26
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "range_20",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": -0.0913,
+      "t_stat": -3.43,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "bp",
+      "n_days": 74,
+      "n_stocks": 95683,
+      "mean_ic": 0.039,
+      "t_stat": 1.61,
+      "pos_rate": 0.59
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "ep_ttm",
+      "n_days": 65,
+      "n_stocks": 95683,
+      "mean_ic": 0.0813,
+      "t_stat": 3.51,
+      "pos_rate": 0.68
+    },
+    {
+      "cond": "high_liq&away_high",
+      "factor": "roe_ttm",
+      "n_days": 65,
+      "n_stocks": 95683,
+      "mean_ic": 0.0585,
+      "t_stat": 3.06,
+      "pos_rate": 0.66
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "trend_align",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": -0.0751,
+      "t_stat": -3.58,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "ma60_gap",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": -0.0986,
+      "t_stat": -4.15,
+      "pos_rate": 0.33
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "ret_60",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": -0.0577,
+      "t_stat": -2.39,
+      "pos_rate": 0.42
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "mom_12_1",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": 0.0142,
+      "t_stat": 0.46,
+      "pos_rate": 0.51
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "breakout_20",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": -0.0136,
+      "t_stat": -0.46,
+      "pos_rate": 0.53
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "gap_open_20",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": 0.0358,
+      "t_stat": 2.09,
+      "pos_rate": 0.63
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "rev_accel",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": 0.0244,
+      "t_stat": 2.12,
+      "pos_rate": 0.7
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "profit_accel",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": 0.0171,
+      "t_stat": 1.59,
+      "pos_rate": 0.58
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "max_ret_20",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": -0.075,
+      "t_stat": -2.72,
+      "pos_rate": 0.35
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "limit_up_20",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": -0.0784,
+      "t_stat": -3.69,
+      "pos_rate": 0.28
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "range_20",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": -0.0734,
+      "t_stat": -1.99,
+      "pos_rate": 0.37
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "bp",
+      "n_days": 43,
+      "n_stocks": 57725,
+      "mean_ic": 0.0063,
+      "t_stat": 0.21,
+      "pos_rate": 0.51
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "ep_ttm",
+      "n_days": 39,
+      "n_stocks": 57725,
+      "mean_ic": 0.0437,
+      "t_stat": 1.39,
+      "pos_rate": 0.56
+    },
+    {
+      "cond": "high_liq&defensive",
+      "factor": "roe_ttm",
+      "n_days": 39,
+      "n_stocks": 57725,
+      "mean_ic": 0.0479,
+      "t_stat": 1.96,
+      "pos_rate": 0.62
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "trend_align",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": -0.0391,
+      "t_stat": -1.28,
+      "pos_rate": 0.5
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "ma60_gap",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": -0.0567,
+      "t_stat": -1.7,
+      "pos_rate": 0.45
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "ret_60",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": -0.0827,
+      "t_stat": -2.5,
+      "pos_rate": 0.38
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "mom_12_1",
+      "n_days": 39,
+      "n_stocks": 48433,
+      "mean_ic": -0.0379,
+      "t_stat": -1.17,
+      "pos_rate": 0.49
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "breakout_20",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": 0.0436,
+      "t_stat": 2.1,
+      "pos_rate": 0.65
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "gap_open_20",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": 0.0502,
+      "t_stat": 3.25,
+      "pos_rate": 0.7
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "rev_accel",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": 0.0168,
+      "t_stat": 1.78,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "profit_accel",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": 0.0163,
+      "t_stat": 1.69,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "max_ret_20",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": -0.0897,
+      "t_stat": -3.16,
+      "pos_rate": 0.28
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "limit_up_20",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": -0.0881,
+      "t_stat": -3.62,
+      "pos_rate": 0.23
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "range_20",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": -0.1285,
+      "t_stat": -3.61,
+      "pos_rate": 0.3
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "bp",
+      "n_days": 40,
+      "n_stocks": 48433,
+      "mean_ic": 0.0843,
+      "t_stat": 2.4,
+      "pos_rate": 0.68
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "ep_ttm",
+      "n_days": 33,
+      "n_stocks": 48433,
+      "mean_ic": 0.131,
+      "t_stat": 4.64,
+      "pos_rate": 0.85
+    },
+    {
+      "cond": "high_liq&growth",
+      "factor": "roe_ttm",
+      "n_days": 33,
+      "n_stocks": 48433,
+      "mean_ic": 0.0824,
+      "t_stat": 2.85,
+      "pos_rate": 0.76
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "trend_align",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": -0.0053,
+      "t_stat": -0.21,
+      "pos_rate": 0.52
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "ma60_gap",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": -0.0002,
+      "t_stat": -0.01,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "ret_60",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": -0.0179,
+      "t_stat": -0.67,
+      "pos_rate": 0.52
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "mom_12_1",
+      "n_days": 32,
+      "n_stocks": 54206,
+      "mean_ic": -0.0184,
+      "t_stat": -0.76,
+      "pos_rate": 0.47
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "breakout_20",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": 0.0381,
+      "t_stat": 2.44,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "gap_open_20",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": 0.0422,
+      "t_stat": 3.68,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "rev_accel",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": 0.0107,
+      "t_stat": 1.42,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "profit_accel",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": 0.016,
+      "t_stat": 1.8,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "max_ret_20",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": -0.0723,
+      "t_stat": -3.48,
+      "pos_rate": 0.21
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "limit_up_20",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": -0.0543,
+      "t_stat": -3.77,
+      "pos_rate": 0.18
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "range_20",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": -0.0968,
+      "t_stat": -3.38,
+      "pos_rate": 0.24
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "bp",
+      "n_days": 33,
+      "n_stocks": 54206,
+      "mean_ic": 0.0831,
+      "t_stat": 2.98,
+      "pos_rate": 0.76
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "ep_ttm",
+      "n_days": 27,
+      "n_stocks": 54206,
+      "mean_ic": 0.0777,
+      "t_stat": 3.04,
+      "pos_rate": 0.78
+    },
+    {
+      "cond": "mid_liq&up",
+      "factor": "roe_ttm",
+      "n_days": 27,
+      "n_stocks": 54206,
+      "mean_ic": 0.0377,
+      "t_stat": 1.44,
+      "pos_rate": 0.56
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "trend_align",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0115,
+      "t_stat": 0.6,
+      "pos_rate": 0.55
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "ma60_gap",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0229,
+      "t_stat": 1.01,
+      "pos_rate": 0.61
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "ret_60",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0113,
+      "t_stat": 0.56,
+      "pos_rate": 0.52
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "mom_12_1",
+      "n_days": 32,
+      "n_stocks": 40870,
+      "mean_ic": 0.0036,
+      "t_stat": 0.18,
+      "pos_rate": 0.62
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "breakout_20",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0264,
+      "t_stat": 1.66,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "gap_open_20",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0081,
+      "t_stat": 0.65,
+      "pos_rate": 0.48
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "rev_accel",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0129,
+      "t_stat": 1.56,
+      "pos_rate": 0.64
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "profit_accel",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0278,
+      "t_stat": 3.36,
+      "pos_rate": 0.67
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "max_ret_20",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": -0.0294,
+      "t_stat": -1.83,
+      "pos_rate": 0.36
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "limit_up_20",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": -0.0238,
+      "t_stat": -2.92,
+      "pos_rate": 0.27
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "range_20",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": -0.0528,
+      "t_stat": -2.04,
+      "pos_rate": 0.39
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "bp",
+      "n_days": 33,
+      "n_stocks": 40870,
+      "mean_ic": 0.0635,
+      "t_stat": 3.13,
+      "pos_rate": 0.76
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "ep_ttm",
+      "n_days": 27,
+      "n_stocks": 40870,
+      "mean_ic": 0.036,
+      "t_stat": 1.33,
+      "pos_rate": 0.56
+    },
+    {
+      "cond": "low_liq&up",
+      "factor": "roe_ttm",
+      "n_days": 27,
+      "n_stocks": 40870,
+      "mean_ic": 0.0169,
+      "t_stat": 0.61,
+      "pos_rate": 0.48
+    }
+  ],
+  "note": "Exploratory layered conditional IC, 83 months; no multiple-testing correction; style uses 512800+510880 vs 159915 60d pct_chg; near_high = close within 2% of 250d high."
+}
