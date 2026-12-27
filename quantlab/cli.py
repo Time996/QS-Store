@@ -437,6 +437,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    from .discovery import run
+    discover = sub.add_parser("discover", help="日线纯多因子筛选与时间留出验证")
+    discover.add_argument("--posts", help="一舟轻渡_ 公开发言 JSON")
+    discover.add_argument("--daily", help="日线 CSV")
+    discover.add_argument("--minutes", help="可选5分钟 CSV")
+    discover.add_argument("--split", default="2026-01-01")
+    discover.add_argument("--bps", type=float, default=10, help="单边交易成本，基点")
+    discover.set_defaults(func=run)
+
     sync = sub.add_parser("sync", help="更新行情、财务、估值与 ETF 份额数据")
     sync.add_argument("--offline", action="store_true", help="不发起网络请求，仅复用本地研究库")
     sync.add_argument("--as-of", dest="as_of", help="数据截止日 YYYY-MM-DD，默认今天")

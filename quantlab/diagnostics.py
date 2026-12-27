@@ -64,7 +64,7 @@ def compute_factor_ic(
 
     Signal: last trading day of week t close. Forward return: close of next
     trading day (execution) to close h trading days later. Weekly observations
-    are non-overlapping for h=5. IC is Spearman rank correlation inside each
+    may overlap around holidays. IC is Spearman rank correlation inside each
     asset type among eligible names with valid forward returns.
     """
     horizon = int(backtest_cfg.get("ic_horizon_days", 5))
@@ -78,7 +78,7 @@ def compute_factor_ic(
     factor_rows: list[dict[str, Any]] = []
     for asset_type, type_spec in model.scoring["asset_types"].items():
         cols = model.asset_symbols[asset_type]
-        close = model.close[cols].ffill()
+        close = model.close[cols].where(model.close_raw[cols] > 0)
         forward = close.shift(-(horizon + 1)) / close.shift(-1) - 1.0
         eligible = model.eligibility[cols]
 
@@ -106,7 +106,7 @@ def compute_factor_ic(
             observations: list[tuple[float, int]] = []
             for signal_date in signals:
                 i = date_positions[signal_date]
-                if i + 1 + horizon >= len(model.dates):
+                if i + 1 + horizon >= len(model.dates) or model.dates[i + 1 + horizon] > end_ts:
                     continue
                 score = panel_by_date.loc[signal_date].reindex(cols)
                 future = forward.loc[signal_date].reindex(cols)
@@ -164,7 +164,7 @@ def compute_factor_ic(
         "notes": [
             "Rank IC 为每个信号日、每个资产类型内部的 Spearman 秩相关。",
             "未来收益按下一交易日收盘成交后持有 H 个交易日计算，与回测执行口径一致。",
-            "综合分与宏观维度同日对所有标的相同，因此不计算宏观维度横截面 IC。",
+            "宏观维度同日对所有标的相同，因此不计算宏观维度横截面 IC。",
             "t 值按 ICIR×√有效周数 近似；周频、5日持有期下窗口基本不重叠，但未做多重检验校正。",
             "IC 仅用于因子诊断，不构成收益保证；观察池较小且为事后固定样本，存在选择偏差。",
         ],
