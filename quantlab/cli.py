@@ -437,6 +437,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    from . import high_frequency
+    hf = sub.add_parser("hf", help="新浪5分钟更新或指定日期成交记录与秒级覆盖")
+    hf.add_argument("--symbols", default="002130")
+    hf.add_argument("--day", help="指定交易日 YYYY-MM-DD 切换为成交明细")
+    hf.add_argument("--export", action="store_true", help="离线检查并生成5分钟因子面板")
+    hf.add_argument("--refresh", action="store_true")
+    hf.set_defaults(func=high_frequency.run)
+
     from .discovery import run
     discover = sub.add_parser("discover", help="日线纯多因子筛选与时间留出验证")
     discover.add_argument("--posts", help="一舟轻渡_ 公开发言 JSON")

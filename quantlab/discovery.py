@@ -21,8 +21,19 @@ def five_minute_features(bars, calendar, codes):
     panel = panel.reindex(pd.MultiIndex.from_product([calendar, codes], names=["date","code"]))
     if not (np.isfinite(panel) & (panel > 0)).all().all():
         raise ValueError(f"5分钟缺失或无效 {int((~(np.isfinite(panel) & (panel > 0))).sum().sum())} 根，无法进行同池比较")
-    return {"尾盘反转": -(panel[900] / panel[870] - 1).unstack(),
+    signals = {"尾盘反转": -(panel[900] / panel[870] - 1).unstack(),
             "低日内波动": -np.log(panel).diff(axis=1).std(axis=1).unstack()}
+
+
+    if "volume" in bars:
+        if not (np.isfinite(bars.volume) & (bars.volume >= 0)).all():
+            raise ValueError("5分钟成交量无效")
+        keys = [times.dt.normalize().rename("date"), bars.code]
+        flow = bars.volume.groupby(keys).sum()
+        tail = bars.volume.where(valid > 870, 0).groupby(keys).sum()
+        signals["尾盘量占比"] = (tail / flow.replace(0, np.nan)).unstack().reindex(
+            index=calendar, columns=codes)
+    return signals
 
 
 def features(bars):
