@@ -1,5 +1,7 @@
 # 系统量化研究平台
 
+[五档盘口与历史样本](docs/五档盘口.md) · `python -m quantlab book --help`
+
 [高频数据与成交明细](docs/高频数据.md) · 运行 `python -m quantlab hf --help` 查看用法。
 
 近期研究见 [A 股日线纯多因子筛选与留出验证](docs/日线纯多因子研究.md)。运行 `python -m quantlab discover` 可复核本地日线样本。

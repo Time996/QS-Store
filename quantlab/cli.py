@@ -437,6 +437,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    from . import orderbook
+    book = sub.add_parser("book", help="五档行情采集和历史盘口因子")
+    book.add_argument("action", choices=["live","history","offline"])
+    book.add_argument("--symbols", default="002130")
+    book.add_argument("--count", type=int, default=1)
+    book.add_argument("--interval", type=float, default=3)
+    book.set_defaults(func=orderbook.run)
+
     from . import high_frequency
     hf = sub.add_parser("hf", help="新浪5分钟更新或指定日期成交记录与秒级覆盖")
     hf.add_argument("--symbols", default="002130")
