@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-12-23",
+  "type": "D-TCN v1: daily-sampled full-A TCN, 5d primary label",
+  "config": {
+    "train_dates": "every trading day 2020-01-02..2022-12-30",
+    "n_train_days": 728,
+    "batch_stocks_per_day": 900,
+    "seeds": [
+      42,
+      43
+    ],
+    "epochs_max": 10,
+    "labels": "1d/5d/20d, primary 5d; loss top20% 5d +0.2*1d +0.2*20d",
+    "val": "2023 month-end top20 5d excess early stop",
+    "oos": "2024-01-02..2026-12-21",
+    "portfolio": "dynamic high-liq top500 -> top30/buffer45/industry cap30%/equal/T+1/cost 7.5/12.5bp",
+    "weekly": "last trading day of ISO week signal, next close exec, hold to next week",
+    "daily_weak": "alpha25%, band1%, min turnover5%, buy cap20%, full exit >60"
+  },
+  "val_2023_top20_5d_ex": 0.0013,
+  "monthly_oos": {
+    "months": 34,
+    "mean_net": 0.0115,
+    "mean_excess_hs": 0.0024,
+    "mean_excess_pool": -0.0013,
+    "ir_hs": 0.15,
+    "t_hs": 0.24,
+    "sharpe": 0.37,
+    "mdd": -0.2715,
+    "avg_turnover": 1.85,
+    "total_cost": 0.0628,
+    "total_net": 0.2369,
+    "total_hs": 0.2687,
+    "total_pool": 0.2624
+  },
+  "weekly_oos": {
+    "weeks": 151,
+    "mean_net": 0.0016,
+    "mean_excess_hs": -0.0001,
+    "mean_excess_pool": 0.0007,
+    "ir_hs": -0.03,
+    "t_hs": -0.05,
+    "sharpe": 0.21,
+    "mdd": -0.3899,
+    "avg_turnover": 1.79,
+    "total_cost": 0.2695,
+    "total_net": 0.0126,
+    "total_hs": 0.2167,
+    "total_pool": -0.0783
+  },
+  "daily_weak_oos": {
+    "days": 719,
+    "total_net": -0.2016,
+    "total_hs": 0.1621,
+    "mean_daily_net": -0.0003,
+    "ann_vol": 0.0941,
+    "ir_hs": -1.17,
+    "t_hs": -1.97,
+    "sharpe": -0.95,
+    "mdd": -0.2331,
+    "avg_daily_two_way_turnover": 0.3996,
+    "ann_turnover": 100.7,
+    "total_cost": 0.2872,
+    "trade_days": 719
+  },
+  "v3_5seed_reference": {
+    "oos_total": 2.1926,
+    "ir": 1.92,
+    "mdd": -0.1474
+  },
+  "old_daily_soft_reference": {
+    "oos_total": 0.3962,
+    "ir": 0.46,
+    "mdd": -0.1396,
+    "total_cost": 0.0701
+  },
+  "caveats": [
+    "Daily sampling with 5d primary label; overlapping labels; effective independent 5d blocks ~728/5≈146, not 728.",
+    "Training uses random 900 stocks/day (not all ~3,700); 2 seeds only; early stop on 11 month-end 2023 dates; best epoch 3-4.",
+    "5d primary label is noisy; model validation top20 5d excess only +0.13%; weekly/daily costs huge (27-29%).",
+    "Monthly/weekly detail not persisted because of a postprocess key error; metrics from run log; daily_weak_detail.csv saved. Code fixed for rerun; models.pt/scores.pkl saved.",
+    "Same-day features; T+1 close; no limit-up/suspension/capacity; research log only."
+  ]
+}
