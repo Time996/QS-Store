@@ -94,3 +94,9 @@ def fetch(item: Object, path: Path, tries=3):
         finally:
             tmp.unlink(missing_ok=True)
     raise ValueError("tries must be positive")
+
+
+TRADES = "phields/a-share-l2-trades"
+TRADE_REV = "15ed072d141cb7064e3bceea91e0cc4b8540e143"
+TRADE_CALENDAR = Object(TRADES, TRADE_REV, "metadata/ticker_calendar.parquet", 3158578,
+                        "016243367388004cf409dbda0af8a298696ffc8cdf598c1afe7421f29989599e")
