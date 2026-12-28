@@ -453,6 +453,14 @@ def build_parser() -> argparse.ArgumentParser:
     hf.add_argument("--refresh", action="store_true")
     hf.set_defaults(func=high_frequency.run)
 
+    from .tape_lab import run as tape_run
+    tape = sub.add_parser("tape", help="盘口多窗口深度学习与跨股评价")
+    tape_modes = tape.add_mutually_exclusive_group()
+    tape_modes.add_argument("--rebuild", action="store_true", help="从快照重建并训练")
+    tape_modes.add_argument("--fit", action="store_true", help="从缓存训练")
+    tape_modes.add_argument("--report", action="store_true", help="离线从评分表重绘报告")
+    tape.set_defaults(func=tape_run)
+
     from .signal_lab import run as signals_run
     signals = sub.add_parser("signals", help="全池长短周期信号、消融对照和持仓回测")
     mode = signals.add_mutually_exclusive_group()

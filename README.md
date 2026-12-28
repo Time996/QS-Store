@@ -1,5 +1,7 @@
 # 系统量化研究平台
 
+[多窗口盘口深度学习](docs/盘口序列评价.md) · [交互评价表](reports/tape/index.html) · `python -m quantlab tape --help`
+
 [多周期信号与盘口语言](docs/多周期与盘口.md) · [盘口回放和仓位结果](reports/signals/index.html) · `python -m quantlab signals --help`
 
 [突破路径与多任务模型](docs/突破路径研究.md) · [分组检验](reports/breakout/index.html) · `python -m quantlab breakout --help`
