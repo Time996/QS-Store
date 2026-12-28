@@ -1,0 +1,93 @@
+{
+  "schema": "factor_composite_v2",
+  "selection": "19 reps from train-only FDR + 2023/post same sign + value-corr cluster; score industry-neutralized per date",
+  "representatives": [
+    "Alpha42",
+    "vol_20",
+    "amount_20",
+    "PV_price_volume_corr_10",
+    "turn_20",
+    "range_20",
+    "Alpha36",
+    "Alpha132",
+    "PV_high_volume_corr_10",
+    "PV_return_volatility_20",
+    "PV_volume_volatility_20",
+    "Alpha16",
+    "PV_price_volume_divergence_6",
+    "Alpha32",
+    "Alpha41",
+    "ma60_gap",
+    "Alpha34",
+    "PV_ma_ratio_12",
+    "PV_ma_bias_12"
+  ],
+  "val_2023": {
+    "months": 12,
+    "total_net": -0.3943,
+    "total_hs": -0.2265,
+    "mean_net": -0.0398,
+    "mean_excess_hs": -0.0191,
+    "ir_hs": -1.41,
+    "t_hs": -1.41,
+    "sharpe": -2.87,
+    "mdd": -0.3883,
+    "avg_turnover": 0.739,
+    "total_cost": 0.0086,
+    "dsr": 0.003,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "posthoc_2024_2026": {
+    "months": 34,
+    "total_net": 0.1609,
+    "total_hs": 0.2796,
+    "mean_net": 0.0127,
+    "mean_excess_hs": 0.004,
+    "ir_hs": 0.16,
+    "t_hs": 0.27,
+    "sharpe": 0.34,
+    "mdd": -0.5026,
+    "avg_turnover": 0.692,
+    "total_cost": 0.0235,
+    "dsr": 0.713,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "all_2023_2026": {
+    "months": 46,
+    "total_net": -0.2968,
+    "total_hs": -0.0102,
+    "mean_net": -0.001,
+    "mean_excess_hs": -0.002,
+    "ir_hs": -0.09,
+    "t_hs": -0.17,
+    "sharpe": -0.03,
+    "mdd": -0.5026,
+    "avg_turnover": 0.704,
+    "total_cost": 0.0321,
+    "dsr": 0.477,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "composite_ic": {
+    "train_2020_2022": {
+      "n": 33,
+      "ic": 0.11488,
+      "t": 5.64
+    },
+    "val_2023": {
+      "n": 12,
+      "ic": 0.12277,
+      "t": 3.07
+    },
+    "post_2024_2026": {
+      "n": 34,
+      "ic": 0.10627,
+      "t": 3.93
+    }
+  },
+  "caveats": [
+    "2024-2026 contaminated post-hoc; 2023 read; no clean OOS",
+    "fwd_20 label T+1-ish; linear 7.5/12.5bp; no limit-up/suspension/impact/capacity; no attribution",
+    "train selection + clustering done before test; but repeated observation means not confirmatory",
+    "RESEARCH ONLY; active whitelist remains empty"
+  ]
+}

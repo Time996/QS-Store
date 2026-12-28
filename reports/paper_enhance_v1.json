@@ -1,0 +1,233 @@
+{
+  "schema": "paper_enhance_v1",
+  "categories": {
+    "value": [
+      "ep_ttm",
+      "bp"
+    ],
+    "quality": [
+      "roe_ttm",
+      "gross_margin",
+      "ocf_yield",
+      "ocf_to_eps"
+    ],
+    "low_risk": [
+      "vol_20",
+      "vol_60",
+      "range_20",
+      "downside_vol_20"
+    ],
+    "reversal": [
+      "ret_5",
+      "ret_20"
+    ],
+    "max": [
+      "max_ret_20"
+    ],
+    "high_52w": [
+      "high_250_gap"
+    ],
+    "liquidity": [
+      "turn_20",
+      "amount_20",
+      "amihud_20"
+    ],
+    "growth": [
+      "net_profit_yoy",
+      "revenue_yoy"
+    ]
+  },
+  "variants": {
+    "19_base": {
+      "long": {
+        "months": 46,
+        "total": -0.2855,
+        "sharpe": -0.21,
+        "mdd": -0.4189
+      },
+      "long_2023": {
+        "months": 12,
+        "total": -0.4101,
+        "sharpe": -4.14,
+        "mdd": -0.3931
+      },
+      "long_2024_2026": {
+        "months": 34,
+        "total": 0.2111,
+        "sharpe": 0.37,
+        "mdd": -0.2214
+      },
+      "ls": {
+        "months": 46,
+        "total": 1.7603,
+        "sharpe": 1.19,
+        "mdd": -0.193
+      },
+      "ls_2023": {
+        "months": 12,
+        "total": 0.2848,
+        "sharpe": 1.89,
+        "mdd": -0.0442
+      },
+      "ls_2024_2026": {
+        "months": 34,
+        "total": 1.1485,
+        "sharpe": 1.11,
+        "mdd": -0.193
+      }
+    },
+    "paper_only": {
+      "long": {
+        "months": 46,
+        "total": 0.1736,
+        "sharpe": 0.35,
+        "mdd": -0.175
+      },
+      "long_2023": {
+        "months": 12,
+        "total": -0.1626,
+        "sharpe": -2.65,
+        "mdd": -0.175
+      },
+      "long_2024_2026": {
+        "months": 34,
+        "total": 0.4015,
+        "sharpe": 0.8,
+        "mdd": -0.0724
+      },
+      "ls": {
+        "months": 46,
+        "total": 3.5978,
+        "sharpe": 1.47,
+        "mdd": -0.3124
+      },
+      "ls_2023": {
+        "months": 12,
+        "total": 0.7211,
+        "sharpe": 3.28,
+        "mdd": -0.0355
+      },
+      "ls_2024_2026": {
+        "months": 34,
+        "total": 1.6714,
+        "sharpe": 1.19,
+        "mdd": -0.3124
+      }
+    },
+    "19_paper_70_30": {
+      "long": {
+        "months": 46,
+        "total": -0.3032,
+        "sharpe": -0.4,
+        "mdd": -0.3716
+      },
+      "long_2023": {
+        "months": 12,
+        "total": -0.3671,
+        "sharpe": -4.43,
+        "mdd": -0.3568
+      },
+      "long_2024_2026": {
+        "months": 34,
+        "total": 0.1011,
+        "sharpe": 0.26,
+        "mdd": -0.1458
+      },
+      "ls": {
+        "months": 46,
+        "total": 2.2012,
+        "sharpe": 1.26,
+        "mdd": -0.2242
+      },
+      "ls_2023": {
+        "months": 12,
+        "total": 0.3449,
+        "sharpe": 2.33,
+        "mdd": -0.0592
+      },
+      "ls_2024_2026": {
+        "months": 34,
+        "total": 1.3802,
+        "sharpe": 1.15,
+        "mdd": -0.2242
+      }
+    },
+    "19_paper_50_50": {
+      "long": {
+        "months": 46,
+        "total": -0.2572,
+        "sharpe": -0.36,
+        "mdd": -0.3111
+      },
+      "long_2023": {
+        "months": 12,
+        "total": -0.2928,
+        "sharpe": -3.75,
+        "mdd": -0.2878
+      },
+      "long_2024_2026": {
+        "months": 34,
+        "total": 0.0503,
+        "sharpe": 0.18,
+        "mdd": -0.1509
+      },
+      "ls": {
+        "months": 46,
+        "total": 2.1277,
+        "sharpe": 1.14,
+        "mdd": -0.2788
+      },
+      "ls_2023": {
+        "months": 12,
+        "total": 0.3821,
+        "sharpe": 2.04,
+        "mdd": -0.0884
+      },
+      "ls_2024_2026": {
+        "months": 34,
+        "total": 1.263,
+        "sharpe": 1.02,
+        "mdd": -0.2788
+      }
+    },
+    "19_paper_30_70": {
+      "long": {
+        "months": 46,
+        "total": -0.1643,
+        "sharpe": -0.18,
+        "mdd": -0.2819
+      },
+      "long_2023": {
+        "months": 12,
+        "total": -0.288,
+        "sharpe": -4.02,
+        "mdd": -0.2819
+      },
+      "long_2024_2026": {
+        "months": 34,
+        "total": 0.1737,
+        "sharpe": 0.38,
+        "mdd": -0.1338
+      },
+      "ls": {
+        "months": 46,
+        "total": 2.9223,
+        "sharpe": 1.3,
+        "mdd": -0.2812
+      },
+      "ls_2023": {
+        "months": 12,
+        "total": 0.5298,
+        "sharpe": 2.59,
+        "mdd": -0.0513
+      },
+      "ls_2024_2026": {
+        "months": 34,
+        "total": 1.5639,
+        "sharpe": 1.12,
+        "mdd": -0.2812
+      }
+    }
+  },
+  "note": "industry-neutral; top500 amount, top30, buffer45, industry<=9; fwd_20; cost 7.5/12.5bp; long-short cost proxy 10bp/mo; missing: accruals, asset growth, SUE (not in fullA_v2)"
+}
