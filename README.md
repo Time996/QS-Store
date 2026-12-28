@@ -1,5 +1,7 @@
 # 系统量化研究平台
 
+[论文方法与沪深实证](docs/论文方法与实证.md) · [61 篇论文与四组实验](reports/papers/index.html) · `python -m quantlab papers --help`
+
 [多周期判断池与转折预警](docs/多周期判断池.md) · [交互评估](reports/evidence/index.html) · `python -m quantlab evidence --help`
 
 [多窗口盘口深度学习](docs/盘口序列评价.md) · [交互评价表](reports/tape/index.html) · `python -m quantlab tape --help`

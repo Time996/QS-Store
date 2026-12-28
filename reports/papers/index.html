@@ -1,0 +1,575 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QS-Store · 论文与实证</title>
+<style>body{margin:3% auto;padding:0 3%;max-width:1100px;background:#f3f5f7;color:#143245;font:16px/1.65 system-ui}
+h1{line-height:1.25}h2,a{color:#00665e}h2{font-size:21px}section,article{border-radius:12px;background:white;margin:14px 0;padding:18px;overflow:auto}
+nav{display:flex;gap:14px;flex-wrap:wrap}article{border-left:4px solid #679891}article h3{margin:6px 0;line-height:1.4;font-size:18px}
+small{color:#54697b}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:6px;border-bottom:1px solid #d8e5ec;text-align:right}input,select{max-width:95%;padding:8px;font:inherit;margin:4px 0}
+tr:hover{background:#edf9f4}p{margin:8px 0}output{margin-left:12px}</style>
+<small>QS-STORE　/　1952—2026　/　研究方法与实证</small>
+<h1>论文里的方法，在沪深股票上表现如何？</h1>
+<nav><a href="#costs">交易成本</a><a href="#china">市值效应</a><a href="#flow">订单流</a><a href="#audit">多重检验</a><a href="#papers">检索论文</a></nav>
+<section id="costs"><h2>降低换手能留下多少收益？</h2>
+<p>使用相同的长短周期联合评分，每五个交易日决策，次日收盘执行。保留规则让仍排在前 35% 的老仓优先占用前 20% 的组合名额。分步规则在合格存量组合与目标组合间取中点。</p><h3>2021—2023</h3><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>0 bp 年化</th>
+      <th>10 bp 年化</th>
+      <th>20 bp 年化</th>
+      <th>30 bp 年化</th>
+      <th>10 bp 回撤</th>
+      <th>次均双边换手</th>
+    </tr>
+    <tr>
+      <th>rule</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>原始前 20%</th>
+      <td>11.57%</td>
+      <td>5.38%</td>
+      <td>-0.45%</td>
+      <td>-5.95%</td>
+      <td>-30.34%</td>
+      <td>118.08%</td>
+    </tr>
+    <tr>
+      <th>优先保留老仓</th>
+      <td>11.49%</td>
+      <td>7.24%</td>
+      <td>3.16%</td>
+      <td>-0.76%</td>
+      <td>-29.04%</td>
+      <td>80.39%</td>
+    </tr>
+    <tr>
+      <th>分步调仓</th>
+      <td>9.40%</td>
+      <td>6.05%</td>
+      <td>2.81%</td>
+      <td>-0.33%</td>
+      <td>-29.25%</td>
+      <td>64.23%</td>
+    </tr>
+    <tr>
+      <th>保留并分步</th>
+      <td>5.89%</td>
+      <td>3.51%</td>
+      <td>1.18%</td>
+      <td>-1.09%</td>
+      <td>-29.31%</td>
+      <td>47.03%</td>
+    </tr>
+  </tbody>
+</table><h3>2024—2026，最后信号在 9 月</h3><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>0 bp 年化</th>
+      <th>10 bp 年化</th>
+      <th>20 bp 年化</th>
+      <th>30 bp 年化</th>
+      <th>10 bp 回撤</th>
+      <th>次均双边换手</th>
+    </tr>
+    <tr>
+      <th>rule</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>原始前 20%</th>
+      <td>25.38%</td>
+      <td>18.34%</td>
+      <td>11.68%</td>
+      <td>5.39%</td>
+      <td>-29.24%</td>
+      <td>119.79%</td>
+    </tr>
+    <tr>
+      <th>优先保留老仓</th>
+      <td>26.71%</td>
+      <td>21.79%</td>
+      <td>17.07%</td>
+      <td>12.53%</td>
+      <td>-26.97%</td>
+      <td>82.20%</td>
+    </tr>
+    <tr>
+      <th>分步调仓</th>
+      <td>23.54%</td>
+      <td>19.69%</td>
+      <td>15.95%</td>
+      <td>12.32%</td>
+      <td>-24.69%</td>
+      <td>65.63%</td>
+    </tr>
+    <tr>
+      <th>保留并分步</th>
+      <td>20.62%</td>
+      <td>17.73%</td>
+      <td>14.92%</td>
+      <td>12.16%</td>
+      <td>-22.37%</td>
+      <td>50.17%</td>
+    </tr>
+  </tbody>
+</table><p>表中费用为单边假设。保留规则在两期均降低换手。分步调仓会留下大量小额仓位，未模拟最低佣金、整手、容量及最终清仓。</p></section>
+<section id="china"><h2>小市值和权重选择会改变结论吗？</h2>
+<p>测试期按合格主板的因子分布选最高五分位。表内是同一口径下相对全池的五日净收益差，单位为基点。剔除线为当日合格主板流通市值的第 30 百分位。未重建完整中国三因子模型。</p><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>等权</th>
+      <th>流通市值加权</th>
+      <th>剔除后等权</th>
+      <th>剔除后市值加权</th>
+    </tr>
+    <tr>
+      <th>factor</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>五日反转</th>
+      <td>-1.53</td>
+      <td>+6.67</td>
+      <td>-0.84</td>
+      <td>+5.78</td>
+    </tr>
+    <tr>
+      <th>长短期联合</th>
+      <td>+24.30</td>
+      <td>+13.77</td>
+      <td>+21.05</td>
+      <td>+9.52</td>
+    </tr>
+    <tr>
+      <th>低极端涨幅</th>
+      <td>+6.27</td>
+      <td>+6.50</td>
+      <td>+6.66</td>
+      <td>+5.69</td>
+    </tr>
+    <tr>
+      <th>均价回落</th>
+      <td>+7.34</td>
+      <td>+0.46</td>
+      <td>+4.50</td>
+      <td>+1.58</td>
+    </tr>
+    <tr>
+      <th>低振幅</th>
+      <td>+0.70</td>
+      <td>+4.55</td>
+      <td>+6.08</td>
+      <td>+7.05</td>
+    </tr>
+    <tr>
+      <th>基础模型</th>
+      <td>+15.10</td>
+      <td>-0.03</td>
+      <td>+6.38</td>
+      <td>-4.97</td>
+    </tr>
+  </tbody>
+</table></section><section id="flow"><h2>订单流解释刚发生的变化，能否预测下一步？</h2>
+<p>沃尔核材 30 个盘口日，前 20 天拟合、后 10 天评估。3 秒快照只能近似最优档订单流。下表为逐日等权，价格变化和跨价差均以基点表示。每个模型的看涨阈值固定为训练分数的第 80 百分位。</p><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>时距</th>
+      <th>模型</th>
+      <th>订单流同期 IC</th>
+      <th>订单流预测 IC</th>
+      <th>模型预测 IC</th>
+      <th>看涨后中间价</th>
+      <th>跨价差</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>延迟 3 秒再看 30 秒</td>
+      <td>基准加多窗口订单流</td>
+      <td>0.7737</td>
+      <td>0.0101</td>
+      <td>0.0374</td>
+      <td>1.1585</td>
+      <td>-6.4839</td>
+    </tr>
+    <tr>
+      <td>延迟 3 秒再看 30 秒</td>
+      <td>一档失衡及价差</td>
+      <td>0.7737</td>
+      <td>0.0101</td>
+      <td>-0.0180</td>
+      <td>0.0960</td>
+      <td>-7.4354</td>
+    </tr>
+    <tr>
+      <td>未来 30 秒</td>
+      <td>基准加多窗口订单流</td>
+      <td>0.7737</td>
+      <td>0.0239</td>
+      <td>0.1157</td>
+      <td>1.5634</td>
+      <td>-5.8440</td>
+    </tr>
+    <tr>
+      <td>未来 30 秒</td>
+      <td>一档失衡及价差</td>
+      <td>0.7737</td>
+      <td>0.0239</td>
+      <td>0.1024</td>
+      <td>1.3141</td>
+      <td>-5.9542</td>
+    </tr>
+  </tbody>
+</table><p>跨价差用期初卖一和期末买一估算，未计排队、费用与实际持仓。A 股当日新买股票不能直接按这个路径卖出。</p></section>
+<section id="audit"><h2>校正重复尝试后还剩多少证据？</h2>
+<p>保留规则相对原始策略。用同期逐日对数收益差乘 242，平稳自助法重复 4,999 次。区间是单项 95% 分位区间。各期每个块长分别对三种变体与四个成本共 12 项单侧检验做 Holm 校正。</p><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>时期</th>
+      <th>平均块长</th>
+      <th>均值</th>
+      <th>下界</th>
+      <th>上界</th>
+      <th>原始 p</th>
+      <th>校正 p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>后期</td>
+      <td>10</td>
+      <td>0.0287</td>
+      <td>0.0085</td>
+      <td>0.0498</td>
+      <td>0.0050</td>
+      <td>0.0500</td>
+    </tr>
+    <tr>
+      <td>后期</td>
+      <td>20</td>
+      <td>0.0287</td>
+      <td>0.0097</td>
+      <td>0.0496</td>
+      <td>0.0050</td>
+      <td>0.0500</td>
+    </tr>
+    <tr>
+      <td>后期</td>
+      <td>40</td>
+      <td>0.0287</td>
+      <td>0.0095</td>
+      <td>0.0522</td>
+      <td>0.0080</td>
+      <td>0.0800</td>
+    </tr>
+    <tr>
+      <td>前期</td>
+      <td>10</td>
+      <td>0.0175</td>
+      <td>0.0026</td>
+      <td>0.0325</td>
+      <td>0.0122</td>
+      <td>0.0854</td>
+    </tr>
+    <tr>
+      <td>前期</td>
+      <td>20</td>
+      <td>0.0175</td>
+      <td>0.0030</td>
+      <td>0.0325</td>
+      <td>0.0114</td>
+      <td>0.0912</td>
+    </tr>
+    <tr>
+      <td>前期</td>
+      <td>40</td>
+      <td>0.0175</td>
+      <td>0.0030</td>
+      <td>0.0329</td>
+      <td>0.0130</td>
+      <td>0.0910</td>
+    </tr>
+  </tbody>
+</table><p>前期共有 24 项五日信号检验，采用 124 个共同决策日。原始 p 小于 0.05 的有 6 项，Holm 校正后有 3 项。</p><p>后期共有 24 项五日信号检验，采用 133 个共同决策日。原始 p 小于 0.05 的有 6 项，Holm 校正后有 0 项。</p><p>这些均为历史样本上的追加研究，既往未登记的搜索未纳入校正。不同表格的权重、样本和假设不同。</p></section>
+<h2 id="papers">论文索引</h2><p>年份按 OpenAlex 题录，可能与正式卷期不同。每条列出核对范围，实验链接指向项目中的方法改编。</p>
+<input id="query" type="search" placeholder="作者、题名、关键词" aria-label="检索论文">
+<select id="topic" aria-label="主题"><option value="">所有主题</option><option>中国市场</option><option>多尺度建模</option><option>微观结构</option><option>文本信息</option><option>机器学习</option><option>盘口学习</option><option>组合与执行</option><option>统计审计</option><option>资产定价</option><option>趋势与反转</option></select> <select id="era" aria-label="年代"><option value="0">所有年代</option><option value="2024">2024 年起</option><option value="2020">2020 年起</option></select><output id="count"></output><article data-topic="盘口学习" data-year="2026">
+<small>2026 · 盘口学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1109/tbdata.2026.3749580">Representation Learning of Limit Order Book: A Comprehensive Study and Benchmarking</a></h3>
+<small>Muyao Zhong、Yushi Lin、Peng Yang · IEEE Transactions on Big Data · <a href="https://openalex.org/W4415030344">题录</a></small>
+<p><b>论文要点　</b>统一比较表示、重建、适配与结构有效性，模型排名会随数据源改变。</p><p><b>项目应用建议　</b>重建缺档前必须检查买卖价顺序、正量和价差，生成记录不能冒充真实委托。</p></article><article data-topic="盘口学习" data-year="2026">
+<small>2026 · 盘口学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1007/s41019-025-00328-4">Limit Order Book Event Stream Prediction with Diffusion Model</a></h3>
+<small>Zetao Zheng、Guoan Li、Decui Liang、Jie Shao · Data Science and Engineering · <a href="https://openalex.org/W7127397306">题录</a></small>
+<p><b>论文要点　</b>联合预测委托事件发生时间与类型。</p><p><b>项目应用建议　</b>作为辅助训练目标，另报事件间隔校准及下一类事件误差。</p></article><article data-topic="文本信息" data-year="2026">
+<small>2026 · 文本信息 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1016/j.jfds.2026.100207">Empirical asset pricing via large language models</a></h3>
+<small>Anjana Yatawara · The Journal of Finance and Data Science · <a href="https://openalex.org/W7222950207">题录</a></small>
+<p><b>论文要点　</b>匿名与暴露股票身份、日期的比较可检查语言模型记忆风险。</p><p><b>项目应用建议　</b>对历史观点做隐去作者、股票和日期的盲测，排除模型记忆导致的虚高结果。</p></article><article data-topic="盘口学习" data-year="2025">
+<small>2025 · 盘口学习 · 摘要与题录 · <a href="#flow">订单流检验</a></small>
+<h3><a href="https://doi.org/10.1080/14697688.2025.2522911">Deep limit order book forecasting: a microstructural guide</a></h3>
+<small>Antonio Briola、Silvia Bartolucci、Tomaso Aste · Quantitative Finance · <a href="https://openalex.org/W4412553285">题录</a></small>
+<p><b>论文要点　</b>高分类表现未必对应可完成交易，股票微观特征影响模型有效性。</p><p><b>项目应用建议　</b>把跨价差、触发覆盖和延迟与方向相关性并列，另需真实排队检验。</p></article><article data-topic="盘口学习" data-year="2025">
+<small>2025 · 盘口学习 · 公开原文方法与结果段 · <a href="https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1616485/full">公开正文</a></small>
+<h3><a href="https://doi.org/10.3389/frai.2025.1616485">LiT: limit order book transformer</a></h3>
+<small>Yue Xiao、Carmine Ventre、Yuhan Wang、Haochen Li、Yuxi Huan、Buhong Liu · Frontiers in Artificial Intelligence · <a href="https://openalex.org/W4415115238">题录</a></small>
+<p><b>论文要点　</b>LiT 学习档位空间和时间表示，跨环境直接迁移可能退化。</p><p><b>项目应用建议　</b>固定早期训练，单列仅微调末层的实验，日期与最终测试隔离。</p></article><article data-topic="盘口学习" data-year="2025">
+<small>2025 · 盘口学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1080/14697688.2025.2522914">Attention-based reading, highlighting, and forecasting of the limit order book</a></h3>
+<small>Jiwon Jung、Kiseop Lee · Quantitative Finance · <a href="https://openalex.org/W4413003807">题录</a></small>
+<p><b>论文要点　</b>复合嵌入同时考虑不规则时间和不同报价档。</p><p><b>项目应用建议　</b>保存真实事件间隔和档位距离，做按事件数和秒数的双重对照。</p></article><article data-topic="机器学习" data-year="2025">
+<small>2025 · 机器学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1007/s10479-025-06717-2">Significance of predictors: revisiting stock return predictions using explainable AI</a></h3>
+<small>Bhaskar Goswami、Ajim Uddin · Annals of Operations Research · <a href="https://openalex.org/W4412638842">题录</a></small>
+<p><b>论文要点　</b>多个模型对特征重要性的排序可用于重审预测变量。</p><p><b>项目应用建议　</b>分组移除相关特征并检查跨期一致性，注意力和重要性不具有因果含义。</p></article><article data-topic="盘口学习" data-year="2024">
+<small>2024 · 盘口学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1016/j.ijforecast.2024.02.001">The short-term predictability of returns in order book markets: A deep learning perspective</a></h3>
+<small>Lorenzo Lucchese、Mikko S. Pakkanen、Almut E. D. Veraart · International Journal of Forecasting · <a href="https://openalex.org/W4392203267">题录</a></small>
+<p><b>论文要点　</b>预测表现对订单簿表示敏感，按价格组织的数量表示有实际优势。</p><p><b>项目应用建议　</b>同一决策时点对比按档位、相对价格网格和订单流编码。</p></article><article data-topic="中国市场" data-year="2024">
+<small>2024 · 中国市场 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/jofi.13312">Dissecting the Long‐Term Performance of the Chinese Stock Market</a></h3>
+<small>Franklin Allen、Jun “QJ” Qian、Susan Chenyu Shan、Julie Zhu · The Journal of Finance · <a href="https://openalex.org/W4392356645">题录</a></small>
+<p><b>论文要点　</b>研究将境内上市公司长期表现与净现金流、上市退市机制和治理联系起来。</p><p><b>项目应用建议　</b>为长期模型补上历史退市样本和实际披露后的现金流指标，慎用存续股。</p></article><article data-topic="多尺度建模" data-year="2024">
+<small>2024 · 多尺度建模 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.48550/arxiv.2310.06625">iTransformer: Inverted Transformers Are Effective for Time Series Forecasting</a></h3>
+<small>Yong Liu、Tengge Hu、Haoran Zhang、Haixu Wu、Shiyu Wang、Lintao Ma、Mingsheng Long · International Conference on Learning Representations · <a href="https://openalex.org/W4387561305">题录</a></small>
+<p><b>论文要点　</b>iTransformer 将变量作为注意力单元。</p><p><b>项目应用建议　</b>按价格、委托、成交、市场背景分组编码并保留缺失标记。</p></article><article data-topic="多尺度建模" data-year="2024">
+<small>2024 · 多尺度建模 · 公开原文方法与结果段 · <a href="https://arxiv.org/html/2405.14616v1">公开正文</a></small>
+<h3><a href="https://doi.org/10.48550/arxiv.2405.14616">TimeMixer: Decomposable Multiscale Mixing for Time Series Forecasting</a></h3>
+<small>Shiyu Wang、Haixu Wu、Xiaoming Shi、Tengge Hu、Huakun Luo、Lintao Ma、James Y. Zhang、Jun Zhou · International Conference on Learning Representations · <a href="https://openalex.org/W4398836644">题录</a></small>
+<p><b>论文要点　</b>TimeMixer 在不同尺度混合趋势与季节成分，并融合多尺度预测。</p><p><b>项目应用建议　</b>把日内时段效应与突发流量分开，分别移除各分支评价。</p></article><article data-topic="盘口学习" data-year="2023">
+<small>2023 · 盘口学习 · 摘要与题录 · <a href="#flow">订单流检验</a></small>
+<h3><a href="https://doi.org/10.1111/mafi.12413">Deep order flow imbalance: Extracting alpha at multiple horizons from the limit order book</a></h3>
+<small>Petter N. Kolm、Jeremy D. Turiel、Nicholas Westray · Mathematical Finance · <a href="https://openalex.org/W4385068299">题录</a></small>
+<p><b>论文要点　</b>平稳的订单流表达在多预测期任务中可优于原始簿，预测期与变价频率有关。</p><p><b>项目应用建议　</b>加入多尺度报价流，并把三秒执行延迟作为单独任务。</p></article><article data-topic="微观结构" data-year="2023">
+<small>2023 · 微观结构 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1080/14697688.2023.2236159">Cross-impact of order flow imbalance in equity markets</a></h3>
+<small>Rama Cont、Mihai Cucuringu、Chao Zhang · Quantitative Finance · <a href="https://openalex.org/W4385952032">题录</a></small>
+<p><b>论文要点　</b>多档综合订单流可解释同期冲击，滞后跨股影响可能快速衰减。</p><p><b>项目应用建议　</b>按已知行业同伴构建滞后净流，先控制自身多档流。不得同步偷看未送达报价。</p></article><article data-topic="中国市场" data-year="2023">
+<small>2023 · 中国市场 · 摘要与题录 · <a href="#china">市值检验</a></small>
+<h3><a href="https://doi.org/10.1287/mnsc.2023.4904">Replicating and Digesting Anomalies in the Chinese A-Share Market</a></h3>
+<small>Zhibing Li、Laura Xiaolei Liu、Xiaoyu Liu、K.C. John Wei · Management Science · <a href="https://openalex.org/W4389453665">题录</a></small>
+<p><b>论文要点　</b>469 个 A 股异象在主板分界与价值加权下，多数原始高低组合价差不显著。</p><p><b>项目应用建议　</b>改用主板八成分位，分别报告等权与流通市值加权的多头增量。</p></article><article data-topic="中国市场" data-year="2023">
+<small>2023 · 中国市场 · 公开原文方法与结果段 · <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0287548">公开正文</a></small>
+<h3><a href="https://doi.org/10.1371/journal.pone.0287548">Effectiveness of price limits: Evidence from China’s ChiNext market</a></h3>
+<small>Qi Bao · PLoS ONE · <a href="https://openalex.org/W4381839017">题录</a></small>
+<p><b>论文要点　</b>创业板涨跌幅调整提供制度实验，触及下限后的若干负面效应更明显。</p><p><b>项目应用建议　</b>按板块和制度变更日分层，分开记录无法买入、无法卖出与次日冲击。</p></article><article data-topic="机器学习" data-year="2023">
+<small>2023 · 机器学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1287/mnsc.2023.4695">Deep Learning in Asset Pricing</a></h3>
+<small>Luyang Chen、Markus Pelger、Jason Zhu · Management Science · <a href="https://openalex.org/W2927831250">题录</a></small>
+<p><b>论文要点　</b>无套利约束、宏观状态与对抗式测试组合用于估计定价核。</p><p><b>项目应用建议　</b>将定价误差与选股收益分开，另行检验宏观状态能否改善风险解释。</p></article><article data-topic="机器学习" data-year="2023">
+<small>2023 · 机器学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/jofi.13298">The Virtue of Complexity in Return Prediction</a></h3>
+<small>Bryan Kelly、Semyon Malamud、Kangying Zhou · The Journal of Finance · <a href="https://openalex.org/W4389490991">题录</a></small>
+<p><b>论文要点　</b>复杂模型在美国市场收益预测中可能受益于大量参数。</p><p><b>项目应用建议　</b>保持样本与调参预算一致，画复杂度和样本外损失曲线。</p></article><article data-topic="多尺度建模" data-year="2023">
+<small>2023 · 多尺度建模 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.48550/arxiv.2211.14730">A Time Series is Worth 64 Words: Long-term Forecasting with Transformers</a></h3>
+<small>Yuqi Nie、Nam H. Nguyen、Phanwadee Sinthong、Jayant R. Kalagnanam · International Conference on Learning Representations · <a href="https://openalex.org/W4310416691">题录</a></small>
+<p><b>论文要点　</b>PatchTST 把时间序列分块，降低长历史的编码负担。</p><p><b>项目应用建议　</b>比较 240 日逐日输入和 24 个十日块，固定训练截止日。</p></article><article data-topic="多尺度建模" data-year="2023">
+<small>2023 · 多尺度建模 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1609/aaai.v37i9.26317">Are Transformers Effective for Time Series Forecasting?</a></h3>
+<small>Ailing Zeng、Muxi Chen、Lei Zhang、Qiang Xu · Proceedings of the AAAI Conference on Artificial Intelligence · <a href="https://openalex.org/W4382203079">题录</a></small>
+<p><b>论文要点　</b>简单线性模型在若干长序列基准上可以超过复杂模型。</p><p><b>项目应用建议　</b>增加固定正则线性对照，独立测量序列相对静态位置的增量。</p></article><article data-topic="多尺度建模" data-year="2023">
+<small>2023 · 多尺度建模 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.48550/arxiv.2210.02186">TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis</a></h3>
+<small>Haixu Wu、Tengge Hu、Yong Liu、Hang Zhou、Jianmin Wang、Mingsheng Long · International Conference on Learning Representations · <a href="https://openalex.org/W4303438998">题录</a></small>
+<p><b>论文要点　</b>TimesNet 以多周期二维结构建模期内和跨期变化。</p><p><b>项目应用建议　</b>按交易时段对齐量能，午休和停牌缺口保留掩码。</p></article><article data-topic="统计审计" data-year="2023">
+<small>2023 · 统计审计 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/jofi.13249">Is There a Replication Crisis in Finance?</a></h3>
+<small>Theis Ingerslev Jensen、Bryan Kelly、Lasse Heje Pedersen · The Journal of Finance · <a href="https://openalex.org/W3128785084">题录</a></small>
+<p><b>论文要点　</b>按经济机制聚类并跨国验证，复制证据可能比逐个异象检验更强。</p><p><b>项目应用建议　</b>保留同族候选，比较跨市场和跨期证据，避免把维度数当独立发现数。</p></article><article data-topic="中国市场" data-year="2022">
+<small>2022 · 中国市场 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1080/00036846.2022.2066621">Interaction influence of trading rules on the quality of stock markets: the price limit rule and day trading rule from the Shanghai and Shenzhen Stock exchanges</a></h3>
+<small>Zhuwei Li、Xuejiao Lu、Yuan Jian Fu · Applied Economics · <a href="https://openalex.org/W4280492566">题录</a></small>
+<p><b>论文要点　</b>涨跌幅限制与当日回转限制存在相互作用。</p><p><b>项目应用建议　</b>在逐日库存模拟中联合处理可卖量及限价锁定，不能假定新仓可当日退出。</p></article><article data-topic="中国市场" data-year="2021">
+<small>2021 · 中国市场 · 摘要与题录 · <a href="#china">市值检验</a></small>
+<h3><a href="https://doi.org/10.1016/j.pacfin.2021.101607">Anomalies in the China A-share market</a></h3>
+<small>Maarten Jansen、Laurens A. P. Swinkels、Weili Zhou · Pacific-Basin Finance Journal · <a href="https://openalex.org/W3177065827">题录</a></small>
+<p><b>论文要点　</b>价值、风险、交易相关异象具有一定迁移性，过去收益类证据分化。</p><p><b>项目应用建议　</b>对低极端涨幅、低振幅、反转和联合评分采用完全相同的分组方式。</p></article><article data-topic="中国市场" data-year="2021">
+<small>2021 · 中国市场 · 摘要与题录 · <a href="#china">市值检验</a></small>
+<h3><a href="https://doi.org/10.1016/j.jfineco.2021.08.017">Machine learning in the Chinese stock market</a></h3>
+<small>Markus Leippold、Qian Wang、Wenyu Zhou · Journal of Financial Economics · <a href="https://openalex.org/W3196503391">题录</a></small>
+<p><b>论文要点　</b>中国市场机器学习研究突出流动性、成本及大小盘预测差异。</p><p><b>项目应用建议　</b>在流动性门槛之上分别做市值、成本和持有期压力测试。</p></article><article data-topic="多尺度建模" data-year="2021">
+<small>2021 · 多尺度建模 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1016/j.ijforecast.2021.03.012">Temporal Fusion Transformers for interpretable multi-horizon time series forecasting</a></h3>
+<small>Bryan Y. Lim、Sercan Ö. Arık、Nicolas Loeff、Tomas Pfister · International Journal of Forecasting · <a href="https://openalex.org/W2996331899">题录</a></small>
+<p><b>论文要点　</b>TFT 区分静态变量、已知未来变量和历史观察，并做变量选择。</p><p><b>项目应用建议　</b>交易时钟可以提前给定，当天收盘市场宽度不能用于当日盘中。</p></article><article data-topic="统计审计" data-year="2021">
+<small>2021 · 统计审计 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1561/104.00000112">Open Source Cross-Sectional Asset Pricing</a></h3>
+<small>Andrew Y. Chen、Tom Zimmermann · Critical Finance Review · <a href="https://openalex.org/W3036121366">题录</a></small>
+<p><b>论文要点　</b>标准化代码和数据定义有助于解释复制差异。</p><p><b>项目应用建议　</b>将输入版本、指标定义、时间切分、费用、候选数和失败结果一同发布。</p></article><article data-topic="机器学习" data-year="2020">
+<small>2020 · 机器学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1093/rfs/hhaa009">Empirical Asset Pricing via Machine Learning</a></h3>
+<small>Shihao Gu、Bryan Kelly、Dacheng Xiu · Review of Financial Studies · <a href="https://openalex.org/W4205539948">题录</a></small>
+<p><b>论文要点　</b>非线性模型能捕捉特征交互，动量、流动性及波动是重要输入。</p><p><b>项目应用建议　</b>相同股票日对照基础模型、单周期与联合模型，禁止按测试期挑权重。</p></article><article data-topic="盘口学习" data-year="2019">
+<small>2019 · 盘口学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1109/tsp.2019.2907260">DeepLOB: Deep Convolutional Neural Networks for Limit Order Books</a></h3>
+<small>Zihao Zhang、Stefan Zohren、Stephen Roberts · IEEE Transactions on Signal Processing · <a href="https://openalex.org/W2885054548">题录</a></small>
+<p><b>论文要点　</b>卷积处理订单簿局部结构，循环层学习时间依赖。</p><p><b>项目应用建议　</b>对照当前多窗口感知机与卷积循环模型，固定标签、标准化和切分。</p></article><article data-topic="盘口学习" data-year="2019">
+<small>2019 · 盘口学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1080/14697688.2019.1622295">Universal features of price formation in financial markets: perspectives from deep learning</a></h3>
+<small>Justin A. Sirignano、Rama Cont · Quantitative Finance · <a href="https://openalex.org/W2963751193">题录</a></small>
+<p><b>论文要点　</b>跨股票共享模型可学习共同规律，订单流历史包含路径信息。</p><p><b>项目应用建议　</b>留出整只股票，分别检查零样本迁移和少量日期适配。</p></article><article data-topic="中国市场" data-year="2019">
+<small>2019 · 中国市场 · 摘要与题录 · <a href="#china">市值检验</a></small>
+<h3><a href="https://doi.org/10.1016/j.jfineco.2019.03.008">Size and value in China</a></h3>
+<small>Jianan Liu、Robert F. Stambaugh、Yu Yuan · Journal of Financial Economics · <a href="https://openalex.org/W3123671626">题录</a></small>
+<p><b>论文要点　</b>中国规模因子考虑壳价值，价值因子强调盈利价格比。</p><p><b>项目应用建议　</b>用合格主板流通市值三成分位做剔除敏感性，和原文总市值及完整 CH3 存在差异。</p></article><article data-topic="组合与执行" data-year="2019">
+<small>2019 · 组合与执行 · 摘要与题录 · <a href="#costs">交易成本</a></small>
+<h3><a href="https://doi.org/10.1080/1331677x.2018.1545593">Trading costs, short sale constraints, and the performance of stock market anomalies in Emerging Europe</a></h3>
+<small>Adam Zaremba、Jerzy Nikorowski · Economic Research-Ekonomska Istraživanja · <a href="https://openalex.org/W3125345712">题录</a></small>
+<p><b>论文要点　</b>部分新兴市场的异象收益受交易费用和卖空限制影响。</p><p><b>项目应用建议　</b>以多头净表现为主，不能把国外收益率作为 A 股收益目标。</p></article><article data-topic="盘口学习" data-year="2018">
+<small>2018 · 盘口学习 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1080/14697688.2018.1546053">Deep learning for limit order books</a></h3>
+<small>Justin A. Sirignano · Quantitative Finance · <a href="https://openalex.org/W2950888647">题录</a></small>
+<p><b>论文要点　</b>利用限价簿的空间结构进行低维建模。</p><p><b>项目应用建议　</b>比较简单平铺与档位共享参数，检验远档变化的边际价值。</p></article><article data-topic="组合与执行" data-year="2018">
+<small>2018 · 组合与执行 · 摘要与题录 · <a href="#costs">交易成本</a></small>
+<h3><a href="https://doi.org/10.3905/jpm.2018.44.6.109">Linear Trading Rules for Portfolio Management</a></h3>
+<small>Richard C. Grinold · The Journal of Portfolio Management · <a href="https://openalex.org/W2810549916">题录</a></small>
+<p><b>论文要点　</b>动态组合管理可用部分调整的线性交易规则近似。</p><p><b>项目应用建议　</b>区分持仓保留和分步调整，检查微小残余仓位与整手约束。</p></article><article data-topic="组合与执行" data-year="2017">
+<small>2017 · 组合与执行 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1093/rfs/hhx052">Nonlinear Shrinkage of the Covariance Matrix for Portfolio Selection: Markowitz Meets Goldilocks</a></h3>
+<small>Olivier Ledoit、Michael Wolf · Review of Financial Studies · <a href="https://openalex.org/W3125814160">题录</a></small>
+<p><b>论文要点　</b>大股票池中的样本协方差存在估计噪声，非线性收缩可改善组合估计。</p><p><b>项目应用建议　</b>比较收缩与等权的样本外方差，加入行业集中度及换手上限。</p></article><article data-topic="多尺度建模" data-year="2017">
+<small>2017 · 多尺度建模 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.48550/arxiv.1706.03762">Attention Is All You Need</a></h3>
+<small>Ashish Vaswani、Noam Shazeer、Niki Jitendra Parmar、Jakob Uszkoreit、Llion Jones、Aidan N. Gomez、Łukasz Kaiser、Illia Polosukhin · neural information processing systems · <a href="https://openalex.org/W2626778328">题录</a></small>
+<p><b>论文要点　</b>自注意力允许跨位置的信息交互。</p><p><b>项目应用建议　</b>事件序列加入因果掩码和时间间隔，屏蔽未发生的数据。</p></article><article data-topic="组合与执行" data-year="2017">
+<small>2017 · 组合与执行 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/jofi.12513">Volatility‐Managed Portfolios</a></h3>
+<small>Alan Moreira、Tyler Muir · The Journal of Finance · <a href="https://openalex.org/W2614466292">题录</a></small>
+<p><b>论文要点　</b>高波动下降低风险敞口的历史效果取决于风险与预期收益的关系。</p><p><b>项目应用建议　</b>与同平均仓位基准比较，避免把低仓位本身解释为择时。</p></article><article data-topic="微观结构" data-year="2016">
+<small>2016 · 微观结构 · 摘要与题录 · <a href="#flow">订单流检验</a></small>
+<h3><a href="https://doi.org/10.1142/s2382626616500064">Queue Imbalance as a One-Tick-Ahead Price Predictor in a Limit Order Book</a></h3>
+<small>Martin Gould、Julius Bonart · Market Microstructure and Liquidity · <a href="https://openalex.org/W2951394776">题录</a></small>
+<p><b>论文要点　</b>队列失衡对下一次中间价跳动方向有信息。</p><p><b>项目应用建议　</b>用一档不平衡和价差建立简单对照，区分下一跳与固定秒数。</p></article><article data-topic="趋势与反转" data-year="2016">
+<small>2016 · 趋势与反转 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1016/j.jfineco.2015.12.002">Momentum crashes</a></h3>
+<small>Kent Daniel、Tobias J. Moskowitz · Journal of Financial Economics · <a href="https://openalex.org/W4250762315">题录</a></small>
+<p><b>论文要点　</b>剧烈下跌后市场反弹可能伴随动量组合极端损失。</p><p><b>项目应用建议　</b>把弱市急反弹与平稳上涨分开，报告最差区间及仓位变化。</p></article><article data-topic="统计审计" data-year="2016">
+<small>2016 · 统计审计 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.21314/jcf.2016.322">The probability of backtest overfitting</a></h3>
+<small>David H. Bailey、Jonathan Michael Borwein、Marcos M. López de Prado、Qiji Jim Zhu · The Journal of Computational Finance · <a href="https://openalex.org/W2732395805">题录</a></small>
+<p><b>论文要点　</b>组合对称交叉验证用于评估样本内优胜策略样本外失效的风险。</p><p><b>项目应用建议　</b>记录完整超参数矩阵，时间序列另保留顺序测试，不把随机折当实盘历史。</p></article><article data-topic="组合与执行" data-year="2015">
+<small>2015 · 组合与执行 · 摘要与题录 · <a href="#costs">交易成本</a></small>
+<h3><a href="https://doi.org/10.1093/rfs/hhv063">A Taxonomy of Anomalies and Their Trading Costs</a></h3>
+<small>Robert Novy‐Marx、Mihail Velikov · Review of Financial Studies · <a href="https://openalex.org/W1511548726">题录</a></small>
+<p><b>论文要点　</b>新开仓和继续持有采用不同标准，有助于降低异象交易成本。</p><p><b>项目应用建议　</b>在同一模型评分下优先保留前 35% 老仓，再按排名补足约 20% 席位。</p></article><article data-topic="统计审计" data-year="2014">
+<small>2014 · 统计审计 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.3905/jpm.2014.40.5.094">The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality</a></h3>
+<small>David H. Bailey、Marcos M. López de Prado · The Journal of Portfolio Management · <a href="https://openalex.org/W3124863268">题录</a></small>
+<p><b>论文要点　</b>修正夏普比率考虑试验选择与非正态性导致的夸大。</p><p><b>项目应用建议　</b>保存测试次数、收益偏度和峰度，无完整搜索日志时不报告修正夏普。</p></article><article data-topic="微观结构" data-year="2013">
+<small>2013 · 微观结构 · 摘要与题录 · <a href="#flow">订单流检验</a></small>
+<h3><a href="https://doi.org/10.1093/jjfinec/nbt003">The Price Impact of Order Book Events</a></h3>
+<small>Rama Cont、Arseniy Kukanov、Sasha F. Stoikov · Journal of Financial Econometrics · <a href="https://openalex.org/W2949120670">题录</a></small>
+<p><b>论文要点　</b>最优档供需变化与同期价格冲击有关，深度改变斜率。</p><p><b>项目应用建议　</b>分开测过去和未来三十秒。三秒快照丢失档内事件，只能近似逐笔 OFI。</p></article><article data-topic="组合与执行" data-year="2013">
+<small>2013 · 组合与执行 · 摘要与题录 · <a href="#costs">交易成本</a></small>
+<h3><a href="https://doi.org/10.1111/jofi.12080">Dynamic Trading with Predictable Returns and Transaction Costs</a></h3>
+<small>Nicolae Bogdan Garleanu、Lasse Heje Pedersen · The Journal of Finance · <a href="https://openalex.org/W3123718809">题录</a></small>
+<p><b>论文要点　</b>当信号衰减速度不同且交易有成本，最优交易可只走向目标的一部分。</p><p><b>项目应用建议　</b>先做每次向目标移动一半的对照，不宣称已经估计最优速度。</p></article><article data-topic="趋势与反转" data-year="2011">
+<small>2011 · 趋势与反转 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1016/j.jfineco.2011.11.003">Time series momentum</a></h3>
+<small>Tobias J. Moskowitz、Yao Hua Ooi、Lasse Heje Pedersen · Journal of Financial Economics · <a href="https://openalex.org/W3124639629">题录</a></small>
+<p><b>论文要点　</b>跨资产的时间序列趋势依赖自身过去收益。</p><p><b>项目应用建议　</b>分开检验单股择时及同日选股，期货多空证据不能直接用于 A 股。</p></article><article data-topic="文本信息" data-year="2011">
+<small>2011 · 文本信息 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/j.1540-6261.2010.01625.x">When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10‐Ks</a></h3>
+<small>Tim Loughran、Bill McDonald · The Journal of Finance · <a href="https://openalex.org/W2152136804">题录</a></small>
+<p><b>论文要点　</b>通用负面词典会误判金融文本。</p><p><b>项目应用建议　</b>给中文公告、研报和个人发言分别标注，抽样复核否定及引用。</p></article><article data-topic="文本信息" data-year="2008">
+<small>2008 · 文本信息 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/j.1540-6261.2008.01362.x">More Than Words: Quantifying Language to Measure Firms&#x27; Fundamentals</a></h3>
+<small>Paul C. Tetlock、Maytal Saar‐Tsechansky、Sofus A. Macskassy · The Journal of Finance · <a href="https://openalex.org/W3122563224">题录</a></small>
+<p><b>论文要点　</b>公司新闻的负面措辞与未来盈利及收益有关。</p><p><b>项目应用建议　</b>对公告和雪球观点按首次可见时点构建事件，避免使用编辑后内容。</p></article><article data-topic="统计审计" data-year="2005">
+<small>2005 · 统计审计 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1198/073500105000000063">A Test for Superior Predictive Ability</a></h3>
+<small>Peter Reinhard Hansen · Journal of Business and Economic Statistics · <a href="https://openalex.org/W2050902901">题录</a></small>
+<p><b>论文要点　</b>SPA 检验用于比较候选预测相对基准的优势。</p><p><b>项目应用建议　</b>将损失差和弱候选处理写入后续确认试验，避免只报告最佳模型。</p></article><article data-topic="趋势与反转" data-year="2004">
+<small>2004 · 趋势与反转 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/j.1540-6261.2004.00695.x">The 52‐Week High and Momentum Investing</a></h3>
+<small>THOMAS J. GEORGE、Chuan-Yang Hwang · The Journal of Finance · <a href="https://openalex.org/W2118172567">题录</a></small>
+<p><b>论文要点　</b>距五十二周高点的位置解释部分动量表现。</p><p><b>项目应用建议　</b>分别检验距长期高点、刚突破及突破后是否站稳，前二十日新高不是原始定义。</p></article><article data-topic="组合与执行" data-year="2001">
+<small>2001 · 组合与执行 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.21314/jor.2001.041">Optimal execution of portfolio transactions</a></h3>
+<small>Robert F. Almgren、Neil A. Chriss · The Journal of Risk · <a href="https://openalex.org/W1988270113">题录</a></small>
+<p><b>论文要点　</b>执行路径要权衡价格冲击与等待期间的风险。</p><p><b>项目应用建议　</b>在不同参与率和成交额下模拟冲击，固定基点只是成本场景。</p></article><article data-topic="统计审计" data-year="2000">
+<small>2000 · 统计审计 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/1468-0262.00152">A Reality Check for Data Snooping</a></h3>
+<small>Halbert White · Econometrica · <a href="https://openalex.org/W2135606128">题录</a></small>
+<p><b>论文要点　</b>在多种规则中寻找最优者时需要相对同一基准校正搜索偏差。</p><p><b>项目应用建议　</b>冻结基准，保留完整候选集合。当前使用 Holm，并未实现 White 原检验。</p></article><article data-topic="趋势与反转" data-year="1999">
+<small>1999 · 趋势与反转 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/0022-1082.00146">Do Industries Explain Momentum?</a></h3>
+<small>Tobias J. Moskowitz、Mark S. Grinblatt · The Journal of Finance · <a href="https://openalex.org/W1998677466">题录</a></small>
+<p><b>论文要点　</b>行业动量能解释一部分个股动量。</p><p><b>项目应用建议　</b>用历史行业归属估计行业与个股残差两种信号，禁止回填当前分类。</p></article><article data-topic="统计审计" data-year="1995">
+<small>1995 · 统计审计 · 摘要与题录 · <a href="#audit">统计校正</a></small>
+<h3><a href="https://doi.org/10.1111/j.2517-6161.1995.tb02031.x">Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing</a></h3>
+<small>Yoav Benjamini、Yosef Hochberg · Journal of the Royal Statistical Society Series B (Statistical Methodology) · <a href="https://openalex.org/W2110065044">题录</a></small>
+<p><b>论文要点　</b>BH 程序控制预期错误发现比例，原始证明考虑独立检验。</p><p><b>项目应用建议　</b>作为探索性参考同时给出 BH 和 Holm，相关因子不默认满足原假设条件。</p></article><article data-topic="统计审计" data-year="1994">
+<small>1994 · 统计审计 · 摘要与题录 · <a href="#audit">统计校正</a></small>
+<h3><a href="https://doi.org/10.1080/01621459.1994.10476870">The Stationary Bootstrap</a></h3>
+<small>Dimitris N. Politis、Joseph P. Romano · Journal of the American Statistical Association · <a href="https://openalex.org/W2076396344">题录</a></small>
+<p><b>论文要点　</b>平稳自助法重采样几何长度的连续块以保留局部时间相关。</p><p><b>项目应用建议　</b>所有候选共享日期索引，保留横截面相关，检查不同平均块长。</p></article><article data-topic="微观结构" data-year="1991">
+<small>1991 · 微观结构 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1111/j.1540-6261.1991.tb02683.x">Inferring Trade Direction from Intraday Data</a></h3>
+<small>Charles M.C. Lee、Mark J. Ready · The Journal of Finance · <a href="https://openalex.org/W2093362178">题录</a></small>
+<p><b>论文要点　</b>成交方向推断依赖报价与成交的时间对齐。</p><p><b>项目应用建议　</b>先用有真实方向的记录校验推断，再按交易所和时段报告误差。</p></article><article data-topic="统计审计" data-year="1990">
+<small>1990 · 统计审计 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1093/rfs/3.3.431">Data-Snooping Biases in Tests of Financial Asset Pricing Models</a></h3>
+<small>Andrew W. Lo、A. Craig MacKinlay · Review of Financial Studies · <a href="https://openalex.org/W3122118888">题录</a></small>
+<p><b>论文要点　</b>用数据挑选特征构造组合会扭曲资产定价检验。</p><p><b>项目应用建议　</b>保存所有试过的信号和阈值，单列事后追加检验。</p></article><article data-topic="微观结构" data-year="1985">
+<small>1985 · 微观结构 · 题录与经典方法</small>
+<h3><a href="https://doi.org/10.2307/1913210">Continuous Auctions and Insider Trading</a></h3>
+<small>Albert S. Kyle · Econometrica · <a href="https://openalex.org/W2050031929">题录</a></small>
+<p><b>论文要点　</b>交易所显露的信息通过订单流影响价格，市场深度反映冲击。</p><p><b>项目应用建议　</b>将相同净买量按可见深度分层，不把主动买入直接命名为知情交易。</p></article><article data-topic="微观结构" data-year="1985">
+<small>1985 · 微观结构 · 题录与经典方法</small>
+<h3><a href="https://doi.org/10.1016/0304-405x(85)90044-3">Bid, ask and transaction prices in a specialist market with heterogeneously informed traders</a></h3>
+<small>Lawrence R. Glosten、Paul R. Milgrom · Journal of Financial Economics · <a href="https://openalex.org/W1985808284">题录</a></small>
+<p><b>论文要点　</b>逆向选择可以解释部分买卖价差。</p><p><b>项目应用建议　</b>同时报告中间价和跨价差结果，分离方向预测与执行损耗。</p></article><article data-topic="统计审计" data-year="1979">
+<small>1979 · 统计审计 · 摘要与题录 · <a href="#audit">统计校正</a></small>
+<h3><a href="https://www.jstor.org/stable/4615733">A Simple Sequentially Rejective Multiple Test Procedure</a></h3>
+<small>Sture Holm · Scandinavian Journal of Statistics · <a href="https://openalex.org/W2121044470">题录</a></small>
+<p><b>论文要点　</b>逐步拒绝法控制一组假设出现至少一次错误拒绝的概率。</p><p><b>项目应用建议　</b>每期按明确的检验族做 Holm 校正，不能覆盖此前未登记的尝试。</p></article><article data-topic="资产定价" data-year="1973">
+<small>1973 · 资产定价 · 摘要与题录</small>
+<h3><a href="https://doi.org/10.1086/260061">Risk, Return, and Equilibrium: Empirical Tests</a></h3>
+<small>Eugene F. Fama、James D. MacBeth · Journal of Political Economy · <a href="https://openalex.org/W2104795328">题录</a></small>
+<p><b>论文要点　</b>逐期横截面回归把风险价格与时间变化分开。</p><p><b>项目应用建议　</b>按信号日控制规模、贝塔和行业，再对各期系数做时间序列推断。</p></article><article data-topic="资产定价" data-year="1964">
+<small>1964 · 资产定价 · 题录与经典方法</small>
+<h3><a href="https://doi.org/10.1111/j.1540-6261.1964.tb02865.x">CAPITAL ASSET PRICES: A THEORY OF MARKET EQUILIBRIUM UNDER CONDITIONS OF RISK</a></h3>
+<small>William F. Sharpe · The Journal of Finance · <a href="https://openalex.org/W2029056003">题录</a></small>
+<p><b>论文要点　</b>系统性风险提供衡量超额收益的市场基准。</p><p><b>项目应用建议　</b>用沪深市场收益做暴露归因，并检验剩余收益能否覆盖成本。</p></article><article data-topic="组合与执行" data-year="1952">
+<small>1952 · 组合与执行 · 题录与经典方法</small>
+<h3><a href="https://doi.org/10.1111/j.1540-6261.1952.tb01525.x">PORTFOLIO SELECTION</a></h3>
+<small>Harry M. Markowitz · The Journal of Finance · <a href="https://openalex.org/W4232474910">题录</a></small>
+<p><b>论文要点　</b>组合风险取决于持仓间协方差。</p><p><b>项目应用建议　</b>在同等仓位下检查行业集中与协方差风险，不能用单股胜率替代组合风险。</p></article><script>
+const byId=id=>document.getElementById(id);
+function filterPapers(){
+ let n=0;
+ for(const a of document.querySelectorAll('article')){
+  a.hidden=!(a.textContent.toLowerCase().includes(byId('query').value.trim().toLowerCase()) &&
+   (!byId('topic').value||a.dataset.topic===byId('topic').value) && +a.dataset.year>=+byId('era').value);
+  if(!a.hidden)n++;
+ }
+ byId('count').textContent=n+' 篇';
+}
+for(const id of ['query','topic','era'])byId(id).oninput=filterPapers;
+filterPapers();</script></html>
