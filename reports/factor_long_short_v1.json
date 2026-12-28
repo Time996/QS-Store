@@ -1,0 +1,96 @@
+{
+  "schema": "factor_long_short_v1",
+  "note": "diagnostic only; long-short not directly implementable in A-share long-only; costs approximate",
+  "by_period": {
+    "2023": {
+      "ls_net": {
+        "n": 12,
+        "total": 0.3196,
+        "mean": 0.0241,
+        "sharpe": 2.05,
+        "mdd": -0.0445
+      },
+      "ls_gross": {
+        "n": 12,
+        "total": 0.3476,
+        "mean": 0.0259,
+        "sharpe": 2.2,
+        "mdd": -0.041
+      },
+      "top": {
+        "n": 12,
+        "total": -0.3748,
+        "mean": -0.0378,
+        "sharpe": -3.94,
+        "mdd": -0.3573
+      },
+      "bottom": {
+        "n": 12,
+        "total": -0.5564,
+        "mean": -0.0637,
+        "sharpe": -3.72,
+        "mdd": -0.5484
+      }
+    },
+    "2024_2026": {
+      "ls_net": {
+        "n": 34,
+        "total": 1.2575,
+        "mean": 0.0273,
+        "sharpe": 1.16,
+        "mdd": -0.203
+      },
+      "ls_gross": {
+        "n": 34,
+        "total": 1.3948,
+        "mean": 0.0291,
+        "sharpe": 1.24,
+        "mdd": -0.1856
+      },
+      "top": {
+        "n": 34,
+        "total": 0.3788,
+        "mean": 0.0126,
+        "sharpe": 0.52,
+        "mdd": -0.2208
+      },
+      "bottom": {
+        "n": 34,
+        "total": -0.555,
+        "mean": -0.0165,
+        "sharpe": -0.48,
+        "mdd": -0.598
+      }
+    },
+    "all": {
+      "ls_net": {
+        "n": 46,
+        "total": 1.9791,
+        "mean": 0.0265,
+        "sharpe": 1.26,
+        "mdd": -0.203
+      },
+      "ls_gross": {
+        "n": 46,
+        "total": 2.2272,
+        "mean": 0.0283,
+        "sharpe": 1.35,
+        "mdd": -0.1856
+      },
+      "top": {
+        "n": 46,
+        "total": -0.1379,
+        "mean": -0.0005,
+        "sharpe": -0.02,
+        "mdd": -0.3705
+      },
+      "bottom": {
+        "n": 46,
+        "total": -0.8026,
+        "mean": -0.0288,
+        "sharpe": -0.92,
+        "mdd": -0.799
+      }
+    }
+  }
+}

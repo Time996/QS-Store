@@ -1,0 +1,168 @@
+{
+  "schema": "multi_asset_trend_v1",
+  "universe": [
+    {
+      "code": "sh.510300",
+      "name": "沪深300ETF"
+    },
+    {
+      "code": "sh.510500",
+      "name": "中证500ETF"
+    },
+    {
+      "code": "sh.512100",
+      "name": "中证1000ETF"
+    },
+    {
+      "code": "sh.510880",
+      "name": "红利ETF"
+    },
+    {
+      "code": "sz.159915",
+      "name": "创业板ETF"
+    },
+    {
+      "code": "sh.588000",
+      "name": "科创50ETF"
+    },
+    {
+      "code": "sh.511010",
+      "name": "国债ETF"
+    },
+    {
+      "code": "sh.511260",
+      "name": "十年国债ETF"
+    },
+    {
+      "code": "sh.518880",
+      "name": "黄金ETF"
+    },
+    {
+      "code": "sz.159985",
+      "name": "豆粕ETF"
+    },
+    {
+      "code": "sh.513100",
+      "name": "纳指ETF"
+    },
+    {
+      "code": "sh.513500",
+      "name": "标普500ETF"
+    },
+    {
+      "code": "sz.159920",
+      "name": "恒生ETF"
+    },
+    {
+      "code": "sh.510900",
+      "name": "H股ETF"
+    },
+    {
+      "code": "sh.513050",
+      "name": "中概互联ETF"
+    }
+  ],
+  "strategy": "monthly 12m momentum + close>10m MA; inverse 60d vol; 30% cap; 12% vol target (no leverage); linear 7.5/12.5bp",
+  "all": {
+    "months": 81,
+    "total_net": 0.462,
+    "sharpe": 0.61,
+    "mdd": -0.1268,
+    "mean": 0.0051,
+    "turnover": 1.209
+  },
+  "hs300_all": {
+    "months": 81,
+    "total_net": 0.1393,
+    "sharpe": 0.19,
+    "mdd": -0.3652,
+    "mean": 0.0031,
+    "turnover": 1.209
+  },
+  "by_period": {
+    "2020_2022": {
+      "strat": {
+        "months": 35,
+        "total_net": 0.1721,
+        "sharpe": 0.56,
+        "mdd": -0.0989,
+        "mean": 0.005,
+        "turnover": 1.151
+      },
+      "hs300": {
+        "months": 35,
+        "total_net": 0.0141,
+        "sharpe": 0.12,
+        "mdd": -0.323,
+        "mean": 0.0019,
+        "turnover": 1.151
+      }
+    },
+    "2023": {
+      "strat": {
+        "months": 12,
+        "total_net": -0.0414,
+        "sharpe": -0.62,
+        "mdd": -0.0861,
+        "mean": -0.0034,
+        "turnover": 1.382
+      },
+      "hs300": {
+        "months": 12,
+        "total_net": -0.0975,
+        "sharpe": -0.69,
+        "mdd": -0.1587,
+        "mean": -0.0078,
+        "turnover": 1.382
+      }
+    },
+    "2024_2026": {
+      "strat": {
+        "months": 34,
+        "total_net": 0.3013,
+        "sharpe": 0.94,
+        "mdd": -0.0857,
+        "mean": 0.0082,
+        "turnover": 1.208
+      },
+      "hs300": {
+        "months": 34,
+        "total_net": 0.2449,
+        "sharpe": 0.46,
+        "mdd": -0.1901,
+        "mean": 0.0081,
+        "turnover": 1.208
+      }
+    }
+  },
+  "combo": {
+    "combo_50": {
+      "months": 46,
+      "total_net": -0.0022,
+      "mean": 0.0021,
+      "sharpe": 0.11,
+      "mdd": -0.2892
+    },
+    "combo_70_30": {
+      "months": 46,
+      "total_net": 0.1069,
+      "mean": 0.0033,
+      "sharpe": 0.24,
+      "mdd": -0.1948
+    },
+    "net": {
+      "months": 46,
+      "total_net": 0.2473,
+      "mean": 0.0052,
+      "sharpe": 0.64,
+      "mdd": -0.0861
+    },
+    "factor_net": {
+      "months": 46,
+      "total_net": -0.2968,
+      "mean": -0.001,
+      "sharpe": -0.03,
+      "mdd": -0.5026
+    }
+  }
+}

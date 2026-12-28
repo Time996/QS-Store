@@ -1,0 +1,31 @@
+<section hidden id="scan">
+<div id="breadth" class="tiles"></div>
+<article><div class="flex"><h2>行业与主题热力图</h2><select id="heatMode" aria-label="热力图统计"><option>当日涨跌</option><option>20日涨跌</option><option>60日涨跌</option><option>120日涨跌</option></select></div>
+<p>按 A 股权益 ETF 名称匹配主题，首个匹配生效。显示等权均值与有效样本数，红涨绿跌。多日数据仅覆盖深度评分候选。点击主题筛选。</p>
+<div id="heat"></div></article>
+<article><div class="flex"><h2>批量筛选</h2><small id="found"></small></div>
+<div class="tools"><input id="query" type="search" placeholder="粘贴多只代码，用空格或逗号隔开" aria-label="批量搜索">
+<select id="category" aria-label="资产类别"><option value="">全部类别</option></select>
+<select id="rule" aria-label="选股条件"><option>全部行情</option><option>有深度评分</option><option>20 / 60 / 120 日均上涨</option><option>20日反弹 · 60日仍跌</option><option>当日成交额 ≥ 1 亿</option><option>已选组合</option></select>
+<button id="reset">重置</button><button id="download" class="right">导出筛选结果 ↓</button></div>
+<p id="topic"></p><div id="marketGrid"></div>
+<div class="tools"><button id="add">整页加入组合</button><button id="compare">组合对比</button></div>
+<p>当日涨跌单位为百分比。全市场评分在候选池内计算，和首页固定池分开排名。空白指标以 — 标记。</p></article></section>
+<section hidden id="mix"><article><div class="flex"><h2>组合对比</h2><button id="back">＋ 选择 ETF</button></div>
+<div class="tools"><select id="weights" aria-label="权重方式"><option>等权</option><option>60 日波动率倒数</option></select>
+<label>现金比例 <input type="number" id="reserve" min="0" max="100" value="20"> %</label>
+<button id="clear">清空</button><button id="save" class="right">导出组合 ↓</button></div>
+<p id="hint"></p><div id="mixStats" class="tiles"></div><div id="mixGrid"></div>
+<p>使用当前权重对历史涨跌做静态加权，现金收益假设为零。缺失数据不补零。仅用于对比，不代表历史可实现收益。选择保留在当前页面内，刷新前请导出。</p></article></section>
+<section hidden id="lab"><article><div class="flex"><h2>ETF 因子检验</h2><button id="saveIC">导出统计 ↓</button></div>
+<div id="ics" class="tiles"></div>
+<p>使用核心观察池的归档周频统计，预测期 5 个交易日。IC 衡量因子与未来收益的横截面相关性。按原表 t 值双侧正态近似，对全部条目统一做 Holm 校正。未重估时间相关性，结果仅供探索。</p>
+<div class="tools"><select aria-label="因子库" id="family"><option value="">全部来源</option></select><input id="factorQuery" aria-label="查找因子" placeholder="搜索因子或指标"></div>
+<div id="factorGrid"></div></article></section>
+<section hidden id="review"><article><div class="flex"><h2>ETF 轮动账本</h2><span class="tag">已核对归档 CSV 与 JSON</span></div>
+<div id="checks" class="tiles"></div>
+<aside id="auditNote"></aside>
+<div class="tools"><select id="year" aria-label="交易年份"><option value="">全部年份</option></select>
+<select id="side" aria-label="交易方向"><option value="">全部方向</option><option>买入</option><option>卖出</option></select>
+<input id="tradeQuery" aria-label="交易搜索" placeholder="基金名称或代码"><button class="right" id="saveTrades">导出流水 ↓</button></div>
+<p id="subtotal"></p><div id="ledger"></div></article></section>

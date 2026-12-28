@@ -1,0 +1,141 @@
+{
+  "schema": "paper_cash_v1",
+  "note": "paper_only top30; cash=0 return; HS300<MA200 or trailing 6/12m HS return<0; full HS history used; research backtest",
+  "all": {
+    "net": {
+      "months": 46,
+      "total": 0.1736,
+      "mdd": -0.175,
+      "sharpe": 0.35
+    },
+    "ma200_0": {
+      "months": 46,
+      "total": 0.1217,
+      "mdd": -0.1382,
+      "sharpe": 0.37
+    },
+    "ma200_50": {
+      "months": 46,
+      "total": 0.1543,
+      "mdd": -0.1261,
+      "sharpe": 0.39
+    },
+    "hs6_0": {
+      "months": 46,
+      "total": 0.0472,
+      "mdd": -0.1456,
+      "sharpe": 0.19
+    },
+    "hs12_0": {
+      "months": 46,
+      "total": 0.1135,
+      "mdd": -0.0736,
+      "sharpe": 0.34
+    },
+    "both_0": {
+      "months": 46,
+      "total": 0.1071,
+      "mdd": -0.0966,
+      "sharpe": 0.39
+    },
+    "both_50": {
+      "months": 46,
+      "total": 0.1485,
+      "mdd": -0.105,
+      "sharpe": 0.41
+    }
+  },
+  "2023": {
+    "net": {
+      "months": 12,
+      "total": -0.1626,
+      "mdd": -0.175,
+      "sharpe": -2.65
+    },
+    "ma200_0": {
+      "months": 12,
+      "total": -0.0594,
+      "mdd": -0.0733,
+      "sharpe": -1.14
+    },
+    "ma200_50": {
+      "months": 12,
+      "total": -0.1121,
+      "mdd": -0.1252,
+      "sharpe": -2.2
+    },
+    "hs6_0": {
+      "months": 12,
+      "total": -0.0285,
+      "mdd": -0.0285,
+      "sharpe": -1.21
+    },
+    "hs12_0": {
+      "months": 12,
+      "total": -0.0219,
+      "mdd": -0.0219,
+      "sharpe": -1.27
+    },
+    "both_0": {
+      "months": 12,
+      "total": -0.0285,
+      "mdd": -0.0285,
+      "sharpe": -1.21
+    },
+    "both_50": {
+      "months": 12,
+      "total": -0.0974,
+      "mdd": -0.1041,
+      "sharpe": -2.79
+    }
+  },
+  "2024_2026": {
+    "net": {
+      "months": 34,
+      "total": 0.4015,
+      "mdd": -0.0724,
+      "sharpe": 0.8
+    },
+    "ma200_0": {
+      "months": 34,
+      "total": 0.1925,
+      "mdd": -0.0701,
+      "sharpe": 0.66
+    },
+    "ma200_50": {
+      "months": 34,
+      "total": 0.3,
+      "mdd": -0.0598,
+      "sharpe": 0.83
+    },
+    "hs6_0": {
+      "months": 34,
+      "total": 0.078,
+      "mdd": -0.1205,
+      "sharpe": 0.34
+    },
+    "hs12_0": {
+      "months": 34,
+      "total": 0.1384,
+      "mdd": -0.0702,
+      "sharpe": 0.47
+    },
+    "both_0": {
+      "months": 34,
+      "total": 0.1397,
+      "mdd": -0.0701,
+      "sharpe": 0.59
+    },
+    "both_50": {
+      "months": 34,
+      "total": 0.2724,
+      "mdd": -0.0528,
+      "sharpe": 0.83
+    }
+  },
+  "cash_months": {
+    "below_ma200": 17,
+    "hs6_neg": 22,
+    "both": 24
+  }
+}
