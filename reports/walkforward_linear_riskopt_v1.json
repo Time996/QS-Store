@@ -1,0 +1,78 @@
+{
+  "schema": "walkforward_linear_riskopt_v1",
+  "status": "research replay only; 2024-2026 contaminated; not clean OOS",
+  "config": {
+    "train_start": "2020-04-01",
+    "test_start": "2023-01-01",
+    "test_end": "2026-10-31",
+    "ridge_lambda": 30.0,
+    "universe": "top60 amount_20",
+    "max_weight": 0.05,
+    "industry_cap": 0.25,
+    "turnover_cap": 0.2,
+    "risk_aversion": 1.0,
+    "cost_aversion": 0.002,
+    "cost": "buy7.5/sell12.5bp; no impact; no capacity",
+    "data_version": "fullA_v2",
+    "alpha": "paper-factor Ridge; no user factors",
+    "risk": "Barra-lite proxy (size=log float_mcap derived from volume/turn; static industry; no beta)"
+  },
+  "val_2023": {
+    "months": 12,
+    "total_net": -0.358,
+    "total_hs": -0.2265,
+    "mean_net": -0.0356,
+    "mean_excess_hs": -0.0149,
+    "ir_hs": -1.54,
+    "t_hs": -1.54,
+    "sharpe": -3.28,
+    "mdd": -0.3329,
+    "avg_turnover": 0.465,
+    "total_cost": 0.0046,
+    "dsr": 0.002,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "posthoc_2024_2026": {
+    "months": 34,
+    "total_net": 0.1388,
+    "total_hs": 0.2796,
+    "mean_net": 0.0083,
+    "mean_excess_hs": -0.0003,
+    "ir_hs": -0.02,
+    "t_hs": -0.04,
+    "sharpe": 0.3,
+    "mdd": -0.3764,
+    "avg_turnover": 0.461,
+    "total_cost": 0.0132,
+    "dsr": 0.691,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "all_2023_2026": {
+    "months": 46,
+    "total_net": -0.2689,
+    "total_hs": -0.0102,
+    "mean_net": -0.0031,
+    "mean_excess_hs": -0.0041,
+    "ir_hs": -0.28,
+    "t_hs": -0.55,
+    "sharpe": -0.12,
+    "mdd": -0.3764,
+    "avg_turnover": 0.462,
+    "total_cost": 0.0179,
+    "dsr": 0.405,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "ew_top30_gross": {
+    "total_net_gross": -0.2137,
+    "mean_net_gross": -0.0006
+  },
+  "solver_success_rate": 1.0,
+  "n_months": 46,
+  "caveats": [
+    "2024-2026 repeatedly observed -> contaminated; not OOS; no new confirmatory claim",
+    "fullA_v2 TTM-fixed; static industry; size=amount proxy; no beta; Barra-lite",
+    "fwd_20 label used as T+1-ish execution; no limit-up/suspension; no impact/capacity; linear costs only",
+    "Ridge lambda=30 fixed pre-test; no walk-forward feature selection; 2023 validation only; no multiple-testing deflation except n_trials=1 DSR",
+    "No user factors/Alpha183; old v2/v3 results invalid; this is a pipeline demo, not a production strategy"
+  ]
+}
