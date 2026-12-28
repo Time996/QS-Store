@@ -1,0 +1,201 @@
+"""Build the single source-of-truth factor registry.
+
+Usage: python -X utf8 -m quantlab.standard.registry
+Writes data_lake/factors/FACTOR_REGISTRY.json and factor_registry.csv.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+LAKE = ROOT / "data_lake"
+FACTORS = LAKE / "factors"
+
+V2_FEATURES = ["range_20", "vol_20", "turn_20", "ret_20", "ret_60", "ma60_gap", "ma200_gap", "bp", "ep_ttm", "roe_ttm",
+               "gross_margin", "ocf_to_eps", "revenue_yoy", "net_profit_yoy", "high_250_gap", "rsi_14", "amihud_20", "mom_12_1",
+               "trend_align", "vol_ratio", "max_ret_20", "limit_up_20", "gap_open_20"]
+V2_SIGNS = {"range_20": -1, "vol_20": -1, "turn_20": -1, "ret_20": -1, "ret_60": -1, "ma60_gap": -1, "ma200_gap": -1,
+            "bp": 1, "ep_ttm": 1, "roe_ttm": 1, "gross_margin": 1, "ocf_to_eps": 1, "revenue_yoy": 1, "net_profit_yoy": 1,
+            "high_250_gap": 1, "rsi_14": -1, "amihud_20": 1, "mom_12_1": 1, "trend_align": 1, "vol_ratio": -1,
+            "max_ret_20": -1, "limit_up_20": -1, "gap_open_20": 1}
+USER_SEL_V3 = ["Alpha42", "Alpha41", "Alpha48", "Alpha26", "Alpha52", "Alpha20", "Alpha14", "Alpha54", "Alpha183", "Alpha29",
+               "Alpha27", "Alpha21", "PV_volume_change_5", "PV_high_close_pressure_6", "PV_price_position_9",
+               "PV_abnormal_volume_20", "PV_ma_bias_24", "PV_true_range_mean_6", "PV_obv_6", "Alpha24"]
+TTM_BUG_AFFECTED = {"ep_ttm", "roe_ttm", "ocf_yield", "ocf_to_eps"}
+PLANNED = [
+    ("asset_growth", "投资/资产增速", "需补总资产历史"),
+    ("accruals", "应计/盈利质量", "需补应计项目"),
+    ("sue", "盈利惊喜SUE", "需补一致预期/业绩"),
+    ("dividend_yield", "股息率", "需补PIT分红"),
+    ("payout_ratio", "分红支付率", "需补PIT分红"),
+    ("float_mktcap", "自由流通市值", "需补历史股本/市值"),
+    ("pit_industry", "PIT行业分类", "需补历史行业"),
+]
+
+
+def _family(name: str) -> str:
+    if name.startswith("Alpha"):
+        return "user_alpha191"
+    if name.startswith("PV_"):
+        return "user_pv31"
+    if name in {"ep_ttm", "bp", "roe_ttm", "ocf_yield", "ocf_to_eps", "gross_margin", "revenue_yoy", "net_profit_yoy"}:
+        return "fundamental"
+    if name in {"high_250_gap", "mom_12_1", "trend_align"}:
+        return "price_trend"
+    return "price_volume"
+
+
+def main() -> int:
+    self_manifest = json.loads((FACTORS / "fullA_v1" / "manifest.json").read_text(encoding="utf-8"))
+    user_manifest = json.loads((FACTORS / "user_alpha_v1" / "manifest.json").read_text(encoding="utf-8"))
+    self_ic = pd.read_csv(LAKE / "studies" / "fullA_v1_ic" / "ic_by_factor.csv").set_index("factor").to_dict("index")
+    user_ic = pd.read_csv(LAKE / "studies" / "user_alpha_v1_ic" / "ic_by_factor.csv").set_index("factor").to_dict("index")
+    entries = []
+    self_factors = [f for f in self_manifest["factors"] if f not in ("date", "code")]
+    for f in self_factors:
+        ic = self_ic.get(f, {})
+        entries.append({"id": f, "source": "self_fullA_v1", "family": _family(f), "status": "legacy_unverified",
+                        "audit_status": "pattern_scan_pending", "allowed_in_new_research": False,
+                        "baseline_use": f in V2_FEATURES, "direction_hypothesis": V2_SIGNS.get(f),
+                        "full_sample_ic": round(float(ic.get("mean_ic", "nan")), 4) if f in self_ic else None,
+                        "full_sample_ic_t": round(float(ic.get("t_stat", "nan")), 2) if f in self_ic else None,
+                        "ttm_bug_affected": f in TTM_BUG_AFFECTED,
+                        "notes": "v2 legacy feature" if f in V2_FEATURES else "fullA_v1 legacy factor; not audited for new research"})
+    for f in V2_FEATURES:
+        if f in self_factors:
+            continue
+        ic = self_ic.get(f, {})
+        # v2 computes these three from daily bars in the strategy script (not in fullA_v1 manifest).
+        entries.append({"id": f, "source": "derived_daily_bars_v2", "family": _family(f), "status": "legacy_unverified",
+                        "audit_status": "pattern_scan_pending", "allowed_in_new_research": False,
+                        "baseline_use": True, "direction_hypothesis": V2_SIGNS.get(f),
+                        "full_sample_ic": round(float(ic.get("mean_ic", "nan")), 4) if f in self_ic else None,
+                        "full_sample_ic_t": round(float(ic.get("t_stat", "nan")), 2) if f in self_ic else None,
+                        "ttm_bug_affected": f in TTM_BUG_AFFECTED,
+                        "notes": "v2 legacy daily-bar derived feature (not in fullA_v1 manifest); not audited"})
+    for f in user_manifest["factors"]:
+        ic = user_ic.get(f, {})
+        is183 = f == "Alpha183"
+        status = "banned" if is183 else "pending_audit"
+        notes = ("全样本cum_sum.max()−min()前视；禁用；见 docs/TCN_v3_audit_v1.md" if is183 else
+                 ("v3曾选用但v3整体作废；需逐个截断重算" if f in USER_SEL_V3 else "需做截断重算/因果审计"))
+        entries.append({"id": f, "source": "user_alpha_v1", "family": _family(f), "status": status,
+                        "audit_status": "failed_full_sample_lookahead" if is183 else "not_recomputed",
+                        "allowed_in_new_research": False, "baseline_use": False,
+                        "direction_hypothesis": None,
+                        "full_sample_ic": round(float(ic.get("mean_ic", "nan")), 4) if f in user_ic else None,
+                        "full_sample_ic_t": round(float(ic.get("t_stat", "nan")), 2) if f in user_ic else None,
+                        "selected_v3": f in USER_SEL_V3, "notes": notes})
+    for f, fam, note in PLANNED:
+        entries.append({"id": f, "source": "planned_paper_factor", "family": fam, "status": "planned",
+                        "audit_status": "not_built", "allowed_in_new_research": False, "baseline_use": False,
+                        "direction_hypothesis": None, "full_sample_ic": None, "full_sample_ic_t": None, "notes": note})
+    # --- open-source expansion: Qlib Alpha158/Alpha360, WorldQuant Alpha101, GTJA Alpha191, classic 16 ---
+    existing_ids = {e["id"] for e in entries}
+    old = json.loads((ROOT / "reports" / "library.json").read_text(encoding="utf-8")).get("factors", []) if (ROOT / "reports" / "library.json").exists() else []
+    for o in old:
+        oid = str(o.get("id", "")).strip()
+        if not oid: continue
+        fam0 = o.get("family", "legacy")
+        if oid in existing_ids:
+            for e in entries:
+                if e["id"] == oid:
+                    e["also_legacy_library"] = True; e["legacy_code"] = o.get("code"); break
+            continue
+        if fam0 == "alpha158":
+            fam, src, status, audit = "qlib_alpha158", "qlib_alpha158_impl", "pending_audit", "legacy_ic_only_needs_causal_audit"
+        elif fam0 == "formulaic":
+            fam, src, status, audit = "alpha101", "worldquant_alpha101_impl", "pending_audit", "legacy_ic_only_needs_causal_audit"
+        elif fam0 == "classic":
+            fam, src, status, audit = "literature_classic", "literature_classic_impl", "pending_audit", "legacy_ic_only_needs_causal_audit"
+        else:
+            fam, src, status, audit = "legacy_builtin", "legacy_platform_library", "legacy_unverified", "old_platform_rule_ic_core56"
+        entries.append({"id": oid, "source": src, "family": fam, "status": status, "audit_status": audit,
+                        "allowed_in_new_research": False, "baseline_use": False, "direction_hypothesis": o.get("direction"),
+                        "full_sample_ic": None, "full_sample_ic_t": None, "ttm_bug_affected": False,
+                        "legacy_code": o.get("code"), "label": o.get("label"), "formula": o.get("formula"),
+                        "notes": f"旧库导入 {o.get('code','')} · {o.get('label','')}; {o.get('status','legacy')}"})
+    # Alpha101 full set (Kakushadze 2016): existing impl subset + planned missing
+    wq_have = {e["id"] for e in entries if e["family"] == "alpha101"}
+    for n in range(1, 102):
+        oid = f"wq{n:03d}"
+        if oid in wq_have: continue
+        entries.append({"id": oid, "source": "worldquant_alpha101_planned", "family": "alpha101", "status": "planned_import",
+                        "audit_status": "not_implemented", "allowed_in_new_research": False, "baseline_use": False,
+                        "direction_hypothesis": None, "full_sample_ic": None, "full_sample_ic_t": None,
+                        "notes": "Kakushadze (2016) Alpha101; 待从开源实现移植；未计算/未审计"})
+    # GTJA Alpha191 full set: existing user impl (109) + planned missing
+    a191_have = {e["id"] for e in entries if e["family"] in ("user_alpha191", "gtja_alpha191")}
+    for n in range(1, 192):
+        oid = f"Alpha{n}"
+        if oid in a191_have: continue
+        entries.append({"id": oid, "source": "gtja_alpha191_planned", "family": "gtja_alpha191", "status": "planned_import",
+                        "audit_status": "not_implemented", "allowed_in_new_research": False, "baseline_use": False,
+                        "direction_hypothesis": None, "full_sample_ic": None, "full_sample_ic_t": None,
+                        "notes": "国泰君安 Alpha191；待移植/实现；未计算/未审计"})
+    # Qlib Alpha360: 60 lags × 6 fields (planned; not built)
+    for field in ("open", "high", "low", "close", "vwap", "volume"):
+        for lag in range(60):
+            entries.append({"id": f"q360_{field}_{lag:02d}", "source": "qlib_alpha360_planned", "family": "qlib_alpha360",
+                            "status": "planned_import", "audit_status": "not_implemented", "allowed_in_new_research": False,
+                            "baseline_use": False, "direction_hypothesis": None, "full_sample_ic": None, "full_sample_ic_t": None,
+                            "notes": f"Qlib Alpha360 · {field} lag {lag}; 60d×6字段=360；待实现/未审计"})
+    # market/state features used by v2/v3 (not stock factors; separate block)
+    market = [
+        {"id": "hs300_ret60", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v2/v3 market channel"},
+        {"id": "below200", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v2/v3 market channel"},
+        {"id": "dd252", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v2/v3 market channel"},
+        {"id": "rsi14", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v2/v3 market channel"},
+        {"id": "breadth20", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v2/v3 market channel"},
+        {"id": "amt_z", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v2/v3 market channel"},
+        {"id": "style_spread60", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v2/v3 market channel"},
+        {"id": "near_high", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v3 channel only; v3 invalid; not v2"},
+        {"id": "bottom_trigger", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v3 channel only; v3 invalid; not v2"},
+        {"id": "high_vol", "status": "legacy_unverified", "allowed_in_new_research": False, "notes": "v3 channel only; v3 invalid; not v2"},
+    ]
+    # apply last audit evidence if available (never changes allowed/whitelist)
+    _ap = ROOT / "reports" / "factor_audit_v1.json"
+    if _ap.exists():
+        try:
+            _aud = json.loads(_ap.read_text(encoding="utf-8")); _us = _aud.get("user_truncation", {})
+            _pass = set(_us.get("passed", [])); _warn = set(_us.get("warned", []))
+            for e in entries:
+                if e.get("source") == "user_alpha_v1":
+                    if e["id"] == "Alpha183": e["audit_status"] = "failed_full_sample_lookahead"
+                    elif e["id"] in _pass: e["audit_status"] = "causal_truncation_sample_pass"; e["audit_evidence"] = "5 stocks × 2 cutoffs; needs full audit"
+                    elif e["id"] in _warn: e["audit_status"] = "causal_sample_warn"
+                elif e.get("source") == "self_fullA_v1": e["audit_status"] = "static_scan_only_pending_truncation"
+        except Exception: pass
+    src_counts = pd.Series([e["source"] for e in entries]).value_counts().to_dict()
+    registry = {
+        "schema": "factor_registry_v1", "catalog_version": "v2-open-source-expansion", "generated_at": "2026-12-24", "policy": {
+            "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
+            "baseline_use": "v2 legacy baseline only; not a new-research whitelist",
+            "audit_required": ["truncated recompute", "no negative shift / full-sample reductions", "PIT check", "OOS IC", "walk-forward"],
+            "ic_basis": "full-sample daily rank IC 2019-2026, fwd_1; NOT OOS, no multiple-testing adjustment"},
+        "factor_count": len(entries), "market_channel_count": len(market),
+        "status_counts": pd.Series([e["status"] for e in entries]).value_counts().to_dict(),
+        "source_counts": src_counts,
+        "open_source_basis": {"Qlib Alpha158": 158, "Qlib Alpha360": 360, "WorldQuant Alpha101": 101, "GTJA Alpha191": 191,
+                              "classic literature": 16, "legacy platform builtin": 23, "canonical self": 38, "planned paper": 7},
+        "count_policy": "COUNT = cataloged candidates, NOT validated factors; only active whitelist may be used; whitelist is empty",
+        "factors": entries, "market_channels": market,
+        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "TTM fixed (prior-year annual for Q1-Q3); coverage restored. fullA_v2 built 2026-12-24."},
+        "invalidated_experiments": ["deep_tcn_strategy_v3*", "deep_tcn_strategy_v4", "deep_tcn_strategy_v3_etf", "deep_tcn_daily_train_v1", "deep_tcn_structure_v1", "deep_tcn_multiscale_v1", "deep_tcn_multiscale_v2", "deep_tcn_strategy_v2 (fullA_v1 TTM)", "deep_tcn_strategy (v1 fullA_v1 TTM)"],
+    }
+    out = FACTORS / "FACTOR_REGISTRY.json"; out.write_text(json.dumps(registry, ensure_ascii=False, indent=2), encoding="utf-8")
+    pd.DataFrame(entries).to_csv(FACTORS / "factor_registry.csv", index=False, encoding="utf-8-sig")
+    (FACTORS / "factor_whitelist.json").write_text(json.dumps({
+        "schema": "factor_whitelist_v1", "generated_at": "2026-12-24", "active": [],
+        "reason": "no factor has passed the full audit (truncated recompute + PIT + walk-forward); v2 legacy features are baseline-only; Alpha183 banned",
+        "baseline_legacy": V2_FEATURES}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("saved", out, "factors", len(entries), "banned", sum(1 for e in entries if e["status"] == "banned"), "planned", sum(1 for e in entries if e["status"] == "planned"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

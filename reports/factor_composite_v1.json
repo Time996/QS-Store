@@ -1,0 +1,93 @@
+{
+  "schema": "factor_composite_v1",
+  "selection": "19 reps from train-only FDR + 2023/post same sign + value-corr cluster",
+  "representatives": [
+    "Alpha42",
+    "vol_20",
+    "amount_20",
+    "PV_price_volume_corr_10",
+    "turn_20",
+    "range_20",
+    "Alpha36",
+    "Alpha132",
+    "PV_high_volume_corr_10",
+    "PV_return_volatility_20",
+    "PV_volume_volatility_20",
+    "Alpha16",
+    "PV_price_volume_divergence_6",
+    "Alpha32",
+    "Alpha41",
+    "ma60_gap",
+    "Alpha34",
+    "PV_ma_ratio_12",
+    "PV_ma_bias_12"
+  ],
+  "val_2023": {
+    "months": 12,
+    "total_net": -0.3934,
+    "total_hs": -0.2265,
+    "mean_net": -0.0396,
+    "mean_excess_hs": -0.0189,
+    "ir_hs": -1.44,
+    "t_hs": -1.44,
+    "sharpe": -2.79,
+    "mdd": -0.3874,
+    "avg_turnover": 0.717,
+    "total_cost": 0.0083,
+    "dsr": 0.005,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "posthoc_2024_2026": {
+    "months": 34,
+    "total_net": 0.1518,
+    "total_hs": 0.2796,
+    "mean_net": 0.0123,
+    "mean_excess_hs": 0.0036,
+    "ir_hs": 0.15,
+    "t_hs": 0.24,
+    "sharpe": 0.33,
+    "mdd": -0.5004,
+    "avg_turnover": 0.694,
+    "total_cost": 0.0236,
+    "dsr": 0.708,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "all_2023_2026": {
+    "months": 46,
+    "total_net": -0.3013,
+    "total_hs": -0.0102,
+    "mean_net": -0.0013,
+    "mean_excess_hs": -0.0023,
+    "ir_hs": -0.1,
+    "t_hs": -0.2,
+    "sharpe": -0.04,
+    "mdd": -0.5004,
+    "avg_turnover": 0.7,
+    "total_cost": 0.0319,
+    "dsr": 0.471,
+    "dsr_note": "DSR with n_trials=1; not a clean OOS"
+  },
+  "composite_ic": {
+    "train_2020_2022": {
+      "n": 33,
+      "ic": 0.11488,
+      "t": 5.64
+    },
+    "val_2023": {
+      "n": 12,
+      "ic": 0.12277,
+      "t": 3.07
+    },
+    "post_2024_2026": {
+      "n": 34,
+      "ic": 0.10627,
+      "t": 3.93
+    }
+  },
+  "caveats": [
+    "2024-2026 contaminated post-hoc; 2023 read; no clean OOS",
+    "fwd_20 label T+1-ish; linear 7.5/12.5bp; no limit-up/suspension/impact/capacity; no attribution",
+    "train selection + clustering done before test; but repeated observation means not confirmatory",
+    "RESEARCH ONLY; active whitelist remains empty"
+  ]
+}

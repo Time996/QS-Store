@@ -1,0 +1,37 @@
+{
+  "schema": "stack_standard_v1",
+  "version": "1.0.0",
+  "canonical": {
+    "core": "quantlab.core",
+    "standard": "quantlab.standard",
+    "registry": "data_lake/factors/FACTOR_REGISTRY.json",
+    "factor_eval": "python -m quantlab.standard factor-eval",
+    "run_manifest": "data_lake/runs/<run_id>/manifest.json",
+    "run_registry": "data_lake/runs/RUN_REGISTRY.jsonl"
+  },
+  "layers": ["core", "data", "factors", "alpha", "risk", "portfolio", "execution", "backtest", "reporting"],
+  "layer_contract": {
+    "canonical_may_import_only": ["core", "standard"],
+    "canonical_must_not_import": ["quantlab.deep", "legacy trial scripts"],
+    "new_factor_flow": ["registry", "factor_eval", "audit", "walk_forward", "whitelist"],
+    "every_backtest_must_have": ["RunContext manifest", "data_versions", "seeds", "config_hash", "cost assumption", "OOS policy"]
+  },
+  "legacy_policy": {
+    "quantlab/deep": "legacy_trial; research only; not new-research entry; v3 invalid due Alpha183 lookahead",
+    "root platform modules": "legacy_platform; dashboard support; not canonical for new factor/model research",
+    "quantlab/library.py": "original 219-factor read-only candidate library; preserved; must not be shadowed"
+  },
+  "oos_policy": {
+    "2024-2026": "repeatedly observed; contaminated for new confirmatory research; use walk-forward + new 2027+ or paper trading",
+    "freeze": "evaluation labels/protocol/benchmark/cost/pre-registered thresholds only; NOT model weights, holdings, factor weights, regime, thresholds or data versions"
+  },
+  "data_versions": {
+    "fullA_v1": {"rows": 8921567, "codes": 5423, "days": 1933, "min_date": "2019-01-02", "max_date": "2026-12-21", "status": "TTM INVALID", "reason": "Q1-Q3 TTM used same-year annual (future); EP/ROE coverage cliff from 2026-05; archive only"},
+    "fullA_v2": {"rows": 8921567, "codes": 5423, "days": 1933, "min_date": "2019-01-02", "max_date": "2026-12-21", "status": "TTM FIXED", "reason": "Q1-Q3 use prior-year annual; coverage restored; default for factor_eval/risk"},
+    "user_alpha_v1": {"rows": 8921567, "factors": 109},
+    "market_conditions": {
+      "study": "bottom_triggers_v1",
+      "note": "daily_conditions.csv; PIT market channels"
+    }
+  }
+}

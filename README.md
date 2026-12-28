@@ -1,5 +1,7 @@
 # 系统量化研究平台
 
+> **软件栈标准（2026-12-24）**：新研究统一入口为 `python -X utf8 -m quantlab.standard {verify,inventory,registry,factor-eval}`；运行审计用 `quantlab.core.RunContext`；因子治理见 `data_lake/factors/FACTOR_REGISTRY.json`（154条，白名单暂空）与 `docs/量化库标准化_v1.md`；全栈分层/兼容边界见 `docs/软件栈标准化_v1.md`。旧 `python -X utf8 -m quantlab ...` 入口与既有报告保持不变；`quantlab/deep/*` 为 legacy_trial（v3等失效）。
+
 > A 股 ETF 与核心个股的本地量化研究台：数据同步 → 多维评分 → 市场状态 → 规则化回测 → 因子 IC 诊断 → 离线研究报告；v0.2.0 新增全市场扫描（全 A 股 + 全市场 ETF 当前快照）、近实时监控台（收盘评分 + 盘中行情叠加）、参考组合决策台（雪球公开组合 · PIT 历史调仓系统分析 · 高增长高质量参考策略）、因子库/策略库（**219 因子/9 族/22 文献/5 策略**：23 内置 + Qlib Alpha158 158 + 文献经典 16 + Alpha101 22）与单股 CNN 实验（**002130 沃尔核材**，独立目录 `002130/`：日线实验 → 2026-12-21 晚 60 分钟修订 → **2026-12-22 用 Baostock 从最早可得 2020-01-02 延伸至 2026-12-21 的 5 分钟长历史最终版**（81,072根）`002130/intraday/5min/`，共 59 文件）。
 
 | 项目 | 说明 |
