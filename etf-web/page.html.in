@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF 研究台 · QS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#162d39;font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,article{background:white;border:1px solid #e0e7eb}header{border-width:0 0 1px}main,nav{max-width:1240px;margin:auto;padding:0 4%}
+nav,.flex,.tools,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:68px;gap:28px}.brand{font-size:18px;font-weight:700}
+.logo{background:#085e56;color:white;padding:6px 9px;border-radius:9px;font:700 18px system-ui}
+a{text-decoration:none;color:#355264}a:hover{color:#007869}nav small{margin-left:auto}
+.flex{justify-content:space-between}.intro{margin:28px 0 19px}h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:17px}small,p,footer{color:#5f7380;font-size:13px}
+.tag{padding:5px 10px;color:#086558;background:#e3f3ee;border-radius:7px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(260px,1fr);gap:16px;margin-bottom:16px}
+article{border-radius:15px;padding:22px;min-width:0;box-shadow:0 3px 9px #18374c04}
+button,input,select{background:white;border:1px solid #dce4e8;color:inherit;border-radius:7px;padding:8px 12px;font:inherit}
+button,select{cursor:pointer}button:hover,button.active{background:#075f56;color:white}button.active{border-color:#075f56}
+#ranges{display:flex;gap:4px}#ranges button{font-size:12px;padding:5px 10px}
+.metrics{display:flex;gap:7%;margin:19px 0 4px}.metrics b{display:block;font-size:23px;letter-spacing:-.5px}
+i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+canvas{display:block;width:100%;height:220px}#point{min-height:23px;font-size:12px}
+.holding{display:flex;justify-content:space-between;margin:16px 0 5px}progress{width:100%;height:7px;display:block;border:0;border-radius:6px;overflow:hidden;background:#ebf0f3}
+progress::-webkit-progress-bar{background:#ebf0f3}progress::-webkit-progress-value{background:#148b7c}progress::-moz-progress-bar{background:#148b7c}
+aside{background:#f1f6f7;padding:13px;margin-top:22px;border-radius:9px}aside strong{font-size:22px}
+.tools{margin:16px 0}.tools input{width:210px}.right{margin-left:auto}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf1f3}th{background:#f5f8f9;color:#576e7d;font-size:13px;font-weight:500}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}tbody tr:hover{background:#f5faf9}
+td button,th button{padding:0;border:0;background:none;color:#08685e;font-weight:600}td button:hover,th button:hover{background:none;color:#008c76;text-decoration:underline}
+.up{color:#bd413d}.down{color:#07816a}dialog{color:inherit;border:0;border-radius:16px;width:min(460px,94%);padding:25px}dialog::backdrop{background:#06253760}
+footer{padding:22px 0 40px}details{margin-top:16px}summary{cursor:pointer;font-weight:600}details p{margin-top:9px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}nav{gap:14px}nav small{display:none}article{padding:15px}.metrics b{font-size:18px}.tools input{width:100%}.metrics{gap:4%;justify-content:space-between}.metrics small{font-size:11px}h1{font-size:22px}.right{margin:0}}
+</style>
+<header><nav><span class="brand"><span class="logo">QS</span> ETF 研究台</span><a href="#chart">轮动回测</a><a href="#pool">观察池</a><small id="stamp"></small></nav></header>
+<main><div class="flex intro"><div><h1>ETF 轮动概览</h1><p id="date"></p></div><span id="regime" class="tag"></span></div>
+<div class="grid"><article id="chart"><div class="flex"><h2>累计收益走势</h2><div id="ranges"></div></div>
+<div class="metrics" id="metrics"></div><canvas aria-label="策略与基准累计收益曲线"></canvas><p id="point"></p></article>
+<article><div class="flex"><h2>期末模拟持仓</h2><small id="count"></small></div><div id="holdings"></div><aside id="cash"></aside></article></div>
+<article id="pool"><div class="flex"><h2>ETF 观察池</h2><small id="summary"></small></div>
+<div class="tools"><input type="search" placeholder="搜索名称、代码或行业" aria-label="搜索"><select aria-label="筛选观察池"><option>全部 ETF</option><option>模拟持仓</option><option>综合分 ≥ 60</option><option>未评级</option></select><button id="export" class="right">导出当前列表 ↓</button></div>
+<div class="scroll"><table><thead><tr id="head"></tr></thead><tbody></tbody></table></div>
+<details><summary>数据来源与回测口径</summary><p>来自 QS-Store 的 report_data.json。观察池为事后选定的固定样本，存在选择偏差。份额变化不代表资金净流入。各区间以首个可用交易日重新归一，最大回撤按区间内策略净值计算。</p><p>原 README 截至 2026-12-21 报告累计收益 −33.29%，同期快照净值与之不符，原因待核实。这里展示归档净值序列的计算结果，不用于实盘决策。</p></details></article>
+<footer>QS · ETF 研究台　/　离线历史快照，仅供研究。点击基金名称查看评分构成。</footer></main>
+<dialog><div class="flex"><h2 id="name"></h2><button aria-label="关闭" onclick="this.closest('dialog').close()">关闭</button></div><div id="detail"></div></dialog>
+<script>
+const data=__DATA__;
+const $=s=>document.querySelector(s), pct=x=>x==null?'—':(100*x).toFixed(2)+'%', num=x=>x==null?'—':x.toFixed(1);
+function node(tag,text,parent){let n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function bar(parent,name,value,ratio){
+ let line=node('div','',parent);line.className='holding';node('span',name,line);node('b',value,line);
+ if(ratio!=null)node('progress','',parent).value=ratio;
+}
+$('#date').textContent='历史快照 · '+data.date+'　/　固定观察池 '+data.rows.length+' 只';
+$('#stamp').textContent='离线研究版　·　A 股';
+$('#regime').textContent='市场状态　'+data.regime.label_cn+'　/　'+num(data.regime.score)+' 分';
+$('#count').textContent=data.holdings.length+' 只 ETF';
+let cash=1;
+for(let h of data.holdings){bar($('#holdings'),h.name,pct(h.weight),h.weight);cash-=h.weight}
+node('p','现金占比',$('#cash'));node('strong',pct(cash),$('#cash'));node('p','期末实际权重随价格浮动',$('#cash'));
+let view=[],period=0;
+const canvas=$('canvas'),c=canvas.getContext('2d'),colors=['#087e70','#5777d4'];
+function draw(pointer){
+ let w=canvas.clientWidth,h=canvas.clientHeight,r=devicePixelRatio;
+ canvas.width=w*r;canvas.height=h*r;c.scale(r,r);
+ let values=view.flatMap(a=>a.slice(1)),lo=Math.min(...values),hi=Math.max(...values),span=hi-lo||1;
+ let X=i=>51+(w-59)*i/Math.max(1,view.length-1),Y=v=>12+(hi-v)*(h-43)/span;
+ c.font='11px system-ui';c.fillStyle='#627787';
+ for(let j=0;j<=4;j++){
+ let v=hi-j*span/4;c.fillText((v*100).toFixed(1)+'%',0,Y(v)+4);
+ c.fillStyle='#e7edf0';c.fillRect(51,Y(v),w-59,1);c.fillStyle='#627787'}
+ for(let j=0;j<=2;j++){let i=Math.round((view.length-1)*j/2);c.fillText(view[i][0],X(i)-30*j,h-7)}
+ colors.forEach((color,k)=>{c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();view.forEach((a,i)=>c.lineTo(X(i),Y(a[k+1])));c.stroke()});
+ let i=pointer==null?view.length-1:Math.max(0,Math.min(view.length-1,Math.round((pointer-51)/(w-59)*(view.length-1))));
+ c.fillStyle='#122f4250';c.fillRect(X(i),8,1,h-35);
+ colors.forEach((color,k)=>{c.fillStyle=color;c.beginPath();c.arc(X(i),Y(view[i][k+1]),3,0,7);c.fill()});
+ $('#point').textContent=view[i][0]+'　策略 '+pct(view[i][1])+'　基准 '+pct(view[i][2])
+}
+function change(n){
+ period=n;let dt=new Date(data.date);dt.setUTCMonth(dt.getUTCMonth()-n);
+ let series=data.curve.filter(a=>!n||a[0]>=dt.toISOString().slice(0,10)),first=series[0],peak=0,dd=0;
+ view=series.map(([t,a,b])=>{peak=Math.max(peak,a);dd=Math.min(dd,a/peak-1);return [t,a/first[1]-1,b/first[2]-1]});
+ $('#metrics').replaceChildren();
+ ['ETF 多维轮动',data.benchmark,'最大回撤'].forEach((name,i)=>{
+ let box=node('div','',$('#metrics')),label=node('small','',box);if(i<2)node('i','',label).style.background=colors[i];
+ label.append(name);node('b',pct(i===2?dd:view.at(-1)[i+1]),box)});
+ for(let b of $('#ranges').children)b.classList.toggle('active',+b.value===n);
+ draw()
+}
+for(let [t,n] of [['近3月',3],['近1年',12],['近3年',36],['全部',0]]){
+ let b=node('button',t,$('#ranges'));b.value=n;b.onclick=()=>change(n)}
+change(0);window.onresize=()=>draw();canvas.onpointermove=e=>draw(e.clientX-canvas.getBoundingClientRect().left);canvas.onpointerleave=()=>draw();
+const cols=['综合分','20日涨跌','60日涨跌','120日涨跌','20日份额变化','120日最大回撤'];
+const keys=['ret_20','ret_60','ret_120','shares_chg_20d','max_drawdown_120'];
+const vals=x=>[x.composite,...keys.map(k=>x.factors?.[k]?.raw??null)];
+let sort=0,dir=-1,rows=[];
+function detail(x){
+ $('#name').textContent=x.name+' · '+x.symbol;
+ let panel=$('#detail');panel.replaceChildren();
+ node('p',x.group+'　/　综合分 '+num(x.composite)+'　/　'+(x.eligible?x.rating:'未评级'),panel);
+ for(let d of x.dimensions)bar(panel,d.label+' · 权重 '+Math.round(d.weight*100)+'%',num(d.score),d.score==null?null:d.score/100);
+ let info=node('aside','',panel);
+ keys.forEach((k,i)=>bar(info,cols[i+1],pct(vals(x)[i+1])));
+ $('dialog').showModal()
+}
+function render(){
+ let q=$('input').value.trim().toLowerCase(),f=$('select').selectedIndex;
+ rows=data.rows.filter(x=>[x.symbol,x.name,x.group].join(' ').toLowerCase().includes(q)&&
+ [true,data.holdings.some(h=>h.symbol===x.symbol),x.composite>=60,x.composite==null][f]);
+ rows.sort((a,b)=>{let x=vals(a)[sort],y=vals(b)[sort];return x==null?+(y!=null):y==null?-1:dir*(x-y)});
+ $('#summary').textContent='显示 '+rows.length+' / '+data.rows.length+' 只';
+ $('#head').replaceChildren();node('th','名称 / 代码',$('#head'));node('th','类别',$('#head'));
+ cols.forEach((t,i)=>{let th=node('th','',$('#head'));node('button',t+(i===sort?(dir<0?' ↓':' ↑'):' ↕'),th).onclick=()=>{dir=sort===i?-dir:-1;sort=i;render()}});
+ let body=$('tbody');body.replaceChildren();
+ for(let x of rows){
+ let tr=node('tr','',body),cell=node('td','',tr);node('button',x.name,cell).onclick=()=>detail(x);node('small','　'+x.symbol,cell);
+ node('td',x.group,tr);vals(x).forEach((v,i)=>{let td=node('td',i?pct(v):v==null?'未评级':num(v),tr);if(i&&v)td.className=v>0?'up':'down'})}
+ if(!rows.length)node('td','没有匹配的 ETF',node('tr','',body)).colSpan=8;
+ $('#export').disabled=!rows.length
+}
+$('input').oninput=render;$('select').onchange=render;render();
+$('#export').onclick=()=>{
+ const csv=[['日期','代码','名称','类别',...cols],...rows.map(x=>[data.date,x.symbol,x.name,x.group,...vals(x).map((v,i)=>i?pct(v):num(v))])];
+ let content=csv.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/csv;charset=utf-8'}));a.download='ETF-'+data.date+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script></html>
