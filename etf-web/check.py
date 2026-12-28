@@ -12,21 +12,49 @@ with sync_playwright() as playwright:
         page.set_content(Path(__file__).with_name('index.html').read_text(encoding='utf8'))
         assert not errors, errors
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        assert page.locator('tbody tr').count() == 29
+        assert page.locator('#pool tbody tr').count() == 29
         assert '-53.56%' in page.locator('#metrics').inner_text()
         page.get_by_text('近1年', exact=True).click()
         assert '-53.56%' not in page.locator('#metrics').inner_text()
-        page.locator('select').select_option(index=3)
-        assert page.locator('tbody tr').count() == 1
-        page.locator('tbody button').first.click()
+        page.locator('#pool select').select_option(index=3)
+        assert page.locator('#pool tbody tr').count() == 1
+        page.locator('#pool tbody button').first.click()
         assert '未评级' in page.locator('dialog').inner_text()
         page.keyboard.press('Escape')
-        page.locator('select').select_option(index=0)
-        page.locator('input').fill('510300')
-        assert page.locator('tbody tr').count() == 1
+        page.locator('#pool select').select_option(index=0)
+        page.locator('#pool input').fill('510300')
+        assert page.locator('#pool tbody tr').count() == 1
         with page.expect_download() as download:
             page.locator('#export').click()
         assert '510300' in download.value.path().read_text(encoding='utf-8-sig')
+        assert not errors, errors
+        page.set_default_timeout(3500)
+        page.locator('#nav-scan').click()
+        assert page.locator('#marketGrid tbody tr').count() == 25
+        assert '1755 / 1755' in page.locator('#found').inner_text()
+        page.locator('#marketGrid .pager button').last.click()
+        page.locator('#heat button').first.click()
+        assert '芯片电子' in page.locator('#topic').inner_text()
+        page.locator('#reset').click()
+        page.locator('#query').fill('510300，159928')
+        assert page.locator('#marketGrid tbody tr').count() == 2
+        page.locator('#add').click()
+        page.locator('#compare').click()
+        assert '40.00%' in page.locator('#mixGrid').inner_text()
+        page.locator('#reserve').fill('101')
+        assert page.locator('#save').is_disabled()
+        page.locator('#reserve').fill('0')
+        page.locator('#weights').select_option(index=1)
+        assert not page.locator('#save').is_disabled()
+        page.locator('#nav-lab').click()
+        page.locator('#family').select_option(label='Alpha158')
+        assert '158 条' in page.locator('#factorGrid .pager').inner_text()
+        page.locator('#nav-review').click()
+        assert '1762 笔' in page.locator('#subtotal').inner_text()
+        page.locator('#side').select_option(index=2)
+        assert '买入' not in page.locator('#ledger').inner_text()
+        page.locator('#nav-overview').click()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors, errors
         page.close()
     browser.close()

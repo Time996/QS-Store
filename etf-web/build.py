@@ -1,5 +1,6 @@
 """Build an offline ETF page using only the Python standard library."""
 import json
+from batch import market, diagnostics, audit
 import math
 from pathlib import Path
 
@@ -29,7 +30,12 @@ def extract(report):
 
 if __name__ == '__main__':
     source = ROOT.parent / 'reports/report_data.json'
-    data = extract(json.loads(source.read_text(encoding='utf-8-sig')))
+    report = json.loads(source.read_text(encoding='utf-8-sig'))
+    data = extract(report)
+    data.update(market=market(source.parent, data['date']), factors=diagnostics(source.parent, report),
+                audit=audit(source.parent, report['strategies']['etf_rotation']))
     raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
     template = (ROOT / 'page.html.in').read_text(encoding='utf8')
+    for name in ('desk.js', 'desk.css', 'desk.html'):
+        template = template.replace('__'+name+'__', (ROOT/name).read_text(encoding='utf8'))
     (ROOT / 'index.html').write_text(template.replace('__DATA__', raw.replace('<', r'\u003c')), encoding='utf8')
