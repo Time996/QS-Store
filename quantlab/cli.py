@@ -453,6 +453,13 @@ def build_parser() -> argparse.ArgumentParser:
     hf.add_argument("--refresh", action="store_true")
     hf.set_defaults(func=high_frequency.run)
 
+    from .transfer_review import run as transfer_run
+    transfer = sub.add_parser("transfer", help="沃尔核材跨股预训练与执行时机检验")
+    modes = transfer.add_mutually_exclusive_group()
+    modes.add_argument("--fit", action="store_true", help="使用本地研究数据重新训练并提取执行价格")
+    modes.add_argument("--report", action="store_true", help="仅重绘报告")
+    transfer.set_defaults(func=transfer_run)
+
     from .papers import run as papers_run
     papers = sub.add_parser("papers", help="论文索引、执行成本和多重检验")
     modes = papers.add_mutually_exclusive_group()
