@@ -3,6 +3,8 @@
 > **软件栈标准（2026-12-24）**：新研究统一入口为 `python -X utf8 -m quantlab.standard {verify,inventory,registry,factor-eval}`；运行审计用 `quantlab.core.RunContext`；因子治理见 `data_lake/factors/FACTOR_REGISTRY.json`（154条，白名单暂空）与 `docs/量化库标准化_v1.md`；全栈分层/兼容边界见 `docs/软件栈标准化_v1.md`。旧 `python -X utf8 -m quantlab ...` 入口与既有报告保持不变；`quantlab/deep/*` 为 legacy_trial（v3等失效）。
 
 
+[沪深京分钟数据与日内查询](docs/分钟数据与复算.md) · 开盘观测、5 分钟路径、逐分钟市场统计与分期对照组
+
 [行情演化与 T+1 仓位](docs/行情阶段.md) · [净值曲线与分阶段诊断](reports/phase/index.html) · `python -m quantlab phase`
 
 [沃尔核材跨股预训练](docs/跨股预训练.md) · [七组模型与执行时机](reports/transfer/index.html) · `python -m quantlab transfer`

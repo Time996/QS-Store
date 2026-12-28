@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-research = ["duckdb", "scipy", "torch"]
+research = ["duckdb", "pyarrow>=15", "scipy", "torch"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [tool.setuptools.packages.find]
