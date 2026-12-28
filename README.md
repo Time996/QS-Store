@@ -1,5 +1,7 @@
 # 系统量化研究平台
 
+[沪深日线扩样与沃尔核材复核](docs/扩样研究.md) · [结果图表](reports/expanded/index.html)
+
 [经典形态图册与直接仓位模型](docs/经典形态与策略网络.md)
 
 [沃尔核材 TCN + GRU 仓位实验](docs/沃尔核材深度学习.md)
