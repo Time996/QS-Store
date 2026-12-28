@@ -1,0 +1,983 @@
+[
+  {
+    "id": "W4232474910",
+    "category": "组合与执行",
+    "authors": [
+      "Harry M. Markowitz"
+    ],
+    "title": "PORTFOLIO SELECTION",
+    "venue": "The Journal of Finance",
+    "year": 1952,
+    "url": "https://doi.org/10.1111/j.1540-6261.1952.tb01525.x",
+    "scope": "题录与经典方法",
+    "finding": "组合风险取决于持仓间协方差。",
+    "application": "在同等仓位下检查行业集中与协方差风险，不能用单股胜率替代组合风险。"
+  },
+  {
+    "id": "W2029056003",
+    "category": "资产定价",
+    "authors": [
+      "William F. Sharpe"
+    ],
+    "title": "CAPITAL ASSET PRICES: A THEORY OF MARKET EQUILIBRIUM UNDER CONDITIONS OF RISK",
+    "venue": "The Journal of Finance",
+    "year": 1964,
+    "url": "https://doi.org/10.1111/j.1540-6261.1964.tb02865.x",
+    "scope": "题录与经典方法",
+    "finding": "系统性风险提供衡量超额收益的市场基准。",
+    "application": "用沪深市场收益做暴露归因，并检验剩余收益能否覆盖成本。"
+  },
+  {
+    "id": "W2104795328",
+    "category": "资产定价",
+    "authors": [
+      "Eugene F. Fama",
+      "James D. MacBeth"
+    ],
+    "title": "Risk, Return, and Equilibrium: Empirical Tests",
+    "venue": "Journal of Political Economy",
+    "year": 1973,
+    "url": "https://doi.org/10.1086/260061",
+    "scope": "摘要与题录",
+    "finding": "逐期横截面回归把风险价格与时间变化分开。",
+    "application": "按信号日控制规模、贝塔和行业，再对各期系数做时间序列推断。"
+  },
+  {
+    "id": "W3125814160",
+    "category": "组合与执行",
+    "authors": [
+      "Olivier Ledoit",
+      "Michael Wolf"
+    ],
+    "title": "Nonlinear Shrinkage of the Covariance Matrix for Portfolio Selection: Markowitz Meets Goldilocks",
+    "venue": "Review of Financial Studies",
+    "year": 2017,
+    "url": "https://doi.org/10.1093/rfs/hhx052",
+    "scope": "摘要与题录",
+    "finding": "大股票池中的样本协方差存在估计噪声，非线性收缩可改善组合估计。",
+    "application": "比较收缩与等权的样本外方差，加入行业集中度及换手上限。"
+  },
+  {
+    "id": "W2050031929",
+    "category": "微观结构",
+    "authors": [
+      "Albert S. Kyle"
+    ],
+    "title": "Continuous Auctions and Insider Trading",
+    "venue": "Econometrica",
+    "year": 1985,
+    "url": "https://doi.org/10.2307/1913210",
+    "scope": "题录与经典方法",
+    "finding": "交易所显露的信息通过订单流影响价格，市场深度反映冲击。",
+    "application": "将相同净买量按可见深度分层，不把主动买入直接命名为知情交易。"
+  },
+  {
+    "id": "W1985808284",
+    "category": "微观结构",
+    "authors": [
+      "Lawrence R. Glosten",
+      "Paul R. Milgrom"
+    ],
+    "title": "Bid, ask and transaction prices in a specialist market with heterogeneously informed traders",
+    "venue": "Journal of Financial Economics",
+    "year": 1985,
+    "url": "https://doi.org/10.1016/0304-405x(85)90044-3",
+    "scope": "题录与经典方法",
+    "finding": "逆向选择可以解释部分买卖价差。",
+    "application": "同时报告中间价和跨价差结果，分离方向预测与执行损耗。"
+  },
+  {
+    "id": "W2093362178",
+    "category": "微观结构",
+    "authors": [
+      "Charles M.C. Lee",
+      "Mark J. Ready"
+    ],
+    "title": "Inferring Trade Direction from Intraday Data",
+    "venue": "The Journal of Finance",
+    "year": 1991,
+    "url": "https://doi.org/10.1111/j.1540-6261.1991.tb02683.x",
+    "scope": "摘要与题录",
+    "finding": "成交方向推断依赖报价与成交的时间对齐。",
+    "application": "先用有真实方向的记录校验推断，再按交易所和时段报告误差。"
+  },
+  {
+    "id": "W2949120670",
+    "category": "微观结构",
+    "authors": [
+      "Rama Cont",
+      "Arseniy Kukanov",
+      "Sasha F. Stoikov"
+    ],
+    "title": "The Price Impact of Order Book Events",
+    "venue": "Journal of Financial Econometrics",
+    "year": 2013,
+    "url": "https://doi.org/10.1093/jjfinec/nbt003",
+    "scope": "摘要与题录",
+    "finding": "最优档供需变化与同期价格冲击有关，深度改变斜率。",
+    "application": "分开测过去和未来三十秒。三秒快照丢失档内事件，只能近似逐笔 OFI。",
+    "experiment": "flow"
+  },
+  {
+    "id": "W2951394776",
+    "category": "微观结构",
+    "authors": [
+      "Martin Gould",
+      "Julius Bonart"
+    ],
+    "title": "Queue Imbalance as a One-Tick-Ahead Price Predictor in a Limit Order Book",
+    "venue": "Market Microstructure and Liquidity",
+    "year": 2016,
+    "url": "https://doi.org/10.1142/s2382626616500064",
+    "scope": "摘要与题录",
+    "finding": "队列失衡对下一次中间价跳动方向有信息。",
+    "application": "用一档不平衡和价差建立简单对照，区分下一跳与固定秒数。",
+    "experiment": "flow"
+  },
+  {
+    "id": "W2885054548",
+    "category": "盘口学习",
+    "authors": [
+      "Zihao Zhang",
+      "Stefan Zohren",
+      "Stephen Roberts"
+    ],
+    "title": "DeepLOB: Deep Convolutional Neural Networks for Limit Order Books",
+    "venue": "IEEE Transactions on Signal Processing",
+    "year": 2019,
+    "url": "https://doi.org/10.1109/tsp.2019.2907260",
+    "scope": "摘要与题录",
+    "finding": "卷积处理订单簿局部结构，循环层学习时间依赖。",
+    "application": "对照当前多窗口感知机与卷积循环模型，固定标签、标准化和切分。"
+  },
+  {
+    "id": "W2963751193",
+    "category": "盘口学习",
+    "authors": [
+      "Justin A. Sirignano",
+      "Rama Cont"
+    ],
+    "title": "Universal features of price formation in financial markets: perspectives from deep learning",
+    "venue": "Quantitative Finance",
+    "year": 2019,
+    "url": "https://doi.org/10.1080/14697688.2019.1622295",
+    "scope": "摘要与题录",
+    "finding": "跨股票共享模型可学习共同规律，订单流历史包含路径信息。",
+    "application": "留出整只股票，分别检查零样本迁移和少量日期适配。"
+  },
+  {
+    "id": "W4385068299",
+    "category": "盘口学习",
+    "authors": [
+      "Petter N. Kolm",
+      "Jeremy D. Turiel",
+      "Nicholas Westray"
+    ],
+    "title": "Deep order flow imbalance: Extracting alpha at multiple horizons from the limit order book",
+    "venue": "Mathematical Finance",
+    "year": 2023,
+    "url": "https://doi.org/10.1111/mafi.12413",
+    "scope": "摘要与题录",
+    "finding": "平稳的订单流表达在多预测期任务中可优于原始簿，预测期与变价频率有关。",
+    "application": "加入多尺度报价流，并把三秒执行延迟作为单独任务。",
+    "experiment": "flow"
+  },
+  {
+    "id": "W4392203267",
+    "category": "盘口学习",
+    "authors": [
+      "Lorenzo Lucchese",
+      "Mikko S. Pakkanen",
+      "Almut E. D. Veraart"
+    ],
+    "title": "The short-term predictability of returns in order book markets: A deep learning perspective",
+    "venue": "International Journal of Forecasting",
+    "year": 2024,
+    "url": "https://doi.org/10.1016/j.ijforecast.2024.02.001",
+    "scope": "摘要与题录",
+    "finding": "预测表现对订单簿表示敏感，按价格组织的数量表示有实际优势。",
+    "application": "同一决策时点对比按档位、相对价格网格和订单流编码。"
+  },
+  {
+    "id": "W2950888647",
+    "category": "盘口学习",
+    "authors": [
+      "Justin A. Sirignano"
+    ],
+    "title": "Deep learning for limit order books",
+    "venue": "Quantitative Finance",
+    "year": 2018,
+    "url": "https://doi.org/10.1080/14697688.2018.1546053",
+    "scope": "摘要与题录",
+    "finding": "利用限价簿的空间结构进行低维建模。",
+    "application": "比较简单平铺与档位共享参数，检验远档变化的边际价值。"
+  },
+  {
+    "id": "W4385952032",
+    "category": "微观结构",
+    "authors": [
+      "Rama Cont",
+      "Mihai Cucuringu",
+      "Chao Zhang"
+    ],
+    "title": "Cross-impact of order flow imbalance in equity markets",
+    "venue": "Quantitative Finance",
+    "year": 2023,
+    "url": "https://doi.org/10.1080/14697688.2023.2236159",
+    "scope": "摘要与题录",
+    "finding": "多档综合订单流可解释同期冲击，滞后跨股影响可能快速衰减。",
+    "application": "按已知行业同伴构建滞后净流，先控制自身多档流。不得同步偷看未送达报价。"
+  },
+  {
+    "id": "W4412553285",
+    "category": "盘口学习",
+    "authors": [
+      "Antonio Briola",
+      "Silvia Bartolucci",
+      "Tomaso Aste"
+    ],
+    "title": "Deep limit order book forecasting: a microstructural guide",
+    "venue": "Quantitative Finance",
+    "year": 2025,
+    "url": "https://doi.org/10.1080/14697688.2025.2522911",
+    "scope": "摘要与题录",
+    "finding": "高分类表现未必对应可完成交易，股票微观特征影响模型有效性。",
+    "application": "把跨价差、触发覆盖和延迟与方向相关性并列，另需真实排队检验。",
+    "experiment": "flow"
+  },
+  {
+    "id": "W4415115238",
+    "category": "盘口学习",
+    "authors": [
+      "Yue Xiao",
+      "Carmine Ventre",
+      "Yuhan Wang",
+      "Haochen Li",
+      "Yuxi Huan",
+      "Buhong Liu"
+    ],
+    "title": "LiT: limit order book transformer",
+    "venue": "Frontiers in Artificial Intelligence",
+    "year": 2025,
+    "url": "https://doi.org/10.3389/frai.2025.1616485",
+    "scope": "公开原文方法与结果段",
+    "finding": "LiT 学习档位空间和时间表示，跨环境直接迁移可能退化。",
+    "application": "固定早期训练，单列仅微调末层的实验，日期与最终测试隔离。",
+    "source": "https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1616485/full"
+  },
+  {
+    "id": "W4415030344",
+    "category": "盘口学习",
+    "authors": [
+      "Muyao Zhong",
+      "Yushi Lin",
+      "Peng Yang"
+    ],
+    "title": "Representation Learning of Limit Order Book: A Comprehensive Study and Benchmarking",
+    "venue": "IEEE Transactions on Big Data",
+    "year": 2026,
+    "url": "https://doi.org/10.1109/tbdata.2026.3749580",
+    "scope": "摘要与题录",
+    "finding": "统一比较表示、重建、适配与结构有效性，模型排名会随数据源改变。",
+    "application": "重建缺档前必须检查买卖价顺序、正量和价差，生成记录不能冒充真实委托。"
+  },
+  {
+    "id": "W4413003807",
+    "category": "盘口学习",
+    "authors": [
+      "Jiwon Jung",
+      "Kiseop Lee"
+    ],
+    "title": "Attention-based reading, highlighting, and forecasting of the limit order book",
+    "venue": "Quantitative Finance",
+    "year": 2025,
+    "url": "https://doi.org/10.1080/14697688.2025.2522914",
+    "scope": "摘要与题录",
+    "finding": "复合嵌入同时考虑不规则时间和不同报价档。",
+    "application": "保存真实事件间隔和档位距离，做按事件数和秒数的双重对照。"
+  },
+  {
+    "id": "W7127397306",
+    "category": "盘口学习",
+    "authors": [
+      "Zetao Zheng",
+      "Guoan Li",
+      "Decui Liang",
+      "Jie Shao"
+    ],
+    "title": "Limit Order Book Event Stream Prediction with Diffusion Model",
+    "venue": "Data Science and Engineering",
+    "year": 2026,
+    "url": "https://doi.org/10.1007/s41019-025-00328-4",
+    "scope": "摘要与题录",
+    "finding": "联合预测委托事件发生时间与类型。",
+    "application": "作为辅助训练目标，另报事件间隔校准及下一类事件误差。"
+  },
+  {
+    "id": "W3123671626",
+    "category": "中国市场",
+    "authors": [
+      "Jianan Liu",
+      "Robert F. Stambaugh",
+      "Yu Yuan"
+    ],
+    "title": "Size and value in China",
+    "venue": "Journal of Financial Economics",
+    "year": 2019,
+    "url": "https://doi.org/10.1016/j.jfineco.2019.03.008",
+    "scope": "摘要与题录",
+    "finding": "中国规模因子考虑壳价值，价值因子强调盈利价格比。",
+    "application": "用合格主板流通市值三成分位做剔除敏感性，和原文总市值及完整 CH3 存在差异。",
+    "experiment": "china"
+  },
+  {
+    "id": "W4389453665",
+    "category": "中国市场",
+    "authors": [
+      "Zhibing Li",
+      "Laura Xiaolei Liu",
+      "Xiaoyu Liu",
+      "K.C. John Wei"
+    ],
+    "title": "Replicating and Digesting Anomalies in the Chinese A-Share Market",
+    "venue": "Management Science",
+    "year": 2023,
+    "url": "https://doi.org/10.1287/mnsc.2023.4904",
+    "scope": "摘要与题录",
+    "finding": "469 个 A 股异象在主板分界与价值加权下，多数原始高低组合价差不显著。",
+    "application": "改用主板八成分位，分别报告等权与流通市值加权的多头增量。",
+    "experiment": "china"
+  },
+  {
+    "id": "W3177065827",
+    "category": "中国市场",
+    "authors": [
+      "Maarten Jansen",
+      "Laurens A. P. Swinkels",
+      "Weili Zhou"
+    ],
+    "title": "Anomalies in the China A-share market",
+    "venue": "Pacific-Basin Finance Journal",
+    "year": 2021,
+    "url": "https://doi.org/10.1016/j.pacfin.2021.101607",
+    "scope": "摘要与题录",
+    "finding": "价值、风险、交易相关异象具有一定迁移性，过去收益类证据分化。",
+    "application": "对低极端涨幅、低振幅、反转和联合评分采用完全相同的分组方式。",
+    "experiment": "china"
+  },
+  {
+    "id": "W4381839017",
+    "category": "中国市场",
+    "authors": [
+      "Qi Bao"
+    ],
+    "title": "Effectiveness of price limits: Evidence from China’s ChiNext market",
+    "venue": "PLoS ONE",
+    "year": 2023,
+    "url": "https://doi.org/10.1371/journal.pone.0287548",
+    "scope": "公开原文方法与结果段",
+    "finding": "创业板涨跌幅调整提供制度实验，触及下限后的若干负面效应更明显。",
+    "application": "按板块和制度变更日分层，分开记录无法买入、无法卖出与次日冲击。",
+    "source": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0287548"
+  },
+  {
+    "id": "W4280492566",
+    "category": "中国市场",
+    "authors": [
+      "Zhuwei Li",
+      "Xuejiao Lu",
+      "Yuan Jian Fu"
+    ],
+    "title": "Interaction influence of trading rules on the quality of stock markets: the price limit rule and day trading rule from the Shanghai and Shenzhen Stock exchanges",
+    "venue": "Applied Economics",
+    "year": 2022,
+    "url": "https://doi.org/10.1080/00036846.2022.2066621",
+    "scope": "摘要与题录",
+    "finding": "涨跌幅限制与当日回转限制存在相互作用。",
+    "application": "在逐日库存模拟中联合处理可卖量及限价锁定，不能假定新仓可当日退出。"
+  },
+  {
+    "id": "W3196503391",
+    "category": "中国市场",
+    "authors": [
+      "Markus Leippold",
+      "Qian Wang",
+      "Wenyu Zhou"
+    ],
+    "title": "Machine learning in the Chinese stock market",
+    "venue": "Journal of Financial Economics",
+    "year": 2021,
+    "url": "https://doi.org/10.1016/j.jfineco.2021.08.017",
+    "scope": "摘要与题录",
+    "finding": "中国市场机器学习研究突出流动性、成本及大小盘预测差异。",
+    "application": "在流动性门槛之上分别做市值、成本和持有期压力测试。",
+    "experiment": "china"
+  },
+  {
+    "id": "W4392356645",
+    "category": "中国市场",
+    "authors": [
+      "Franklin Allen",
+      "Jun “QJ” Qian",
+      "Susan Chenyu Shan",
+      "Julie Zhu"
+    ],
+    "title": "Dissecting the Long‐Term Performance of the Chinese Stock Market",
+    "venue": "The Journal of Finance",
+    "year": 2024,
+    "url": "https://doi.org/10.1111/jofi.13312",
+    "scope": "摘要与题录",
+    "finding": "研究将境内上市公司长期表现与净现金流、上市退市机制和治理联系起来。",
+    "application": "为长期模型补上历史退市样本和实际披露后的现金流指标，慎用存续股。"
+  },
+  {
+    "id": "W2118172567",
+    "category": "趋势与反转",
+    "authors": [
+      "THOMAS J. GEORGE",
+      "Chuan-Yang Hwang"
+    ],
+    "title": "The 52‐Week High and Momentum Investing",
+    "venue": "The Journal of Finance",
+    "year": 2004,
+    "url": "https://doi.org/10.1111/j.1540-6261.2004.00695.x",
+    "scope": "摘要与题录",
+    "finding": "距五十二周高点的位置解释部分动量表现。",
+    "application": "分别检验距长期高点、刚突破及突破后是否站稳，前二十日新高不是原始定义。"
+  },
+  {
+    "id": "W4250762315",
+    "category": "趋势与反转",
+    "authors": [
+      "Kent Daniel",
+      "Tobias J. Moskowitz"
+    ],
+    "title": "Momentum crashes",
+    "venue": "Journal of Financial Economics",
+    "year": 2016,
+    "url": "https://doi.org/10.1016/j.jfineco.2015.12.002",
+    "scope": "摘要与题录",
+    "finding": "剧烈下跌后市场反弹可能伴随动量组合极端损失。",
+    "application": "把弱市急反弹与平稳上涨分开，报告最差区间及仓位变化。"
+  },
+  {
+    "id": "W3124639629",
+    "category": "趋势与反转",
+    "authors": [
+      "Tobias J. Moskowitz",
+      "Yao Hua Ooi",
+      "Lasse Heje Pedersen"
+    ],
+    "title": "Time series momentum",
+    "venue": "Journal of Financial Economics",
+    "year": 2011,
+    "url": "https://doi.org/10.1016/j.jfineco.2011.11.003",
+    "scope": "摘要与题录",
+    "finding": "跨资产的时间序列趋势依赖自身过去收益。",
+    "application": "分开检验单股择时及同日选股，期货多空证据不能直接用于 A 股。"
+  },
+  {
+    "id": "W1998677466",
+    "category": "趋势与反转",
+    "authors": [
+      "Tobias J. Moskowitz",
+      "Mark S. Grinblatt"
+    ],
+    "title": "Do Industries Explain Momentum?",
+    "venue": "The Journal of Finance",
+    "year": 1999,
+    "url": "https://doi.org/10.1111/0022-1082.00146",
+    "scope": "摘要与题录",
+    "finding": "行业动量能解释一部分个股动量。",
+    "application": "用历史行业归属估计行业与个股残差两种信号，禁止回填当前分类。"
+  },
+  {
+    "id": "W4205539948",
+    "category": "机器学习",
+    "authors": [
+      "Shihao Gu",
+      "Bryan Kelly",
+      "Dacheng Xiu"
+    ],
+    "title": "Empirical Asset Pricing via Machine Learning",
+    "venue": "Review of Financial Studies",
+    "year": 2020,
+    "url": "https://doi.org/10.1093/rfs/hhaa009",
+    "scope": "摘要与题录",
+    "finding": "非线性模型能捕捉特征交互，动量、流动性及波动是重要输入。",
+    "application": "相同股票日对照基础模型、单周期与联合模型，禁止按测试期挑权重。",
+    "legacy_id": "gu2020"
+  },
+  {
+    "id": "W2927831250",
+    "category": "机器学习",
+    "authors": [
+      "Luyang Chen",
+      "Markus Pelger",
+      "Jason Zhu"
+    ],
+    "title": "Deep Learning in Asset Pricing",
+    "venue": "Management Science",
+    "year": 2023,
+    "url": "https://doi.org/10.1287/mnsc.2023.4695",
+    "scope": "摘要与题录",
+    "finding": "无套利约束、宏观状态与对抗式测试组合用于估计定价核。",
+    "application": "将定价误差与选股收益分开，另行检验宏观状态能否改善风险解释。"
+  },
+  {
+    "id": "W4389490991",
+    "category": "机器学习",
+    "authors": [
+      "Bryan Kelly",
+      "Semyon Malamud",
+      "Kangying Zhou"
+    ],
+    "title": "The Virtue of Complexity in Return Prediction",
+    "venue": "The Journal of Finance",
+    "year": 2023,
+    "url": "https://doi.org/10.1111/jofi.13298",
+    "scope": "摘要与题录",
+    "finding": "复杂模型在美国市场收益预测中可能受益于大量参数。",
+    "application": "保持样本与调参预算一致，画复杂度和样本外损失曲线。"
+  },
+  {
+    "id": "W4412638842",
+    "category": "机器学习",
+    "authors": [
+      "Bhaskar Goswami",
+      "Ajim Uddin"
+    ],
+    "title": "Significance of predictors: revisiting stock return predictions using explainable AI",
+    "venue": "Annals of Operations Research",
+    "year": 2025,
+    "url": "https://doi.org/10.1007/s10479-025-06717-2",
+    "scope": "摘要与题录",
+    "finding": "多个模型对特征重要性的排序可用于重审预测变量。",
+    "application": "分组移除相关特征并检查跨期一致性，注意力和重要性不具有因果含义。"
+  },
+  {
+    "id": "W2626778328",
+    "category": "多尺度建模",
+    "authors": [
+      "Ashish Vaswani",
+      "Noam Shazeer",
+      "Niki Jitendra Parmar",
+      "Jakob Uszkoreit",
+      "Llion Jones",
+      "Aidan N. Gomez",
+      "Łukasz Kaiser",
+      "Illia Polosukhin"
+    ],
+    "title": "Attention Is All You Need",
+    "venue": "neural information processing systems",
+    "year": 2017,
+    "url": "https://doi.org/10.48550/arxiv.1706.03762",
+    "scope": "摘要与题录",
+    "finding": "自注意力允许跨位置的信息交互。",
+    "application": "事件序列加入因果掩码和时间间隔，屏蔽未发生的数据。"
+  },
+  {
+    "id": "W4310416691",
+    "category": "多尺度建模",
+    "authors": [
+      "Yuqi Nie",
+      "Nam H. Nguyen",
+      "Phanwadee Sinthong",
+      "Jayant R. Kalagnanam"
+    ],
+    "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers",
+    "venue": "International Conference on Learning Representations",
+    "year": 2023,
+    "url": "https://doi.org/10.48550/arxiv.2211.14730",
+    "scope": "摘要与题录",
+    "finding": "PatchTST 把时间序列分块，降低长历史的编码负担。",
+    "application": "比较 240 日逐日输入和 24 个十日块，固定训练截止日。"
+  },
+  {
+    "id": "W4382203079",
+    "category": "多尺度建模",
+    "authors": [
+      "Ailing Zeng",
+      "Muxi Chen",
+      "Lei Zhang",
+      "Qiang Xu"
+    ],
+    "title": "Are Transformers Effective for Time Series Forecasting?",
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "year": 2023,
+    "url": "https://doi.org/10.1609/aaai.v37i9.26317",
+    "scope": "摘要与题录",
+    "finding": "简单线性模型在若干长序列基准上可以超过复杂模型。",
+    "application": "增加固定正则线性对照，独立测量序列相对静态位置的增量。"
+  },
+  {
+    "id": "W4387561305",
+    "category": "多尺度建模",
+    "authors": [
+      "Yong Liu",
+      "Tengge Hu",
+      "Haoran Zhang",
+      "Haixu Wu",
+      "Shiyu Wang",
+      "Lintao Ma",
+      "Mingsheng Long"
+    ],
+    "title": "iTransformer: Inverted Transformers Are Effective for Time Series Forecasting",
+    "venue": "International Conference on Learning Representations",
+    "year": 2024,
+    "url": "https://doi.org/10.48550/arxiv.2310.06625",
+    "scope": "摘要与题录",
+    "finding": "iTransformer 将变量作为注意力单元。",
+    "application": "按价格、委托、成交、市场背景分组编码并保留缺失标记。"
+  },
+  {
+    "id": "W2996331899",
+    "category": "多尺度建模",
+    "authors": [
+      "Bryan Y. Lim",
+      "Sercan Ö. Arık",
+      "Nicolas Loeff",
+      "Tomas Pfister"
+    ],
+    "title": "Temporal Fusion Transformers for interpretable multi-horizon time series forecasting",
+    "venue": "International Journal of Forecasting",
+    "year": 2021,
+    "url": "https://doi.org/10.1016/j.ijforecast.2021.03.012",
+    "scope": "摘要与题录",
+    "finding": "TFT 区分静态变量、已知未来变量和历史观察，并做变量选择。",
+    "application": "交易时钟可以提前给定，当天收盘市场宽度不能用于当日盘中。"
+  },
+  {
+    "id": "W4398836644",
+    "category": "多尺度建模",
+    "authors": [
+      "Shiyu Wang",
+      "Haixu Wu",
+      "Xiaoming Shi",
+      "Tengge Hu",
+      "Huakun Luo",
+      "Lintao Ma",
+      "James Y. Zhang",
+      "Jun Zhou"
+    ],
+    "title": "TimeMixer: Decomposable Multiscale Mixing for Time Series Forecasting",
+    "venue": "International Conference on Learning Representations",
+    "year": 2024,
+    "url": "https://doi.org/10.48550/arxiv.2405.14616",
+    "scope": "公开原文方法与结果段",
+    "finding": "TimeMixer 在不同尺度混合趋势与季节成分，并融合多尺度预测。",
+    "application": "把日内时段效应与突发流量分开，分别移除各分支评价。",
+    "source": "https://arxiv.org/html/2405.14616v1"
+  },
+  {
+    "id": "W4303438998",
+    "category": "多尺度建模",
+    "authors": [
+      "Haixu Wu",
+      "Tengge Hu",
+      "Yong Liu",
+      "Hang Zhou",
+      "Jianmin Wang",
+      "Mingsheng Long"
+    ],
+    "title": "TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis",
+    "venue": "International Conference on Learning Representations",
+    "year": 2023,
+    "url": "https://doi.org/10.48550/arxiv.2210.02186",
+    "scope": "摘要与题录",
+    "finding": "TimesNet 以多周期二维结构建模期内和跨期变化。",
+    "application": "按交易时段对齐量能，午休和停牌缺口保留掩码。"
+  },
+  {
+    "id": "W3122563224",
+    "category": "文本信息",
+    "authors": [
+      "Paul C. Tetlock",
+      "Maytal Saar‐Tsechansky",
+      "Sofus A. Macskassy"
+    ],
+    "title": "More Than Words: Quantifying Language to Measure Firms' Fundamentals",
+    "venue": "The Journal of Finance",
+    "year": 2008,
+    "url": "https://doi.org/10.1111/j.1540-6261.2008.01362.x",
+    "scope": "摘要与题录",
+    "finding": "公司新闻的负面措辞与未来盈利及收益有关。",
+    "application": "对公告和雪球观点按首次可见时点构建事件，避免使用编辑后内容。"
+  },
+  {
+    "id": "W2152136804",
+    "category": "文本信息",
+    "authors": [
+      "Tim Loughran",
+      "Bill McDonald"
+    ],
+    "title": "When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10‐Ks",
+    "venue": "The Journal of Finance",
+    "year": 2011,
+    "url": "https://doi.org/10.1111/j.1540-6261.2010.01625.x",
+    "scope": "摘要与题录",
+    "finding": "通用负面词典会误判金融文本。",
+    "application": "给中文公告、研报和个人发言分别标注，抽样复核否定及引用。"
+  },
+  {
+    "id": "W7222950207",
+    "category": "文本信息",
+    "authors": [
+      "Anjana Yatawara"
+    ],
+    "title": "Empirical asset pricing via large language models",
+    "venue": "The Journal of Finance and Data Science",
+    "year": 2026,
+    "url": "https://doi.org/10.1016/j.jfds.2026.100207",
+    "scope": "摘要与题录",
+    "finding": "匿名与暴露股票身份、日期的比较可检查语言模型记忆风险。",
+    "application": "对历史观点做隐去作者、股票和日期的盲测，排除模型记忆导致的虚高结果。"
+  },
+  {
+    "id": "W1988270113",
+    "category": "组合与执行",
+    "authors": [
+      "Robert F. Almgren",
+      "Neil A. Chriss"
+    ],
+    "title": "Optimal execution of portfolio transactions",
+    "venue": "The Journal of Risk",
+    "year": 2001,
+    "url": "https://doi.org/10.21314/jor.2001.041",
+    "scope": "摘要与题录",
+    "finding": "执行路径要权衡价格冲击与等待期间的风险。",
+    "application": "在不同参与率和成交额下模拟冲击，固定基点只是成本场景。"
+  },
+  {
+    "id": "W3123718809",
+    "category": "组合与执行",
+    "authors": [
+      "Nicolae Bogdan Garleanu",
+      "Lasse Heje Pedersen"
+    ],
+    "title": "Dynamic Trading with Predictable Returns and Transaction Costs",
+    "venue": "The Journal of Finance",
+    "year": 2013,
+    "url": "https://doi.org/10.1111/jofi.12080",
+    "scope": "摘要与题录",
+    "finding": "当信号衰减速度不同且交易有成本，最优交易可只走向目标的一部分。",
+    "application": "先做每次向目标移动一半的对照，不宣称已经估计最优速度。",
+    "experiment": "costs"
+  },
+  {
+    "id": "W2810549916",
+    "category": "组合与执行",
+    "authors": [
+      "Richard C. Grinold"
+    ],
+    "title": "Linear Trading Rules for Portfolio Management",
+    "venue": "The Journal of Portfolio Management",
+    "year": 2018,
+    "url": "https://doi.org/10.3905/jpm.2018.44.6.109",
+    "scope": "摘要与题录",
+    "finding": "动态组合管理可用部分调整的线性交易规则近似。",
+    "application": "区分持仓保留和分步调整，检查微小残余仓位与整手约束。",
+    "experiment": "costs"
+  },
+  {
+    "id": "W1511548726",
+    "category": "组合与执行",
+    "authors": [
+      "Robert Novy‐Marx",
+      "Mihail Velikov"
+    ],
+    "title": "A Taxonomy of Anomalies and Their Trading Costs",
+    "venue": "Review of Financial Studies",
+    "year": 2015,
+    "url": "https://doi.org/10.1093/rfs/hhv063",
+    "scope": "摘要与题录",
+    "finding": "新开仓和继续持有采用不同标准，有助于降低异象交易成本。",
+    "application": "在同一模型评分下优先保留前 35% 老仓，再按排名补足约 20% 席位。",
+    "legacy_id": "novymarx2016",
+    "experiment": "costs"
+  },
+  {
+    "id": "W2614466292",
+    "category": "组合与执行",
+    "authors": [
+      "Alan Moreira",
+      "Tyler Muir"
+    ],
+    "title": "Volatility‐Managed Portfolios",
+    "venue": "The Journal of Finance",
+    "year": 2017,
+    "url": "https://doi.org/10.1111/jofi.12513",
+    "scope": "摘要与题录",
+    "finding": "高波动下降低风险敞口的历史效果取决于风险与预期收益的关系。",
+    "application": "与同平均仓位基准比较，避免把低仓位本身解释为择时。"
+  },
+  {
+    "id": "W3125345712",
+    "category": "组合与执行",
+    "authors": [
+      "Adam Zaremba",
+      "Jerzy Nikorowski"
+    ],
+    "title": "Trading costs, short sale constraints, and the performance of stock market anomalies in Emerging Europe",
+    "venue": "Economic Research-Ekonomska Istraživanja",
+    "year": 2019,
+    "url": "https://doi.org/10.1080/1331677x.2018.1545593",
+    "scope": "摘要与题录",
+    "finding": "部分新兴市场的异象收益受交易费用和卖空限制影响。",
+    "application": "以多头净表现为主，不能把国外收益率作为 A 股收益目标。",
+    "experiment": "costs"
+  },
+  {
+    "id": "W3122118888",
+    "category": "统计审计",
+    "authors": [
+      "Andrew W. Lo",
+      "A. Craig MacKinlay"
+    ],
+    "title": "Data-Snooping Biases in Tests of Financial Asset Pricing Models",
+    "venue": "Review of Financial Studies",
+    "year": 1990,
+    "url": "https://doi.org/10.1093/rfs/3.3.431",
+    "scope": "摘要与题录",
+    "finding": "用数据挑选特征构造组合会扭曲资产定价检验。",
+    "application": "保存所有试过的信号和阈值，单列事后追加检验。"
+  },
+  {
+    "id": "W2135606128",
+    "category": "统计审计",
+    "authors": [
+      "Halbert White"
+    ],
+    "title": "A Reality Check for Data Snooping",
+    "venue": "Econometrica",
+    "year": 2000,
+    "url": "https://doi.org/10.1111/1468-0262.00152",
+    "scope": "摘要与题录",
+    "finding": "在多种规则中寻找最优者时需要相对同一基准校正搜索偏差。",
+    "application": "冻结基准，保留完整候选集合。当前使用 Holm，并未实现 White 原检验。"
+  },
+  {
+    "id": "W2050902901",
+    "category": "统计审计",
+    "authors": [
+      "Peter Reinhard Hansen"
+    ],
+    "title": "A Test for Superior Predictive Ability",
+    "venue": "Journal of Business and Economic Statistics",
+    "year": 2005,
+    "url": "https://doi.org/10.1198/073500105000000063",
+    "scope": "摘要与题录",
+    "finding": "SPA 检验用于比较候选预测相对基准的优势。",
+    "application": "将损失差和弱候选处理写入后续确认试验，避免只报告最佳模型。"
+  },
+  {
+    "id": "W2076396344",
+    "category": "统计审计",
+    "authors": [
+      "Dimitris N. Politis",
+      "Joseph P. Romano"
+    ],
+    "title": "The Stationary Bootstrap",
+    "venue": "Journal of the American Statistical Association",
+    "year": 1994,
+    "url": "https://doi.org/10.1080/01621459.1994.10476870",
+    "scope": "摘要与题录",
+    "finding": "平稳自助法重采样几何长度的连续块以保留局部时间相关。",
+    "application": "所有候选共享日期索引，保留横截面相关，检查不同平均块长。",
+    "experiment": "audit"
+  },
+  {
+    "id": "W2121044470",
+    "category": "统计审计",
+    "authors": [
+      "Sture Holm"
+    ],
+    "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+    "venue": "Scandinavian Journal of Statistics",
+    "year": 1979,
+    "url": "https://www.jstor.org/stable/4615733",
+    "scope": "摘要与题录",
+    "finding": "逐步拒绝法控制一组假设出现至少一次错误拒绝的概率。",
+    "application": "每期按明确的检验族做 Holm 校正，不能覆盖此前未登记的尝试。",
+    "experiment": "audit"
+  },
+  {
+    "id": "W2110065044",
+    "category": "统计审计",
+    "authors": [
+      "Yoav Benjamini",
+      "Yosef Hochberg"
+    ],
+    "title": "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing",
+    "venue": "Journal of the Royal Statistical Society Series B (Statistical Methodology)",
+    "year": 1995,
+    "url": "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x",
+    "scope": "摘要与题录",
+    "finding": "BH 程序控制预期错误发现比例，原始证明考虑独立检验。",
+    "application": "作为探索性参考同时给出 BH 和 Holm，相关因子不默认满足原假设条件。",
+    "experiment": "audit"
+  },
+  {
+    "id": "W2732395805",
+    "category": "统计审计",
+    "authors": [
+      "David H. Bailey",
+      "Jonathan Michael Borwein",
+      "Marcos M. López de Prado",
+      "Qiji Jim Zhu"
+    ],
+    "title": "The probability of backtest overfitting",
+    "venue": "The Journal of Computational Finance",
+    "year": 2016,
+    "url": "https://doi.org/10.21314/jcf.2016.322",
+    "scope": "摘要与题录",
+    "finding": "组合对称交叉验证用于评估样本内优胜策略样本外失效的风险。",
+    "application": "记录完整超参数矩阵，时间序列另保留顺序测试，不把随机折当实盘历史。"
+  },
+  {
+    "id": "W3124863268",
+    "category": "统计审计",
+    "authors": [
+      "David H. Bailey",
+      "Marcos M. López de Prado"
+    ],
+    "title": "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality",
+    "venue": "The Journal of Portfolio Management",
+    "year": 2014,
+    "url": "https://doi.org/10.3905/jpm.2014.40.5.094",
+    "scope": "摘要与题录",
+    "finding": "修正夏普比率考虑试验选择与非正态性导致的夸大。",
+    "application": "保存测试次数、收益偏度和峰度，无完整搜索日志时不报告修正夏普。"
+  },
+  {
+    "id": "W3128785084",
+    "category": "统计审计",
+    "authors": [
+      "Theis Ingerslev Jensen",
+      "Bryan Kelly",
+      "Lasse Heje Pedersen"
+    ],
+    "title": "Is There a Replication Crisis in Finance?",
+    "venue": "The Journal of Finance",
+    "year": 2023,
+    "url": "https://doi.org/10.1111/jofi.13249",
+    "scope": "摘要与题录",
+    "finding": "按经济机制聚类并跨国验证，复制证据可能比逐个异象检验更强。",
+    "application": "保留同族候选，比较跨市场和跨期证据，避免把维度数当独立发现数。"
+  },
+  {
+    "id": "W3036121366",
+    "category": "统计审计",
+    "authors": [
+      "Andrew Y. Chen",
+      "Tom Zimmermann"
+    ],
+    "title": "Open Source Cross-Sectional Asset Pricing",
+    "venue": "Critical Finance Review",
+    "year": 2021,
+    "url": "https://doi.org/10.1561/104.00000112",
+    "scope": "摘要与题录",
+    "finding": "标准化代码和数据定义有助于解释复制差异。",
+    "application": "将输入版本、指标定义、时间切分、费用、候选数和失败结果一同发布。"
+  }
+]

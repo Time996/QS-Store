@@ -2,6 +2,39 @@
 
 > **软件栈标准（2026-12-24）**：新研究统一入口为 `python -X utf8 -m quantlab.standard {verify,inventory,registry,factor-eval}`；运行审计用 `quantlab.core.RunContext`；因子治理见 `data_lake/factors/FACTOR_REGISTRY.json`（154条，白名单暂空）与 `docs/量化库标准化_v1.md`；全栈分层/兼容边界见 `docs/软件栈标准化_v1.md`。旧 `python -X utf8 -m quantlab ...` 入口与既有报告保持不变；`quantlab/deep/*` 为 legacy_trial（v3等失效）。
 
+
+[行情演化与 T+1 仓位](docs/行情阶段.md) · [净值曲线与分阶段诊断](reports/phase/index.html) · `python -m quantlab phase`
+
+[沃尔核材跨股预训练](docs/跨股预训练.md) · [七组模型与执行时机](reports/transfer/index.html) · `python -m quantlab transfer`
+
+[论文方法与沪深实证](docs/论文方法与实证.md) · [61 篇论文与四组实验](reports/papers/index.html) · `python -m quantlab papers --help`
+
+[多周期判断池与转折预警](docs/多周期判断池.md) · [交互评估](reports/evidence/index.html) · `python -m quantlab evidence --help`
+
+[多窗口盘口深度学习](docs/盘口序列评价.md) · [交互评价表](reports/tape/index.html) · `python -m quantlab tape --help`
+
+[多周期信号与盘口语言](docs/多周期与盘口.md) · [盘口回放和仓位结果](reports/signals/index.html) · `python -m quantlab signals --help`
+
+[突破路径与多任务模型](docs/突破路径研究.md) · [分组检验](reports/breakout/index.html) · `python -m quantlab breakout --help`
+
+[沪深日线扩样与沃尔核材复核](docs/扩样研究.md) · [结果图表](reports/expanded/index.html)
+
+[经典形态图册与直接仓位模型](docs/经典形态与策略网络.md)
+
+[沃尔核材 TCN + GRU 仓位实验](docs/沃尔核材深度学习.md)
+
+[沃尔核材动态仓位](docs/沃尔核材动态仓位.md)
+
+[沃尔核材 002130 逐笔成交研究](docs/沃尔核材逐笔研究.md)
+
+[逐笔高级行为研究](docs/逐笔行为研究.md) · `python -m quantlab.behavior_test`
+
+[五档盘口与历史样本](docs/五档盘口.md) · `python -m quantlab book --help`
+
+[高频数据与成交明细](docs/高频数据.md) · 运行 `python -m quantlab hf --help` 查看用法。
+
+近期研究见 [A 股日线纯多因子筛选与留出验证](docs/日线纯多因子研究.md)。运行 `python -m quantlab discover` 可复核本地日线样本。
+
 > A 股 ETF 与核心个股的本地量化研究台：数据同步 → 多维评分 → 市场状态 → 规则化回测 → 因子 IC 诊断 → 离线研究报告；v0.2.0 新增全市场扫描（全 A 股 + 全市场 ETF 当前快照）、近实时监控台（收盘评分 + 盘中行情叠加）、参考组合决策台（雪球公开组合 · PIT 历史调仓系统分析 · 高增长高质量参考策略）、因子库/策略库（**219 因子/9 族/22 文献/5 策略**：23 内置 + Qlib Alpha158 158 + 文献经典 16 + Alpha101 22）与单股 CNN 实验（**002130 沃尔核材**，独立目录 `002130/`：日线实验 → 2026-12-21 晚 60 分钟修订 → **2026-12-22 用 Baostock 从最早可得 2020-01-02 延伸至 2026-12-21 的 5 分钟长历史最终版**（81,072根）`002130/intraday/5min/`，共 59 文件）。
 
 | 项目 | 说明 |
