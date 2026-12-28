@@ -1,5 +1,7 @@
 # 系统量化研究平台
 
+[行情演化与 T+1 仓位](docs/行情阶段.md) · [净值曲线与分阶段诊断](reports/phase/index.html) · `python -m quantlab phase`
+
 [沃尔核材跨股预训练](docs/跨股预训练.md) · [七组模型与执行时机](reports/transfer/index.html) · `python -m quantlab transfer`
 
 [论文方法与沪深实证](docs/论文方法与实证.md) · [61 篇论文与四组实验](reports/papers/index.html) · `python -m quantlab papers --help`
