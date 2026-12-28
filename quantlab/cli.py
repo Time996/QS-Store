@@ -453,6 +453,12 @@ def build_parser() -> argparse.ArgumentParser:
     hf.add_argument("--refresh", action="store_true")
     hf.set_defaults(func=high_frequency.run)
 
+    from .breakout_lab import run as breakout_run
+    breakout = sub.add_parser("breakout", help="突破后续走势与多任务模型分组检验")
+    breakout.add_argument("--rebuild", action="store_true", help="从扩样原表重建路径并训练")
+    breakout.add_argument("--fit", action="store_true", help="从路径缓存重新训练模型")
+    breakout.set_defaults(func=breakout_run)
+
     from .discovery import run
     discover = sub.add_parser("discover", help="日线纯多因子筛选与时间留出验证")
     discover.add_argument("--posts", help="一舟轻渡_ 公开发言 JSON")
