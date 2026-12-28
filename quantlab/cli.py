@@ -453,6 +453,15 @@ def build_parser() -> argparse.ArgumentParser:
     hf.add_argument("--refresh", action="store_true")
     hf.set_defaults(func=high_frequency.run)
 
+    from .signal_lab import run as signals_run
+    signals = sub.add_parser("signals", help="全池长短周期信号、消融对照和持仓回测")
+    mode = signals.add_mutually_exclusive_group()
+    mode.add_argument("--rebuild", action="store_true", help="重建样本、训练并回测")
+    mode.add_argument("--fit", action="store_true", help="从样本缓存训练并回测")
+    mode.add_argument("--report", action="store_true", help="从已保存的评估结果重算统计")
+    mode.add_argument("--book", action="store_true", help="复核本地盘口与沃尔核材逐笔记录")
+    signals.set_defaults(func=signals_run)
+
     from .breakout_lab import run as breakout_run
     breakout = sub.add_parser("breakout", help="突破后续走势与多任务模型分组检验")
     breakout.add_argument("--rebuild", action="store_true", help="从扩样原表重建路径并训练")

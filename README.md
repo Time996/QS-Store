@@ -1,5 +1,7 @@
 # 系统量化研究平台
 
+[多周期信号与盘口语言](docs/多周期与盘口.md) · [盘口回放和仓位结果](reports/signals/index.html) · `python -m quantlab signals --help`
+
 [突破路径与多任务模型](docs/突破路径研究.md) · [分组检验](reports/breakout/index.html) · `python -m quantlab breakout --help`
 
 [沪深日线扩样与沃尔核材复核](docs/扩样研究.md) · [结果图表](reports/expanded/index.html)
