@@ -1,5 +1,5 @@
-# Large raw data / databases / models — NOT in GitHub
-data/
+﻿# Large raw data / databases / models 鈥?NOT in GitHub
+/data/
 002130/
 logs/
 data_lake/*
@@ -31,6 +31,7 @@ venv/
 *.log
 reports/_preview*
 reports/rt_snapshot.json
+reports/pdf_pages/
 
 # Secrets & local credentials
 .env

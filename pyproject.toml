@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantlab"
+version = "0.2.0"
+description = "A-share systematic research platform: data, factors, backtests, reports and standardized research interfaces"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "requests>=2.31",
+  "jinja2>=3.1",
+  "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+research = ["duckdb", "scipy", "torch"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+include = ["quantlab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+exclude = ["quantlab/deep", "quantlab/standard", "quantlab/core", "reports", "data_lake"]

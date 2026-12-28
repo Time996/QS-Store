@@ -1,0 +1,126 @@
+"""Canonical Factor Registry page: reports/factors.html."""
+from __future__ import annotations
+
+import json
+from datetime import datetime
+
+from jinja2 import Template
+
+from ..core.paths import REPORTS
+from .navigation import inject_file
+
+
+def _load(name, default=None):
+    p = REPORTS / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
+
+
+STATUS = {
+    "banned": ("禁用", "red", "审计失败/前视，不允许使用"),
+    "pending_audit": ("待审计", "amber", "未做截断重算/因果审计"),
+    "legacy_unverified": ("旧库未审计", "gray", "只能作legacy基线参照"),
+    "planned_import": ("计划导入", "blue", "开源候选；未实现/未计算/未审计"),
+    "planned": ("计划", "blue", "论文因子，待补数据/实现"),
+}
+
+
+def render() -> str:
+    reg = _load("../data_lake/factors/FACTOR_REGISTRY.json") or {}
+    wl = _load("../data_lake/factors/factor_whitelist.json") or {}
+    dq = _load("data_quality_gate.json") or {}
+    audit = _load("factor_audit_v1.json") or {}
+    ic_audit = _load("factor_ic_audit_v1.json") or {}
+    final_sel = _load("factor_final_selection_v1.json") or {}
+    composite = _load("factor_composite_v1.json") or {}
+    fe = _load("factor_eval_example.json") or []
+    fe2 = _load("factor_eval_ttmfix_example.json") or []
+    factors = reg.get("factors", [])
+    status_counts = reg.get("status_counts", {})
+    source_counts = reg.get("source_counts", {})
+    status_labels = {k: v[0] for k, v in STATUS.items()}
+    rows = []
+    for f in factors:
+        st = f.get("status", "legacy_unverified"); lab, tone, desc = STATUS.get(st, (st, "gray", ""))
+        ic = f.get("ic_v2_mean"); ic_t = f.get("ic_v2_t")
+        if ic is not None:
+            ic_s = f"{ic:+.4f}"; ic_note = f"v2 full-sample; FDR q={f.get('fdr_q','—')}"
+        elif f.get("ttm_bug_affected"):
+            ic = f.get("full_sample_ic"); ic_t = f.get("full_sample_ic_t")
+            ic_s = "—"; ic_note = "fullA_v1 TTM失效"
+        elif ic is None:
+            ic = f.get("full_sample_ic"); ic_t = f.get("full_sample_ic_t"); ic_s = "—"; ic_note = "未计算v2 IC"
+        else:
+            ic_s = f"{ic:+.4f}"; ic_note = "v1全样本参考"
+        rows.append({"id": f["id"], "source": f.get("source", ""), "family": f.get("family", ""), "status": st, "label": lab, "tone": tone,
+                     "audit": f.get("audit_status", ""), "baseline": bool(f.get("baseline_use")), "direction": f.get("direction_hypothesis"),
+                     "ic": ic_s, "ic_t": ic_t, "ic_note": ic_note, "notes": f.get("notes", ""), "selected_v3": bool(f.get("selected_v3")),
+                     "stage2": bool(f.get("stage2_candidate")), "fdr_q": f.get("fdr_q"),
+                     "final_rep": bool(f.get("research_stage2")),
+                     "ttm": bool(f.get("ttm_bug_affected"))})
+    eval_rows = []
+    seen = set()
+    for r in (fe if isinstance(fe, list) else [fe]) + (fe2 if isinstance(fe2, list) else [fe2]):
+        if r and r.get("factor") not in seen:
+            seen.add(r["factor"]); eval_rows.append(r)
+    html = Template("""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>因子库 · Factor Registry · QUANTLAB</title>
+<style>
+:root{--bg:#090d15;--card:#111827;--line:#233046;--tx:#e7ecf5;--mut:#8b95a7;--blue:#60a5fa;--rose:#fb7185;--amber:#fbbf24;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1440px;margin:0 auto;padding:24px 24px 60px}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}.kicker{font-size:11px;letter-spacing:.15em;color:var(--blue);font-weight:700}.hero h1{font-size:26px;margin:2px 0 4px}.sub{color:var(--mut);font-size:12px}
+.banner{border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.06);border-radius:10px;padding:10px 14px;font-size:12px;color:#fecdd3;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 18px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px}.kpi .k{font-size:10px;color:var(--mut);letter-spacing:.03em}.kpi .v{font-size:21px;font-weight:750}.kpi .s{font-size:10px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:15px}.card h2{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px}.tag{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:2px 7px;color:var(--mut)}.tag.red{color:#fda4af;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.08)}.tag.amber{color:#fcd34d;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06)}.tag.blue{color:#93c5fd;border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.06)}.tag.gray{color:#9aa6b8}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.controls input,.controls select{background:#0c1320;border:1px solid #2a3a52;color:var(--tx);border-radius:7px;padding:6px 9px;font-size:12px}.controls input{min-width:220px}.tablewrap{max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;font-size:11.5px}th,td{padding:6px 8px;border-bottom:1px solid #1c283b;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#0e1726;color:var(--mut);z-index:1;font-weight:600;white-space:nowrap}tr:hover td{background:#152135}.num{text-align:right;font-variant-numeric:tabular-nums}.mut{color:var(--mut)}.small{font-size:11px;color:var(--mut)}.good{color:var(--green)}.bad{color:#fda4af}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+<div class="hero"><div><div class="kicker">FACTOR REGISTRY · STANDARD LIBRARY</div><h1>因子库 · 标准注册表</h1><div class="sub">唯一权威来源：fullA_v2 · <b>{{ reg.factor_count }} 条候选</b> · 白名单为空 · 旧 219 因子库已标 legacy</div></div><div class="small"><a href="standard.html">← 标准研究台</a> · <a href="library.html">旧219因子库（legacy）</a></div></div>
+<div class="banner"><b>候选项数量升级 ≠ 因子有效：</b>917 条中仅部分有实现；<b>白名单为空（active=0）</b>，不能选股。Alpha183 因全样本前视 <b>banned</b>；109 用户因子待逐个截断重算审计；Qlib Alpha158/Alpha360、WorldQuant Alpha101、GTJA Alpha191 等开源因子待移植/审计。数据已切 <b>fullA_v2</b>（TTM修复）；旧 v2/v3 结果作废。表中 IC 为 v1 全样本参考，TTM 字段已标“—（v1失效）”；不能当 OOS。</div>
+{% if audit.get('user_truncation') %}<div class="banner" style="border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05);color:#a7f3d0"><b>审计进度（{{ audit.generated_at }}）：</b>用户因子截断重算抽样（{{ (audit.user_truncation.codes or [])|join(' / ') }}；{{ (audit.user_truncation.cutoffs or [])|join('、') }}）：<b>{{ audit.user_truncation.passed|length }} / {{ audit.user_truncation.tested }} 通过</b>，warned={{ audit.user_truncation.warned|join(', ') }}；<b>仍不是白名单</b>——还需全量截断/PIT/多重检验/walk-forward。源码静态扫描：Alpha158/101/classic 的 shift(-5) 是标签，需人工确认；user Alpha183 全样本 cumsum fail。</div>{% endif %}
+{% if ic_audit %}<div class="banner" style="border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.05);color:#bfdbfe"><b>IC/多重检验审计（{{ ic_audit.period }}）：</b>测试 <b>{{ ic_audit.n_factors }}</b>（自建{{ ic_audit.self_factors }}+用户{{ ic_audit.user_factors }}）；BH-FDR通过 <b>{{ ic_audit.fdr_pass_count }}</b>；stage2统计候选 <b>{{ ic_audit.stage2_candidate_count }}</b>；<b>仍不是白名单</b>（全样本、非OOS、相关性未去重、无walk-forward）。</div>{% endif %}
+<div class="kpis">
+<div class="kpi"><div class="k">注册因子</div><div class="v">{{ reg.factor_count }}</div><div class="s">自建+用户+Qlib/Alpha101/Alpha191/Alpha360</div></div>
+<div class="kpi"><div class="k">白名单</div><div class="v" style="color:#fbbf24">{{ wl.active|length }}</div><div class="s">active；当前无因子通过</div></div>
+<div class="kpi"><div class="k">禁用</div><div class="v" style="color:#fb7185">{{ status_counts.banned or 0 }}</div><div class="s">Alpha183 · 前视</div></div>
+<div class="kpi"><div class="k">待审计</div><div class="v">{{ status_counts.pending_audit or 0 }}</div><div class="s">用户 + 旧库已实现因子</div></div>
+<div class="kpi"><div class="k">旧库未审计</div><div class="v">{{ status_counts.legacy_unverified or 0 }}</div><div class="s">baseline 23个仅作参照</div></div>
+<div class="kpi"><div class="k">计划导入</div><div class="v">{{ status_counts.planned_import or 0 }}</div><div class="s">Alpha360/Alpha101/Alpha191待移植</div></div>
+</div>
+<div class="card"><h2>0 · 开源候选来源（数量 ≠ 有效） <span class="tag">open-source expansion</span></h2>
+<div class="small" style="margin-bottom:8px">参考 Qlib Alpha158 / Qlib Alpha360、WorldQuant Alpha101（Kakushadze 2016）、国泰君安 Alpha191、文献经典 16、旧平台内置；已实现但未审计标 <b>pending_audit</b>，未实现标 <b>planned_import</b>。**只有 whitelist 中的因子可用于新研究，当前为空。**</div>
+<table><tr><th>来源</th><th class="num">候选数</th><th>状态</th></tr>{% for src,n in source_counts.items() %}<tr><td>{{src}}</td><td class="num">{{n}}</td><td class="mut">{{ '已实现待审计' if 'planned' not in src else '计划/未实现' }}{% if 'alpha360' in src %} · Qlib 60d×6字段{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>1 · 标准因子评价（fullA_v2 · 全样本 · 行业中性 · 非OOS） <span class="tag">factor_eval</span></h2>
+<div class="two"><div><table><tr><th>因子</th><th class="num">IC均值</th><th class="num">ICIR</th><th class="num">NW t</th><th class="num">多空</th><th class="num">多空t</th><th class="num">换手</th></tr>
+{% for r in eval_rows %}<tr><td>{{r.factor}} <span class="tag gray">fwd_20 · {{r.n_periods}}期</span></td><td class="num">{{ '%+.4f'|format(r.ic_mean) }}</td><td class="num">{{ '%+.2f'|format(r.icir) }}</td><td class="num"><b>{{ '%+.2f'|format(r.newey_west_t) }}</b></td><td class="num">{{ '%+.2f'|format((r.long_short_mean or 0)*100) }}%</td><td class="num">{{ '%+.2f'|format(r.long_short_t) }}</td><td class="num">{{ '%.1f'|format((r.top_decile_turnover or 0)*100) }}%</td></tr>{% endfor %}
+</table></div><div><table><tr><th>修正前后</th><th class="num">fullA_v1（TTM失效）</th><th class="num">fullA_v2（修正）</th></tr><tr><td>EP IC / NW t</td><td class="num">+0.0335 / 2.95</td><td class="num"><b>+0.0175 / 1.55</b></td></tr><tr><td>ROE IC / NW t</td><td class="num">旧值偏高</td><td class="num"><b>−0.01235 / −1.13</b></td></tr><tr><td>EP多空t</td><td class="num">1.90</td><td class="num"><b>0.25</b></td></tr></table><div class="small" style="margin-top:8px">EP显著性消失；ROE转负不显著。数据修复后不再支持“EP/ROE强因子”的旧结论。</div></div></div>
+<div class="small" style="margin-top:8px">指标：月度信号，fwd_20，winsorize 1/99 → 行业中性 → zscore；IC=Spearman，t=Newey-West(lag5)，换手=top decile月度单边。全样本、未做多重检验；不是OOS。</div></div>
+{% if final_sel %}<div class="card"><h2>1.5 · 最终候选（一次性选择：训练期FDR → 2023/后验同号 → 价值相关性聚类） <span class="tag">research only</span></h2>
+<div class="two"><div><div class="small">代表因子（{{ final_sel.representatives|length }}个去重代表 / {{ final_sel.n_clusters }}个相关簇）：</div><div class="chips" style="line-height:2">{% for f in final_sel.representatives %}<span class="tag blue">{{f}}</span>{% endfor %}</div>
+<div class="small" style="margin-top:6px">训练FDR通过{{ final_sel.train_fdr_pass }} / 候选{{ final_sel.train_candidates }} / 去重簇{{ final_sel.n_clusters }}；Alpha183强制排除；白名单active仍=0。</div></div>
+<div><table><tr><th>等权方向复合IC</th><th class="num">IC</th><th class="num">t</th><th class="num">期数</th></tr>{% for k,v in final_sel.composite_ic.items() %}<tr><td>{{k}}</td><td class="num">{{ '%+.4f'|format(v.ic) }}</td><td class="num">{{ '%+.2f'|format(v.t) }}</td><td class="num">{{v.n}}</td></tr>{% endfor %}</table>
+{% if composite %}<table style="margin-top:8px"><tr><th>top30等权组合</th><th class="num">净收益</th><th class="num">HS300</th><th class="num">IR</th><th class="num">MDD</th></tr>
+<tr><td>2023验证</td><td class="num bad">{{ '%.2f'|format((composite.val_2023.total_net or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((composite.val_2023.total_hs or 0)*100) }}%</td><td class="num">{{ composite.val_2023.ir_hs }}</td><td class="num">{{ '%.2f'|format((composite.val_2023.mdd or 0)*100) }}%</td></tr>
+<tr><td>2024–2026（已污染）</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.total_net or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.total_hs or 0)*100) }}%</td><td class="num">{{ composite.posthoc_2024_2026.ir_hs }}</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.mdd or 0)*100) }}%</td></tr>
+<tr><td>全部</td><td class="num bad">{{ '%.2f'|format((composite.all_2023_2026.total_net or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((composite.all_2023_2026.total_hs or 0)*100) }}%</td><td class="num">{{ composite.all_2023_2026.ir_hs }}</td><td class="num">{{ '%.2f'|format((composite.all_2023_2026.mdd or 0)*100) }}%</td></tr></table>
+<div class="small" style="margin-top:5px">组合仍失败：因子IC强 ≠ 可交易；换手{{ '%.0f'|format((composite.all_2023_2026.avg_turnover or 0)*100) }}%、成本{{ '%.2f'|format((composite.all_2023_2026.total_cost or 0)*100) }}%。</div>{% endif %}</div></div></div>{% endif %}
+<div class="card"><h2>2 · 因子注册表（可搜索/筛选） <span class="tag">154条</span></h2>
+<div class="controls"><input id="fq" placeholder="搜索因子ID/备注/家族..." autocomplete="off"><select id="fstatus"><option value="">全部状态</option>{% for st,n in status_counts.items() %}<option value="{{st}}">{{ (status_labels.get(st) or st) }}（{{n}}）</option>{% endfor %}</select><select id="fsource"><option value="">全部来源</option>{% for src,n in source_counts.items() %}<option value="{{src}}">{{src}}（{{n}}）</option>{% endfor %}</select><span id="fcount" class="small" style="align-self:center"></span></div>
+<div class="tablewrap"><table id="ftable"><thead><tr><th>因子</th><th>来源</th><th>家族</th><th>状态</th><th>审计</th><th>baseline</th><th>方向</th><th class="num">全样本IC（v2 / v1参考）</th><th class="num">t</th><th>备注</th></tr></thead><tbody>
+{% for r in rows %}<tr data-status="{{r.status}}" data-source="{{r.source}}" data-search="{{ (r.id ~ ' ' ~ r.family ~ ' ' ~ r.notes ~ ' ' ~ r.audit)|lower }}"><td><b>{{r.id}}</b>{% if r.selected_v3 %} <span class="tag amber">v3曾选</span>{% endif %}</td><td class="mut">{{r.source}}</td><td class="mut">{{r.family}}</td><td><span class="tag {{r.tone}}">{{r.label}}</span>{% if r.final_rep %} <span class="tag blue">最终代表</span>{% elif r.stage2 %} <span class="tag blue">stage2统计候选</span>{% endif %}</td><td class="mut">{{r.audit}}</td><td>{{ '是' if r.baseline else '—' }}</td><td>{{ r.direction if r.direction else '—' }}</td><td class="num {% if r.ttm %}bad{% endif %}">{{r.ic}}</td><td class="num">{{ '%.2f'|format(r.ic_t) if r.ic_t is not none else '—' }}</td><td class="mut" style="max-width:360px">{{r.notes}}</td></tr>{% endfor %}
+</tbody></table></div><div class="small" style="margin-top:7px">状态定义：banned=禁用（审计失败）；pending_audit=待审计；legacy_unverified=旧库未审计/仅baseline；planned=计划。白名单见 <a href="../data_lake/factors/factor_whitelist.json">factor_whitelist.json</a>；完整注册表 <a href="../data_lake/factors/FACTOR_REGISTRY.json">FACTOR_REGISTRY.json</a>。</div></div>
+<div class="two"><div class="card"><h2>3 · 白名单 / 下一步</h2><ul class="small"><li><b>active = 0</b>：现在不能把任何因子称为“已验证可用”</li><li>109用户因子逐个做<b>截断重算 + PIT + 多重检验</b>后写入白名单；Alpha183已禁</li><li>自建因子需在fullA_v2重算IC/NW/多空/换手；旧v1值仅参考</li><li>计划因子：资产增速、应计、SUE、股息率、支付率、PIT行业、自由流通市值（float_mcap已补代理）</li><li>数据补完后：Qlib/Library 评价 → walk-forward → 干净OOS</li></ul></div>
+<div class="card"><h2>4 · 旧库与文档</h2><ul class="small"><li><a href="library.html">旧 219 因子/9族/22文献库（legacy只读）</a>：仅保留，不是 canonical 白名单</li><li><a href="standard.html">标准研究台</a>：数据质量、因子评价、风险/优化、walk-forward、缺口</li><li><a href="../docs/量化库标准化_v1.md">量化库标准化 v1</a> · <a href="../docs/TTM前视审计_2026-12-24.md">TTM前视审计</a> · <a href="../docs/TCN_v3_audit_v1.md">Alpha183审计</a></li><li>重建：<code>python -X utf8 -m quantlab.standard factors</code>；全站：<code>... site</code></li></ul></div></div>
+<div class="small" style="margin-top:12px">生成时间 {{ now }} · fullA_v2 · 数据质量门禁 {{ 'PASS' if dq.ok else 'FAIL' }} · 研究用途，不构成投资建议</div>
+</div><script>
+const q=document.getElementById('fq'), st=document.getElementById('fstatus'), sc=document.getElementById('fsource'), rows=[...document.querySelectorAll('#ftable tbody tr')], cnt=document.getElementById('fcount');
+function apply(){const v=(q.value||'').toLowerCase(),s=st.value,c=sc.value;let n=0;rows.forEach(r=>{const ok=(!v||r.dataset.search.includes(v))&&(!s||r.dataset.status===s)&&(!c||r.dataset.source===c);r.style.display=ok?'':'none';if(ok)n++;});cnt.textContent=n+' / '+rows.length+' 条';}
+q.addEventListener('input',apply);st.addEventListener('change',apply);sc.addEventListener('change',apply);apply();
+</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ic_audit=ic_audit, final_sel=final_sel, composite=composite, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
+    out = REPORTS / "factors.html"; out.write_text(html, encoding="utf-8"); inject_file(out, "library"); return str(out)
+
+
+def main() -> int:
+    print("saved", render()); return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

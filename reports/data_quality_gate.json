@@ -1,0 +1,36 @@
+{
+  "schema": "data_quality_gate_v1",
+  "panel": "fullA_v2",
+  "ttm_status": "fixed",
+  "months": 96,
+  "checks": {
+    "ep_ttm": {
+      "median": 88313.5,
+      "min": 49498.0,
+      "min_ratio": 0.5605,
+      "last": 73521.0,
+      "ok": true
+    },
+    "roe_ttm": {
+      "median": 88195.0,
+      "min": 49443.0,
+      "min_ratio": 0.5606,
+      "last": 73285.0,
+      "ok": true
+    },
+    "bp": {
+      "median": 88615.5,
+      "min": 49670.0,
+      "min_ratio": 0.5605,
+      "last": 73535.0,
+      "ok": true
+    },
+    "float_mcap": {
+      "rows": 8045646,
+      "nonnull": 8045646,
+      "ok": true
+    }
+  },
+  "flags": [],
+  "ok": true
+}

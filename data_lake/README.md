@@ -244,6 +244,183 @@ python -X utf8 -m quantlab.data_lake status
 - 同v3特征集，新增seed45/46（共5 seeds 42–46）：2023验证+9.41%（HS−19.29%），超额HS/月+2.96%，IR1.43，MDD−15.71%；**OOS 2024–2026 +219.26%** vs HS+26.87%/池+26.56%，月均净+3.86%，超额HS+2.95%，IR1.92，t3.22，Sharpe1.41，MDD−14.74%，换手165%，成本5.57%，月胜率58.8%，CAGR50.6%。
 - 对照v3 3seed：+290.11%/IR1.98/MDD−22.98%；5seed更温和、MDD改善；**不是3seed运气**。v4（+52.84%/IR0.52）退化是特征集问题。对外主口径用v3 5seed；3seed作参考；v4不替换。仍为研究原型：单次OOS、无walk-forward、用户因子未独立审计、无容量/涨跌停。文件 `studies/deep_tcn_strategy_v3_5seed/`。
 
+## 25. TCN v3 + 行业ETF日频背景（“增强3”，失败/回退）
+
+- 79只行业ETF Baostock全历史日线（2019–2026-12-23，124,158行）+45个日频ETF背景特征（8组ret5/20/breadth、全行业宽度/离散/排名、风格价差、宽基ret20）加入v3 market channels（10→55）；股票特征仍44个；5seeds；其余同v3。
+- 结果：2023验证+0.03%（v3 +9.41%）；OOS 2024–2026 **+95.40%** vs HS+26.87%，IR0.90、t1.52、Sharpe1.01、MDD−11.50%、换手146%、成本4.95%；v3 5seed为+219.26%/IR1.92/MDD−14.74%。**再退化，v3保持主卡**。
+- 结论：与v4一致，行业/ETF/市场背景加进来不单调；不把5min ETF（2023-08+/2026+）用于训练；v3下一步做5seed walk-forward/用户因子审计。文件 `studies/deep_tcn_strategy_v3_etf/`。
+
+## 26. D-TCN v1：全A日频训练（5日主标签）— A/B均失败
+
+- 设计：2020–2022**每个交易日**采样（728天，日随机900只）；1/5/20日标签，5日为主；v3的44股票+10市场特征；2 seeds；2023月末早停；OOS 2024–2026。
+- 结果：验证top20 5d超额仅+0.13%，best epoch 3–4；**A月频** +23.69% vs HS+26.87%/IR0.15/MDD−27.15%/换手185%；**A周频**（151周）+1.26% vs HS+21.67%/IR−0.03/MDD−38.99%/成本26.95%；**B日频弱调仓**（719天）**−20.16%** vs HS+16.21%/IR−1.17/年化换手100.7x/成本28.72%。均远低于v3 5seed（+219.26%/IR1.92/MDD−14.74%）。
+- 结论：日频训练初版失败，5日标签太噪+日/周成本高；日频差异多为噪声。不是充分调参结论；下一步需多标签权重/高频验证早停/更多epoch、先预测横截面rank、更强换手约束。当前仍以月频v3为主。文件 `studies/deep_tcn_daily_train_v1/`；代码 `quantlab/deep/tcn_daily_train_v1.py`。
+
+## 27. TCN v3 审计：Alpha183 全样本前视（重大，2026-12-23）
+
+- **发现**：`user_alpha_factors.py` 的 Alpha183 = `(_cumsum(close−mean24).max() − .min()) / _std(close,24)`，`cum_sum.max()/.min()` 是**全样本**归约，不是滚动/expanding；t时刻用了未来。截断重算：sz.002130 2025-06-30 截断值168.927 vs 已存197.159（+16.7%）；sz.300750/sh.600519未变说明泄漏程度随个股/日期。
+- 全库扫描：负向shift 0；全样本非滚动 max/min 仅Alpha183；21个全局rank已causal。其余19个已选因子抽样截断重算基本一致。
+- **影响**：v3 +290.11%/+219.26%及v4、v3+ETF、D-TCN、日频弱调仓等**所有含Alpha183的结果作废**。
+- **剔除Alpha183后 v3 5seed**：2023验证−3.25%；OOS **+47.28%** vs HS+26.87%，IR0.40、t0.67、MDD−10.71%、换手161%、成本5.43%；**不如v2 +86.59%/IR0.73**，也不如GQ基线+47.43%。文件 `studies/deep_tcn_strategy_v3_5seed_no183/`；代码 `tcn_strategy_v3_5seed_no183.py`。
+- **当前主口径改回v2；v3旧数字全面撤回**；用户因子库须逐个截断重算审计；Alpha183禁用；dashboard已撤下v3卡并加审计警示。审计全文 `docs/TCN_v3_audit_v1.md`。
+
+## 28. 论文驱动的结构条件TCN v1：市场regime FiLM（试点，未通过）
+
+- 论文依据：Moreira & Muir (2017) vol-managed；Moskowitz et al. (2012) TS momentum；TCN Bai et al. (2018)；FiLM Perez et al. (2018)。特征仅v2的23自建+7市场（无用户因子/Alpha183）；PIT 4 regime（20d vol > 训练中位；close vs MA200）；3 seeds、20d标签、同v2组合；2023验证、2024–2026 OOS。
+- 结果：验证−14.43% vs v2 −10.62%；OOS +89.13% vs v2 +86.59%，IR0.87 vs0.73，t1.47，MDD−18.36% vs−10.72%，换手136% vs109%，成本4.62% vs3.69%。regime训练月分布[7,11,9,9]，OOS高波下行仅3个月。
+- 结论：小幅收益/IR提升但MDD几乎翻倍、验证更差、换手成本上升，**未通过**；不能算结构条件有效。下一步：同架构multi-task基线、HMM filtered/2状态、stock结构FiLM、5seed+walk-forward。文件 `studies/deep_tcn_structure_v1/`；代码 `quantlab/deep/tcn_structure_v1.py`。
+
+## 29. 多尺度压缩TCN v1：日线T30 + 4日线T60 + 14日线T18（试点失败）
+
+- 近端精细+远端压缩：日线T30（v2 23+7）、4日线T60≈240d、14日线T18≈252d（trailing压缩块，因果）；三分支TCN融合→20d超额；3seed；无用户因子/Alpha183；2023验证、2024–2026 OOS；v2组合。
+- 结果：2023验证+3.68%、IR2.81、MDD−8.35%看似好；**OOS +22.16% vs HS+26.87%，IR−0.09、MDD−29.52%、换手140%、成本4.74%**；v2为+86.59%/IR0.73/MDD−10.72%。**失败**。
+- 结论：压缩长度可行，但三分支OOS没有增量、验证不延续；先单分支消融（4d only/14d only）、long-horizon论文特征、walk-forward；5min全A无数据，只能做002130单股局部。文件 `studies/deep_tcn_multiscale_v1/`；代码 `quantlab/deep/tcn_multiscale_v1.py`。
+
+## 30. 多尺度压缩TCN v2：加入4日/14日MA族（仍失败，但改善）
+
+- 在v1上给4日线加MA5/10/20/60 gap、MA5/20斜率、MA5/10与MA20/60 gap、多头排列；14日线加MA5/10/20 gap、MA5/20斜率、MA5/10与MA10/20 gap、排列（MA60需840天，训练不足未加）；市场HS300同加MA5/20 gap/斜率；日线T30保留；无用户因子/Alpha183；3seed、20d、同v2组合。
+- 结果：验证+1.43%/IR2.75/MDD−7.88%；OOS **+55.57%** vs HS+26.87%、月均超额HS+0.62%、IR0.47、t0.78、MDD−15.32%、换手128%、成本4.34%；比v1（+22.16%/IR−0.09/MDD−29.52%）明显改善，**但仍低于v2（+86.59%/IR0.73/MDD−10.72%）**。
+- 结论：MA对压缩分支有增量（+22%→+56%），但多尺度整体不赢v2；验证好/OOS弱，36截面过拟合；下一步单分支消融、MA60/长期论文特征、walk-forward；5min仅002130。文件 `studies/deep_tcn_multiscale_v2/`；代码 `quantlab/deep/tcn_multiscale_v2.py`。
+
+## 31. 量化库标准化 v1（参照正规量化，2026-12-24）
+
+- 建立唯一**因子注册表** `data_lake/factors/FACTOR_REGISTRY.json` / `factor_registry.csv`：**154条**（自建32 + v2派生6 + 用户109 + planned7）；状态：**banned 1（Alpha183）**、pending_audit 108、legacy_unverified 38、planned7；**allowed_in_new_research=0**；白名单 `factor_whitelist.json` active=[]；v2的23特征只标 `baseline_legacy`，不是新研究白名单。
+- 建立唯一规范评价入口 `quantlab.standard.factor_eval`：月度/日度rank IC、ICIR、Newey-West t、十分位多空/t、top decile换手、分年度IC、行业/规模代理中性化；全样本仅研究评价，不代表OOS、不做多重检验。
+- 示例（全样本、行业中性、fwd_20）：EP t-tm IC+0.0335/NW t2.95/多空+0.82%/月；range_20 IC−0.0766/NW t−7.89/多空−0.97%/月（负向）。输出 `reports/factor_eval_example.json`。
+- 标准文档 `docs/量化库标准化_v1.md`、`quantlab/standard/README.md`、测试 `tests/test_library_standard.py`（通过）。旧 `quantlab/deep/*` 与并行脚本标 legacy；失效实验全部列注册表 invalidated_experiments。
+- 未完成：109用户因子截断重算审计→白名单、数据补齐（市值/PIT行业/退市/股息/应计/资产增速/SUE）、Barra-lite风险模型、约束优化器、walk-forward、2027+ OOS。
+
+## 32. 软件栈标准化 v1（全栈，2026-12-24）
+
+- canonical 层：`quantlab.core`（paths + `RunContext` 可复现manifest / run registry）、`quantlab.standard`（registry/factor_eval/inventory/verify/CLI）、`config/stack_standard.json`、`pyproject.toml`。
+- **事故修复**：新标准包最初误建为 `quantlab/library/`，遮蔽了原 `quantlab/library.py`（219因子库）；已更名 `quantlab/standard/`，`quantlab.cli`/原 library 恢复；`verify` 加防回归检查。**不要再建 `quantlab/library/`。**
+- 全栈 inventory：86个py、23,460行；canonical 9文件540行；`quantlab/deep` 14文件3,113行全标 `legacy_trial`；旧平台模块（56根级/全部）标 `legacy_platform`，不物理搬迁、保持 dashboard 可运行。清单 `reports/stack_inventory.json`/`.csv`。
+- 命令：`python -X utf8 -m quantlab.standard {verify,inventory,registry,factor-eval ...}`；`verify` 全 true；`tests/test_stack_standard.py` 通过；旧 `python -m quantlab` 入口保持可用。文档 `docs/软件栈标准化_v1.md`。
+- 规则：canonical 只能依赖 core/standard，禁止 import `quantlab.deep`；每个新回测/研究必须用 `RunContext` 写 manifest（config_hash/git/data_versions/seeds/artifacts/metrics）；新数据/风险/组合/执行层待建。
+
+## 33. TTM前视审计：fullA_v1 的 EP/ROE/OCF 被未来年报污染，fullA_v2 已修复（2026-12-24）
+
+- **发现**：`fullA_factors.py::_ttm_financials` 对Q1–Q3用**当年年报**（当年Q4才公告，属于未来）而非上年年报；如600519 2024Q1 EPS TTM 旧71.25 vs 修正62.10；EP旧0.0391→新0.0335，ROE旧38.2→新32.7。且2026-05起EP/ROE覆盖断崖（2026-05 843/86,642，2026-09 0，bp正常）。
+- **修复**：`fullA_factors_v2.py`：`annual["year"] += 1`（Q1–Q3用上年年报；Q4用当年累计）；重建 `data_lake/factors/fullA_v2/`（8.92M行，financial_rows 7.56M）；覆盖恢复：2026-09 EP 102,955。`fullA_v1`标TTM INVALID，只归档。
+- **影响**：v2旧+86.59%/IR0.73、v4、GQ、v3_etf、D-TCN等所有使用v1 TTM字段的结果**全部作废**；EP IC旧+0.0335/NW2.95→**+0.0175/NW1.55**；ROE **−0.01235/NW−1.13**。
+- **重训 v2**：fullA_v2上3seed，`studies/deep_tcn_strategy_v2_ttmfix/`：2023验证−4.75%；**OOS TCN +47.89%/IR0.23/t0.39/MDD−7.83%/换手84%/成本2.83%**；ensemble +45.08%/IR0.21；base +42.08%。**不显著；旧+86.59不能引用**。
+- **默认切换**：`factor_eval`、`risk.barra_lite` 默认 fullA_v2；注册表加 `data_version_warnings`/`ttm_bug_affected`；dashboard撤下v1/v2旧卡并加TTM审计banner。审计全文 `docs/TTM前视审计_2026-12-24.md`。
+
+## 34. 机构级层：Barra-lite风险模型 + 约束优化器 + 成本/容量 + 指标/walk-forward（2026-12-24）
+
+- `quantlab/risk/barra_lite.py`：6风格（size=log amount代理、value、quality、vol、momentum、liquidity）+128行业；月度横截面回归；cov对角收缩0.3；特质方差；严格只用as_of之前36个月；输出组合年化波动/因子风险贡献。**不是CNE6**：无历史市值/PIT行业/beta。
+- `quantlab/portfolio/optimizer.py`：SLSQP，long-only、sum=1、单票≤5%、行业≤25%、单边换手≤20%、风险厌恶+成本惩罚；输出预期收益/波动/换手/最大权重。`demo.py`在fullA_v2 as_of 2026-10-30（60只宇宙/初始top30等权）：初始α0.394%/月、vol23.07%→优化后**α0.498%/月、vol22.18%、换手14.31%、n32、maxW5%、maxInd25%**；单日dry-run、非回测。
+- `quantlab/execution/costs.py`：线性7.5/12.5bp + sqrt冲击 + 10%ADV容量；`evaluation/metrics.py`：MDD/Sharpe/Newey-West/DSR；`backtest/walkforward.py`：expanding+embargo；`tests/test_risk_portfolio.py`通过。
+- 仍未做：真实组合回测/归因、涨跌停/停牌/容量全模拟、Barra历史市值/PIT行业、walk-forward评估、2027+OOS。输出 `reports/risk_optimizer_demo.json`（RunContext manifest已写）。
+
+## 35. 端到端吸收重放 v1 修复版：Ridge→Barra-lite→可行优化器→成本（仍失败，2026-12-24）
+
+- 目标：吸收Qlib式流水线/Alphalens因子评价/Riskfolio约束优化/vectorbt·RQAlpha执行思路；数据fullA_v2；16论文因子；每月扩展Ridge λ30；每月重估风险；top60宇宙；5%单票/25%行业/20%换手；fwd_20+线性成本；46个月（2023验证+2024–2026已污染post-hoc）。代码 `quantlab/alpha/linear.py`、`quantlab/pipeline/walkforward_linear.py`。
+- **修复**：① 优化器可行初始点/投影→**SLSQP成功率100%**（原39.1%），运行355秒（原1020秒）；② **历史自由流通市值** `float_mcap=close*volume/(turn/100)`，`fullA_v2/float_mcap.parquet` 8,045,646行，风险模型size改log float_mcap；③ `data-quality`门禁通过（TTM fixed/无覆盖断崖/float_mcap完整）。
+- **重跑结果**：2023验证 −35.80% vs HS−22.65%（IR−1.54）；2024–2026 +13.88% vs HS+27.96%（IR−0.02）；全部−26.89%；MDD−37.64%；换手46.2%、成本1.79%；EW top30 gross −21.37%。**仍失败，且优于/差于修复前：−22.76%→−26.89%**，说明求解失败不是唯一问题。
+- 结论：基础设施通过、策略失败；alpha弱/Barra-lite代理/执行简化仍是主因；仍缺PIT行业/beta/涨跌停/容量/干净OOS；2024–2026不可当OOS。文件 `studies/walkforward_linear_riskopt_v1/README.md`；结果 `reports/walkforward_linear_riskopt_v1.json`、`reports/data_quality_gate.json`。
+
+## 36. 界面信息架构重构（2026-12-24）
+
+- 新增统一入口 `reports/index.html`；全站9个HTML页面共用一条全局导航：**首页 / 研究台 / 标准研究 / 因子库 / 全市场 / 参考组合 / 实时 / 日报**；当前页高亮，参考策略页高亮“参考组合”。
+- 旧各页 `.topbar-right`/`.topbar-back`/顶层 `.nav` 交叉链接由 `body.ql-nav-on` 隐藏，页内Tabs保留；所有模板加 `site_nav.js` 运行时兜底；`quantlab.standard.navigation` 单一数据源；`python -m quantlab.standard site` 可一键重建首页/标准页并归一化全部页面。
+- 测试 `tests/test_navigation.py`；全站检查9页各1条全局导航、active高亮正确、旧交叉链接隐藏、所有导航目标存在；文档 `docs/界面信息架构_v1.md`；预览 `reports/index_preview.png`。
+
+## 37. 因子库升级 v1（2026-12-24）
+
+- 新增 canonical 因子库页 `reports/factors.html`（`quantlab/standard/factor_library.py`）：**154条注册表**、状态（banned/pending/legacy/planned）、审计、baseline、方向、IC、备注；**搜索 + 按状态/来源筛选**；顶部 KPI（白名单0、banned 1=Alpha183、pending 108、legacy 38、planned 7）。
+- 标准评价区（fullA_v2，行业中性，全样本非OOS）：EP +0.0175/NW1.55、ROE −0.01235/NW−1.13、range_20 −0.0766/NW−7.89；同时展示 EP/ROE 的 v1→v2 修正对比（旧结论失效）。
+- 导航“因子库”指向新 `factors.html`；旧219因子库 `library.html` 保留为 legacy 子页；首页增加“因子库·标准注册表”卡片；`tests/test_navigation.py` 扩至10页；`python -m quantlab.standard site` 重建全站。
+- 当前**白名单仍为空**；页面明确“不能选股”；下一步：109用户因子逐个截断重算→白名单，fullA_v2重算全部自建因子IC。
+
+## 38. 因子库开源扩展 v2：154 → 917 条候选（2026-12-24）
+
+- 参考并导入：**Qlib Alpha158 158**（已实现待审计）、**Qlib Alpha360 360**（planned，60d×6字段）、**WorldQuant Alpha101 101**（22已实现+79计划）、**GTJA Alpha191 191**（78已实现+113计划）、**文献经典16**、旧平台内置15、自建38、用户Alpha/PV109、planned paper7。
+- 注册表 `FACTOR_REGISTRY.json` 917条：**planned_import 552、pending_audit 304、legacy_unverified 53、planned 7、banned 1（Alpha183）**；`allowed_in_new_research=0`、`whitelist active=[]`。来源分布记录在 `source_counts`。
+- 页面 `reports/factors.html` 升级：917行搜索/筛选、来源KPI、标准评价（EP/ROE/range）、v1→v2修正对照；完整表 `FACTOR_REGISTRY.json`；`python -X utf8 -m quantlab.standard site` 重建。
+- **数量≠有效**：未实现条目只是 planned_import；已实现未审计只是 pending_audit；真正可用于新研究=白名单=0。下一步：在已实现候选358条中做截断重算/PIT审计→白名单；未实现552条按Alpha101/Alpha191→Alpha360优先级移植。
+
+## 39. 因子审计 v1：用户因子抽样截断重算（2026-12-24）
+
+- 静态扫描：user Alpha183 全样本cumsum（已banned）；Alpha158/101/classic 的`shift(-5)`是fwd标签需人工确认；fullA_v1 TTM前视是语义bug（已由TTM专项审计）。
+- 截断重算抽样：5股票×2截断日（2024-06-28、2025-06-30），同代码重算对比：**tested 108 / passed 107 / warned 1（Alpha183）**；通过者状态 `audit_status=causal_truncation_sample_pass`，**仍 `allowed_in_new_research=false`、whitelist=[]**（需全量截断/PIT/多重检验/walk-forward）。
+- 证据 `reports/factor_audit_v1.json`；页面顶部审计进度已更新；审计文档 `docs/因子审计_2026-12-24.md`；命令 `python -X utf8 -m quantlab.standard audit`。
+
+## 40. 因子IC审计：141个×fullA_v2月度IC+BH-FDR（2026-12-24）
+
+- 范围：自建32 + 用户109 =141；fullA_v2；2020-04~2026-10共79期月度信号；fwd_20；rank IC/t/BH-FDR；全样本非OOS。
+- 结果：**FDR通过105**；加同号pre/post+|IC|≥0.015后 **stage2统计候选104**（Alpha183强制排除；仍不是白名单）；例如 Alpha42 IC+0.0748/t6.95、Alpha132 −0.1131/t−6.37、amount_20 −0.1131/t−6.37、Alpha32 +0.0425/t5.95。
+- 注意：stage2候选高度相关（Alpha132与amount_20同IC）、全样本；不能选股，须相关性聚类→walk-forward/OOS→成本后组合；白名单仍0。文件 `reports/factor_ic_audit_v1.json`/`.csv`；命令 `python -X utf8 -m quantlab.standard.batch_ic`（模块）；页面显示审计进度。
+
+## 41. 最终因子选择+组合验证：19个代表，IC强但组合失败（2026-12-24）
+
+- 训练期FDR（2020–2022）→2023/后验同号→价值相关性聚类（|corr|≥0.8）→ **19个代表**（Alpha42、vol_20、amount_20、PV_price_volume_corr_10、turn_20、range_20、Alpha36、Alpha132、PV_high_volume_corr_10、PV_return_volatility_20、PV_volume_volatility_20、Alpha16、PV_price_volume_divergence_6、Alpha32、Alpha41、ma60_gap、Alpha34、PV_ma_ratio_12、PV_ma_bias_12）。
+- 等权方向复合IC：训练0.1149/t5.64、2023验证0.1228/t3.07、2024–2026后验0.1063/t3.93。
+- **组合回测仍失败**：2023 −39.34% vs HS−22.65%（IR−1.44、MDD−38.74%）；2024–2026 +15.18% vs HS+27.96%（IR0.15、MDD−50.04%）；全部−30.13%；换手70%、成本3.19%。
+- **IC强≠可交易**；`factor_whitelist.active=[]`，`research_stage2`=19个仅研究候选。文件 `reports/factor_final_selection_v1.json`、`reports/factor_composite_v1.json`；代码 `quantlab/standard/final_selection.py`、`quantlab/pipeline/factor_composite.py`。
+
+## 42. 多资产ETF趋势/风险平价v1：跨市场对冲有效，但不能救因子（2026-12-24）
+
+- 数据：Baostock 15只ETF（宽基/红利/创业板/科创/国债/黄金/豆粕/纳指/标普/恒生/H股/中概），2019–2026；`multi_asset/etf_daily.parquet`。
+- 策略：月度12m动量+10mMA；inverse 60d vol；单资产30%；12% vol target；无杠杆；成本7.5/12.5bp；研究回测。
+- 结果：2020–2026 **+46.20%** vs HS300+13.93%、MDD−12.68%；**2023 −4.14%** vs HS−9.75%（因子多头−39.43%）；2024–2026 +30.13% vs +24.49%、Sharpe0.94。
+- 合成（2023–2026 46月）：因子−29.68%/MDD−50.26%；多资产+24.73%/MDD−8.61%；**50/50 −0.22%/MDD−28.92%；70/30 +10.69%/MDD−19.48%**。多资产被因子拖累；跨市场解决坏市场，不解决因子Alpha崩盘。
+- 文件 `studies/multi_asset_trend_v1/README.md`、`docs/多资产趋势_v1.md`、`reports/multi_asset_trend_v1.json`、`multi_asset_trades.csv`；代码 `quantlab/data/fetch_multi_asset_etf.py`、`quantlab/pipeline/multi_asset.py`。
+
+## 43. 19因子复合增强v3：风格残差中性+MA200降仓（2026-12-25）
+
+- v3：对19因子复合分数按Barra-lite **行业+Size/Value/Quality/Vol/Momentum/Liquidity** 做残差中性；再按HS300<MA200降仓（空仓）。
+- 结果：2023 v1−39.34%→v2−39.43%→**v3−39.91%**→v3+overlay **−15.20%**；2024–2026 v1+15.18%→v3+15.75%→overlay +10.85%；全部v1−30.13%→v3−30.45%→overlay **−6.00%**；MDD v1−50.04%→overlay−31.83%。
+- 结论：风格中性化无效；降仓有效仍负；**多资产趋势/风险平价 同46月+24.73%/MDD−8.61%**明显更优；增强方向改为多资产/CTA/多空，因子多头只小权重。
+- 文件 `reports/factor_composite_v3.json`、`factor_composite_v3_trades.csv`；代码 `quantlab/pipeline/factor_composite_v3.py`；文档 `docs/增强结果_2026-12-25.md`。
+
+## 44. P0-1 多空诊断：19因子复合是空头端alpha（2026-12-25）
+
+- top500 amount；top30/bottom30等权；2023-01~2026-10（46月）；成本近似多头/空头各0.1%/月。
+- **多空净 +197.91%**（mean+2.65%/月、Sharpe1.26、MDD−20.30%）；多头 −13.79%（MDD−37.05%）；空头 −80.26%（MDD−79.90%）。
+- 分年度：2023多空+31.96%（多头−37.48%、空头−55.64%）；2024–2026多空+125.75%（多头+37.88%、空头−55.50%）。
+- 结论：因子有预测力但**主要靠空头端**；A股纯多头无法兑现；应走指数期货/ETF对冲、long-short/融券池；前沿论文 Stambaugh et al.2012、Avramov et al.2013、Israel & Moskowitz2013一致。`reports/factor_long_short_v1.json`；代码 `quantlab/pipeline/factor_long_short.py`；文档 `docs/前沿论文升级_v1.md`。
+
+## 45. 系统性结论（2026-12-25）
+
+- 汇总：审计（Alpha183/TTM）、917候选/107抽样/105FDR/19代表、19因子多头v1-v3全失败、风格中性无效、MA200降仓仍负、多空净+197.91%/Sharpe1.26（空头端alpha）、多资产trend/RP 2020–2026 +46.20%/MDD−12.68%、2023 −4.14%。
+- 结论：**IC高≠组合赚钱；空头端alpha；long-only无法兑现；当前唯一正收益方向=跨市场多资产趋势/风险平价；因子只能long-short/对冲研究；不再继续加因子/调top30多头**。完整文档 `docs/系统性结论_2026-12-25.md`。
+
+## 46. 市场缺陷的数据现象（2026-12-25）
+
+- top30/bottom30（46月）：多空净+197.91%、top−13.79%、bottom−80.26%；bottom beta1.60、alpha−36.52%/年；top beta1.23、alpha−2.13%/年；LS净beta−0.37、alpha+32.26%/年。
+- 上涨月LS+2.07%（胜率50%）、下跌月+3.18%（75%）；bottom波动37.6% vs top26.6%；2026-06 bottom−30.7%。
+- long-only v1−30.13、v2−29.68、v3−30.45；MA200空仓−6.00；EP/ROE弱；19代表偏量价/波动/流动性。
+- 文档 `docs/缺陷的数据现象_v1.md`。
+
+## 47. 论文强因子增强v1：paper_only long-only转正，混合19反而拖累（2026-12-25）
+
+- paper composite：Value(EP/BP)、Quality(ROE/毛利/OCF/OCF-EPS)、Low-risk(vol/range/downside)、Reversal(5/20d)、MAX、52w high、Liquidity(turn/amount/amihud)、Growth；行业中性、等权类别；fullA_v2。
+- 结果（46月，2023–2026）：**paper_only long +17.36%/MDD−17.50%**（2023 −16.26%、2024–26 +40.15%）；19_base −28.55%/MDD−41.89%；混合70/30 −30.32%、30/70 −16.43%，均被19拖累。
+- paper_only LS +359.78%/Sharpe1.47/MDD−31.24%；19_base LS +176.03%/Sharpe1.19（本次统一buffer按score排名）。
+- 多资产同期 +24.73%/MDD−8.61%/Sharpe0.64；paper+multi混合不改善Sharpe，多资产单跑最优。
+- 结论：**增强不是把论文因子加到19上，而是paper-only单独替代19做long-only**；2023仍负、Sharpe0.35，下步补Accruals/SUE/asset growth+vol target。`reports/paper_enhance_v1.json`；代码 `quantlab/pipeline/paper_enhance.py`；文档 `docs/论文因子增强_2026-12-25.md`。
+
+## 48. 允许空仓：paper_only + 市场状态overlay（2026-12-25）
+
+- paper_only long-only：base +17.36%/MDD−17.50%/Sharpe0.35；2023−16.26%、2024–26+40.15%。
+- 空仓规则：MA200<0、HS6<0、HS12<0、both(HS6<0或HS<MA200)，全现金/半现金；完整HS历史。
+- 最佳风险调整：**both→半现金 +14.85%/MDD−10.50%/Sharpe0.41**（2023−9.74%、2024–26+27.24%）；**HS12<0→全现金 +11.35%/MDD−7.36%**（2023−2.19%）；both全现金+10.71%/MDD−9.66%（2023−2.85%）。
+- 现金减损有效、收益下降；多资产同期+24.73%/MDD−8.61%/Sharpe0.64仍最优；配置：多资产核心+paper_only卫星。文件 `reports/paper_cash_v1.json`；代码 `quantlab/pipeline/paper_cash.py`；文档 `docs/允许空仓_2026-12-25.md`。
+
+## 49. 绝对拐点分析+TCN动态仓位v1（2026-12-26）
+
+- HS300 8% ZigZag：23拐点；trough中位 RSI31/breadth0.13/dd−18%/fwd20+5.9%；peak中位 RSI74/breadth0.78/dd−5.6%/fwd20−3.5%；拐点后验明显、提前信号弱。
+- 当前2026-12-22：HS300 3956.55、dd−21.9%、RSI23.5（3.4%分位）、below200−12.5%；深度超卖但无右侧确认。
+- TCN绝对收益（未来20d）2019–2022 train / 2023–2026 test：日IC0.040、方向准确率47.4%；HS300择时 tcn_bin−32.57%/Sharpe−0.82、tcn_cont−14.83%；paper_only TCN cont+17.35%/Sharpe0.41/MDD−11.64%（always+17.36%/0.35/−17.5%）；不如both半现金/多资产。
+- 结论：TCN没学会绝对拐点；动态仓位应做风险预算而非预测顶底；多资产仍最优。文件 `reports/tcn_absolute_v1.json`；代码 `quantlab/deep/tcn_absolute_v1.py`；文档 `docs/绝对拐点分析_2026-12-26.md`。
+
+## 50. 5分钟线能补多少（2026-12-26）
+
+- 本地 `etf_5min_baostock`：79 ETF、1,286,926行；深市33只2023-08起(506日、24,288根)；沪市46只2026-01起(236日、11,328根)；2026全79只；**2020–2022=0、沪市2023–2025=0**；无HS300指数/全A个股5min。
+- 若付费补全79 ETF 2019–2026≈720万根（当前5.6×）；HS300 5min≈9.28万根（日频48×）；top500≈4,560万根；全A≈4.56亿根不现实。
+- 对TCN绝对拐点：**5min不能补2019–2022训练历史，也不增加独立拐点数**；只可用于2024–26深33/2026全79的日内特征增量验证；绝对拐点模型仍应低权重/风险预算为主。文档 `docs/5分钟数据评估_2026-12-26.md`。
+
 ## 18. 绝对底部触发条件（2026-12-23）
 
 - 沪深300 2019–2026、绝对阈值（不是rank），T+1买入后20/60日；基线fwd20 +0.40%/胜率49%，fwd60 +0.92%/胜率50%。

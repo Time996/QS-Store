@@ -4300,10 +4300,8 @@ function renderBacktest() {
   const twoCol = '<div class="two-col">' + yearlyCardHTML(s, period) + monthlyCardHTML(s) + '</div>';
   const content = [
     backtestLeadHTML(),
+    '<div class="card" style="border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.06);"><div class="card-kicker" style="color:var(--rose-c)">AUDIT · 2026-12-24</div><div style="font-size:13px;font-weight:650;margin:2px 0 4px;">TCN v2 / v3 审计失效，已撤下核心卡</div><div style="font-size:11px;color:var(--text-2);line-height:1.75;">两项前视：① 用户因子 <b>Alpha183</b> 全样本 <code>cum_sum.max()−min()</code>；② <b>fullA_v1 TTM</b> 在Q1–Q3使用当年年报（未来信息），且2026-05起EP/ROE覆盖断崖。v3原+290.11%/+219.26%、v2旧+86.59%/IR0.73、v1旧结果全部作废。v2在TTM修复后的fullA_v2上重训：<b>TCN OOS +47.89%、IR0.23、MDD−7.83%</b>（不显著）；当前无已验证的显著策略。详见 docs/TCN_v3_audit_v1.md、docs/TTM前视审计_2026-12-24.md。 <a href="standard.html" style="color:var(--blue);font-weight:650;">→ 打开标准研究台</a></div></div>',
     multiConditionHTML(),
-    tcnStrategyHTML('tcn_strategy_v3'),
-    tcnStrategyHTML('tcn_strategy_v2'),
-    tcnStrategyHTML('tcn_strategy'),
     researchExperienceHTML(),
     backtestControlsHTML(s, key, period),
     kpiRowHTML(s, period),
@@ -5303,5 +5301,6 @@ try {
 
 {% endraw %}</script>
 <script>{% include "live_common.js.j2" %}</script>
+<script src="site_nav.js"></script>
 </body>
 </html>

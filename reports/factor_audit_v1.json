@@ -1,0 +1,975 @@
+{
+  "schema": "factor_audit_v1",
+  "generated_at": "2026-12-24",
+  "static_scan": {
+    "user_alpha_factors.py": {
+      "hits": {
+        "full_cumsum": [
+          [
+            147,
+            "return _to_series(x).cumsum()"
+          ]
+        ]
+      },
+      "manual_review": [
+        "Alpha183 full-sample cumsum.max/min (known fail)"
+      ]
+    },
+    "alpha158.py": {
+      "hits": {
+        "neg_shift": [
+          [
+            289,
+            "fwd = close_tr.shift(-5) / close_tr - 1.0"
+          ]
+        ]
+      },
+      "manual_review": [
+        "shift(-5) is label fwd_* only; verify"
+      ]
+    },
+    "alpha101.py": {
+      "hits": {
+        "neg_shift": [
+          [
+            250,
+            "fwd = close_tr.shift(-5) / close_tr - 1.0"
+          ]
+        ]
+      },
+      "manual_review": [
+        "shift(-5) is label fwd_* only; verify"
+      ]
+    },
+    "classic_factors.py": {
+      "hits": {
+        "neg_shift": [
+          [
+            231,
+            "fwd = close_tr.shift(-5) / close_tr - 1.0"
+          ]
+        ]
+      },
+      "manual_review": [
+        "shift(-5) is label fwd_* only; verify"
+      ]
+    },
+    "fullA_factors_v2.py": {
+      "hits": {},
+      "manual_review": [
+        "none"
+      ]
+    },
+    "fullA_factors.py": {
+      "hits": {},
+      "manual_review": [
+        "none"
+      ]
+    }
+  },
+  "user_truncation": {
+    "schema": "user_factor_truncation_audit_v1",
+    "codes": [
+      "sh.600519",
+      "sz.300750",
+      "sz.002130",
+      "sh.601318",
+      "sz.000001",
+      "sh.600036",
+      "sz.000858",
+      "sz.300059"
+    ],
+    "cutoffs": [
+      "2021-12-31",
+      "2023-06-30",
+      "2024-06-28",
+      "2025-06-30"
+    ],
+    "n_factors": 109,
+    "tested": 108,
+    "passed": [
+      "Alpha1",
+      "Alpha10",
+      "Alpha11",
+      "Alpha12",
+      "Alpha13",
+      "Alpha132",
+      "Alpha133",
+      "Alpha134",
+      "Alpha135",
+      "Alpha136",
+      "Alpha14",
+      "Alpha15",
+      "Alpha16",
+      "Alpha18",
+      "Alpha181",
+      "Alpha182",
+      "Alpha184",
+      "Alpha185",
+      "Alpha186",
+      "Alpha187",
+      "Alpha188",
+      "Alpha189",
+      "Alpha19",
+      "Alpha191",
+      "Alpha2",
+      "Alpha20",
+      "Alpha21",
+      "Alpha22",
+      "Alpha24",
+      "Alpha25",
+      "Alpha26",
+      "Alpha27",
+      "Alpha28",
+      "Alpha29",
+      "Alpha3",
+      "Alpha30",
+      "Alpha31",
+      "Alpha32",
+      "Alpha33",
+      "Alpha34",
+      "Alpha35",
+      "Alpha36",
+      "Alpha37",
+      "Alpha38",
+      "Alpha39",
+      "Alpha4",
+      "Alpha40",
+      "Alpha41",
+      "Alpha42",
+      "Alpha43",
+      "Alpha44",
+      "Alpha45",
+      "Alpha46",
+      "Alpha47",
+      "Alpha48",
+      "Alpha49",
+      "Alpha5",
+      "Alpha50",
+      "Alpha51",
+      "Alpha52",
+      "Alpha53",
+      "Alpha54",
+      "Alpha56",
+      "Alpha57",
+      "Alpha58",
+      "Alpha59",
+      "Alpha6",
+      "Alpha60",
+      "Alpha7",
+      "Alpha71",
+      "Alpha72",
+      "Alpha73",
+      "Alpha74",
+      "Alpha75",
+      "Alpha8",
+      "Alpha9",
+      "PV_abnormal_volume_20",
+      "PV_close_momentum_5",
+      "PV_close_return_20",
+      "PV_close_return_5",
+      "PV_high_close_pressure_6",
+      "PV_high_volume_corr_10",
+      "PV_intraday_strength_20",
+      "PV_intraday_strength_6",
+      "PV_ma_bias_12",
+      "PV_ma_bias_24",
+      "PV_ma_bias_6",
+      "PV_ma_combo_3_6_12_24",
+      "PV_ma_ratio_12",
+      "PV_ma_ratio_6",
+      "PV_obv_20",
+      "PV_obv_6",
+      "PV_open_gap_1",
+      "PV_open_volume_corr_10",
+      "PV_price_position_9",
+      "PV_price_volume_corr_10",
+      "PV_price_volume_divergence_6",
+      "PV_range_ratio_10",
+      "PV_return_volatility_20",
+      "PV_return_volume_12",
+      "PV_return_volume_6",
+      "PV_true_range_mean_12",
+      "PV_true_range_mean_6",
+      "PV_volume_amplitude_divergence_6",
+      "PV_volume_change_5",
+      "PV_volume_volatility_20",
+      "PV_vwap_volume_corr_10"
+    ],
+    "warned": [
+      "Alpha183"
+    ],
+    "details": {
+      "Alpha1": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha2": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha3": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.00043,
+        "examples": []
+      },
+      "Alpha4": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha5": {
+        "n": 27,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha7": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha8": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha9": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha10": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha11": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 14.489845,
+        "examples": []
+      },
+      "Alpha12": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha13": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha14": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 4e-06,
+        "examples": []
+      },
+      "Alpha15": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha16": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha18": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha19": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha20": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha21": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 1e-06,
+        "examples": []
+      },
+      "Alpha22": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha24": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 1e-06,
+        "examples": []
+      },
+      "Alpha25": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha26": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 1e-06,
+        "examples": []
+      },
+      "Alpha27": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha28": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "Alpha29": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 1.61809,
+        "examples": []
+      },
+      "Alpha30": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 2.1e-05,
+        "examples": []
+      },
+      "Alpha31": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha32": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha33": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3.4e-05,
+        "examples": []
+      },
+      "Alpha34": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha35": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha36": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha37": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha38": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "Alpha39": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha40": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 7e-06,
+        "examples": []
+      },
+      "Alpha41": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha42": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha43": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 19.0,
+        "examples": []
+      },
+      "Alpha44": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha45": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha46": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha47": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 4e-06,
+        "examples": []
+      },
+      "Alpha48": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha49": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha50": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha51": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha52": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 7e-06,
+        "examples": []
+      },
+      "Alpha53": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "Alpha54": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha56": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha57": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "Alpha58": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha59": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "Alpha60": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha71": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 1e-06,
+        "examples": []
+      },
+      "Alpha72": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-05,
+        "examples": []
+      },
+      "Alpha73": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "Alpha74": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha75": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha132": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 380.75,
+        "examples": []
+      },
+      "Alpha133": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha134": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.522168,
+        "examples": []
+      },
+      "Alpha135": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha136": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha181": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha182": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha183": {
+        "n": 32,
+        "bad": 12,
+        "max_rel": 0.801952,
+        "max_abs": 1090.520085,
+        "examples": [
+          {
+            "code": "sz.002130",
+            "cut": "2021-12-31",
+            "recomputed": 269.311335,
+            "stored": 1359.831421
+          },
+          {
+            "code": "sz.002130",
+            "cut": "2023-06-30",
+            "recomputed": 104.278267,
+            "stored": 526.531372
+          }
+        ]
+      },
+      "Alpha184": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha185": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha186": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "Alpha187": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 2.2e-05,
+        "examples": []
+      },
+      "Alpha188": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 6e-06,
+        "examples": []
+      },
+      "Alpha189": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "Alpha191": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_price_volume_divergence_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_open_gap_1": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_abnormal_volume_20": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_volume_amplitude_divergence_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_intraday_strength_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 14.489845,
+        "examples": []
+      },
+      "PV_intraday_strength_20": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 25.330383,
+        "examples": []
+      },
+      "PV_close_momentum_5": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 4e-06,
+        "examples": []
+      },
+      "PV_close_return_5": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_close_return_20": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_volume_change_5": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_ma_bias_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_ma_bias_12": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_ma_bias_24": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_ma_ratio_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_ma_ratio_12": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_ma_combo_3_6_12_24": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_price_position_9": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_high_close_pressure_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_obv_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 19.0,
+        "examples": []
+      },
+      "PV_obv_20": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 62.0,
+        "examples": []
+      },
+      "PV_return_volume_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 1.61809,
+        "examples": []
+      },
+      "PV_return_volume_12": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.522168,
+        "examples": []
+      },
+      "PV_range_ratio_10": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_true_range_mean_6": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 4e-06,
+        "examples": []
+      },
+      "PV_true_range_mean_12": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 3e-06,
+        "examples": []
+      },
+      "PV_return_volatility_20": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_volume_volatility_20": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 13.210187,
+        "examples": []
+      },
+      "PV_price_volume_corr_10": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_open_volume_corr_10": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_high_volume_corr_10": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      },
+      "PV_vwap_volume_corr_10": {
+        "n": 32,
+        "bad": 0,
+        "max_rel": 0.0,
+        "max_abs": 0.0,
+        "examples": []
+      }
+    }
+  },
+  "conclusion": "Alpha183 banned; user factors sample-pass only (not full whitelist); no factor becomes allowed_in_new_research without full audit + walk-forward/OOS"
+}

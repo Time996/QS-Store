@@ -1,0 +1,1830 @@
+{
+  "schema": "stack_inventory_v1",
+  "generated_at": "2026-12-24",
+  "file_count": 107,
+  "total_lines": 24807,
+  "by_layer": {
+    "alpha_backtest": {
+      "files": 7,
+      "lines": 2439
+    },
+    "canonical_core": {
+      "files": 3,
+      "lines": 109
+    },
+    "canonical_standard": {
+      "files": 8,
+      "lines": 618
+    },
+    "data": {
+      "files": 8,
+      "lines": 2344
+    },
+    "data_provider": {
+      "files": 7,
+      "lines": 1554
+    },
+    "evaluation": {
+      "files": 2,
+      "lines": 53
+    },
+    "execution": {
+      "files": 2,
+      "lines": 50
+    },
+    "factors": {
+      "files": 14,
+      "lines": 4154
+    },
+    "interface": {
+      "files": 3,
+      "lines": 697
+    },
+    "legacy_research": {
+      "files": 15,
+      "lines": 3402
+    },
+    "platform_other": {
+      "files": 19,
+      "lines": 2712
+    },
+    "portfolio": {
+      "files": 3,
+      "lines": 198
+    },
+    "reporting": {
+      "files": 12,
+      "lines": 6308
+    },
+    "risk": {
+      "files": 2,
+      "lines": 142
+    },
+    "walkforward": {
+      "files": 2,
+      "lines": 27
+    }
+  },
+  "by_status": {
+    "canonical": {
+      "files": 11,
+      "lines": 727
+    },
+    "canonical_layer": {
+      "files": 11,
+      "lines": 470
+    },
+    "legacy_platform": {
+      "files": 70,
+      "lines": 20208
+    },
+    "legacy_trial": {
+      "files": 15,
+      "lines": 3402
+    }
+  },
+  "modules": [
+    {
+      "path": "quantlab/__init__.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 3,
+      "bytes": 99,
+      "imports": []
+    },
+    {
+      "path": "quantlab/__main__.py",
+      "layer": "interface",
+      "status": "legacy_platform",
+      "lines": 5,
+      "bytes": 80,
+      "imports": [
+        "cli"
+      ]
+    },
+    {
+      "path": "quantlab/alpha/__init__.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 4,
+      "bytes": 280,
+      "imports": [
+        "linear"
+      ]
+    },
+    {
+      "path": "quantlab/alpha/linear.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 68,
+      "bytes": 3167,
+      "imports": [
+        "__future__",
+        "core",
+        "duckdb",
+        "numpy",
+        "pandas"
+      ]
+    },
+    {
+      "path": "quantlab/alpha101.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 325,
+      "bytes": 17577,
+      "imports": [
+        "__future__",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scoring",
+        "sqlite3",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/alpha158.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 364,
+      "bytes": 18570,
+      "imports": [
+        "__future__",
+        "alpha101",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scoring",
+        "sqlite3",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/backtest.py",
+      "layer": "alpha_backtest",
+      "status": "legacy_platform",
+      "lines": 571,
+      "bytes": 22754,
+      "imports": [
+        "__future__",
+        "config",
+        "math",
+        "numpy",
+        "pandas",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/bottom_triggers.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 107,
+      "bytes": 6534,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/build_daily_report.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 208,
+      "bytes": 17188,
+      "imports": [
+        "__future__",
+        "duckdb",
+        "jinja2",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3"
+      ]
+    },
+    {
+      "path": "quantlab/build_etf_background_5min.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 80,
+      "bytes": 4804,
+      "imports": [
+        "__future__",
+        "fetch_etf_5min_broad",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/build_etf_theme_5min.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 45,
+      "bytes": 2057,
+      "imports": [
+        "__future__",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/build_multi_condition.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 103,
+      "bytes": 8903,
+      "imports": [
+        "__future__",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/build_tcn_display.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 149,
+      "bytes": 12679,
+      "imports": [
+        "__future__",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3"
+      ]
+    },
+    {
+      "path": "quantlab/build_tcn_v2_display.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 171,
+      "bytes": 15684,
+      "imports": [
+        "__future__",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3"
+      ]
+    },
+    {
+      "path": "quantlab/build_tcn_v3_display.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 131,
+      "bytes": 13447,
+      "imports": [
+        "__future__",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3"
+      ]
+    },
+    {
+      "path": "quantlab/classic_factors.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 303,
+      "bytes": 16627,
+      "imports": [
+        "__future__",
+        "alpha101",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scoring",
+        "sqlite3",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/cli.py",
+      "layer": "interface",
+      "status": "legacy_platform",
+      "lines": 594,
+      "bytes": 25492,
+      "imports": [
+        "__future__",
+        "argparse",
+        "cnn_5min",
+        "cnn_intraday",
+        "cnn_stock",
+        "config",
+        "contextlib",
+        "db",
+        "fullmarket",
+        "fullmarket_report",
+        "functools",
+        "http"
+      ]
+    },
+    {
+      "path": "quantlab/cnn_5min.py",
+      "layer": "alpha_backtest",
+      "status": "legacy_platform",
+      "lines": 317,
+      "bytes": 21751,
+      "imports": [
+        "__future__",
+        "cnn_stock",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sklearn",
+        "sqlite3",
+        "time",
+        "torch",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/cnn_intraday.py",
+      "layer": "alpha_backtest",
+      "status": "legacy_platform",
+      "lines": 325,
+      "bytes": 20651,
+      "imports": [
+        "__future__",
+        "cnn_stock",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "re",
+        "requests",
+        "sklearn",
+        "sqlite3",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/cnn_stock.py",
+      "layer": "alpha_backtest",
+      "status": "legacy_platform",
+      "lines": 627,
+      "bytes": 33754,
+      "imports": [
+        "__future__",
+        "alpha101",
+        "classic_factors",
+        "config",
+        "copy",
+        "dataclasses",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scoring"
+      ]
+    },
+    {
+      "path": "quantlab/conditional_ic.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 102,
+      "bytes": 6433,
+      "imports": [
+        "__future__",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/config.py",
+      "layer": "interface",
+      "status": "legacy_platform",
+      "lines": 98,
+      "bytes": 2883,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "json",
+        "os",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/core/__init__.py",
+      "layer": "canonical_core",
+      "status": "canonical",
+      "lines": 5,
+      "bytes": 218,
+      "imports": [
+        "paths",
+        "run"
+      ]
+    },
+    {
+      "path": "quantlab/core/paths.py",
+      "layer": "canonical_core",
+      "status": "canonical",
+      "lines": 18,
+      "bytes": 520,
+      "imports": [
+        "__future__",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/core/run.py",
+      "layer": "canonical_core",
+      "status": "canonical",
+      "lines": 86,
+      "bytes": 3763,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "hashlib",
+        "json",
+        "pathlib",
+        "paths",
+        "platform",
+        "subprocess",
+        "sys",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/data/__init__.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 2,
+      "bytes": 53,
+      "imports": []
+    },
+    {
+      "path": "quantlab/data/float_mcap.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 46,
+      "bytes": 2344,
+      "imports": [
+        "__future__",
+        "core",
+        "duckdb",
+        "json",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/data_lake.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 500,
+      "bytes": 22542,
+      "imports": [
+        "__future__",
+        "argparse",
+        "baostock",
+        "calendar",
+        "concurrent",
+        "config",
+        "dataclasses",
+        "datetime",
+        "duckdb",
+        "json",
+        "os",
+        "pandas"
+      ]
+    },
+    {
+      "path": "quantlab/db.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 227,
+      "bytes": 6342,
+      "imports": [
+        "__future__",
+        "contextlib",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/dec2026_study.py",
+      "layer": "alpha_backtest",
+      "status": "legacy_platform",
+      "lines": 189,
+      "bytes": 10749,
+      "imports": [
+        "__future__",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/deep/__init__.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 1,
+      "bytes": 46,
+      "imports": []
+    },
+    {
+      "path": "quantlab/deep/tcn_daily_soft_v1.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 197,
+      "bytes": 14532,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time",
+        "torch",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_daily_train_v1.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 280,
+      "bytes": 22861,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "pickle",
+        "scipy",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_multiscale_v1.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 211,
+      "bytes": 18161,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time",
+        "torch",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_multiscale_v2.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 246,
+      "bytes": 20375,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time",
+        "torch",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_smoke.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 182,
+      "bytes": 10667,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy",
+        "time",
+        "torch",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v1.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 304,
+      "bytes": 19680,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy",
+        "sklearn",
+        "sqlite3",
+        "time",
+        "torch"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v2.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 289,
+      "bytes": 20727,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy",
+        "sklearn",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v2_ttmfix.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 289,
+      "bytes": 20737,
+      "imports": []
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v3.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 230,
+      "bytes": 17588,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time",
+        "torch"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v3_5seed.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 230,
+      "bytes": 17823,
+      "imports": []
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v3_5seed_no183.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 230,
+      "bytes": 17853,
+      "imports": []
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v3_etf.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 277,
+      "bytes": 21616,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "fetch_etf_5min_broad",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_strategy_v4.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 260,
+      "bytes": 20473,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time",
+        "torch"
+      ]
+    },
+    {
+      "path": "quantlab/deep/tcn_structure_v1.py",
+      "layer": "legacy_research",
+      "status": "legacy_trial",
+      "lines": 176,
+      "bytes": 15884,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time",
+        "torch"
+      ]
+    },
+    {
+      "path": "quantlab/diagnostics.py",
+      "layer": "alpha_backtest",
+      "status": "legacy_platform",
+      "lines": 171,
+      "bytes": 6626,
+      "imports": [
+        "__future__",
+        "backtest",
+        "math",
+        "numpy",
+        "pandas",
+        "scoring",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/enhance_csi300.py",
+      "layer": "alpha_backtest",
+      "status": "legacy_platform",
+      "lines": 239,
+      "bytes": 12334,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/evaluation/__init__.py",
+      "layer": "evaluation",
+      "status": "canonical_layer",
+      "lines": 4,
+      "bytes": 235,
+      "imports": [
+        "metrics"
+      ]
+    },
+    {
+      "path": "quantlab/evaluation/metrics.py",
+      "layer": "evaluation",
+      "status": "canonical_layer",
+      "lines": 49,
+      "bytes": 2343,
+      "imports": [
+        "__future__",
+        "numpy",
+        "scipy"
+      ]
+    },
+    {
+      "path": "quantlab/excel_report.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 861,
+      "bytes": 34463,
+      "imports": [
+        "__future__",
+        "math",
+        "openpyxl",
+        "pathlib",
+        "scoring",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/execution/__init__.py",
+      "layer": "execution",
+      "status": "canonical_layer",
+      "lines": 4,
+      "bytes": 169,
+      "imports": [
+        "costs"
+      ]
+    },
+    {
+      "path": "quantlab/execution/costs.py",
+      "layer": "execution",
+      "status": "canonical_layer",
+      "lines": 46,
+      "bytes": 1968,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "numpy"
+      ]
+    },
+    {
+      "path": "quantlab/fetch_etf_5min.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 73,
+      "bytes": 4662,
+      "imports": [
+        "__future__",
+        "json",
+        "pandas",
+        "pathlib",
+        "requests",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/fetch_etf_5min_baostock.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 67,
+      "bytes": 4477,
+      "imports": [
+        "__future__",
+        "baostock",
+        "fetch_etf_5min_broad",
+        "json",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/fetch_etf_5min_broad.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 89,
+      "bytes": 5645,
+      "imports": [
+        "__future__",
+        "json",
+        "pandas",
+        "pathlib",
+        "requests",
+        "sqlite3",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/fetch_etf_daily_baostock.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 49,
+      "bytes": 3166,
+      "imports": [
+        "__future__",
+        "baostock",
+        "fetch_etf_5min_broad",
+        "json",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/full_market_qa.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 148,
+      "bytes": 8799,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "pandas",
+        "pathlib",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/fullA_factors.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 173,
+      "bytes": 10579,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/fullA_factors_v2.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 176,
+      "bytes": 10853,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/fullA_ic.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 83,
+      "bytes": 4197,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "pandas",
+        "pathlib",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/fullmarket.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 1513,
+      "bytes": 63582,
+      "imports": [
+        "__future__",
+        "config",
+        "contextlib",
+        "datetime",
+        "db",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "providers",
+        "scoring"
+      ]
+    },
+    {
+      "path": "quantlab/fullmarket_report.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 691,
+      "bytes": 37084,
+      "imports": [
+        "__future__",
+        "config",
+        "contextlib",
+        "datetime",
+        "db",
+        "excel_report",
+        "fullmarket",
+        "jinja2",
+        "json",
+        "math",
+        "numpy",
+        "openpyxl"
+      ]
+    },
+    {
+      "path": "quantlab/gq_value_tilt_v2.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 168,
+      "bytes": 10924,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/gq_value_v1.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 193,
+      "bytes": 11627,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/health.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 241,
+      "bytes": 9291,
+      "imports": [
+        "__future__",
+        "config",
+        "datetime",
+        "db",
+        "pandas",
+        "sqlite3",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/intraday_slice.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 95,
+      "bytes": 4139,
+      "imports": [
+        "__future__",
+        "argparse",
+        "config",
+        "json",
+        "pandas",
+        "pathlib",
+        "requests",
+        "time",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/library.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 656,
+      "bytes": 36718,
+      "imports": [
+        "__future__",
+        "alpha101",
+        "alpha158",
+        "classic_factors",
+        "collections",
+        "config",
+        "db",
+        "fullmarket",
+        "jinja2",
+        "json",
+        "math",
+        "pandas"
+      ]
+    },
+    {
+      "path": "quantlab/pipeline/__init__.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 2,
+      "bytes": 104,
+      "imports": []
+    },
+    {
+      "path": "quantlab/pipeline/walkforward_linear.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 103,
+      "bytes": 9034,
+      "imports": [
+        "__future__",
+        "alpha",
+        "core",
+        "evaluation",
+        "json",
+        "numpy",
+        "pandas",
+        "portfolio",
+        "risk",
+        "scipy",
+        "time"
+      ]
+    },
+    {
+      "path": "quantlab/pit_finance.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 115,
+      "bytes": 5556,
+      "imports": [
+        "__future__",
+        "akshare",
+        "config",
+        "json",
+        "pandas",
+        "pathlib",
+        "time",
+        "utils",
+        "warnings"
+      ]
+    },
+    {
+      "path": "quantlab/portfolio/__init__.py",
+      "layer": "portfolio",
+      "status": "canonical_layer",
+      "lines": 4,
+      "bytes": 161,
+      "imports": [
+        "optimizer"
+      ]
+    },
+    {
+      "path": "quantlab/portfolio/demo.py",
+      "layer": "portfolio",
+      "status": "canonical_layer",
+      "lines": 71,
+      "bytes": 4520,
+      "imports": [
+        "__future__",
+        "core",
+        "duckdb",
+        "json",
+        "numpy",
+        "optimizer",
+        "pandas",
+        "risk"
+      ]
+    },
+    {
+      "path": "quantlab/portfolio/optimizer.py",
+      "layer": "portfolio",
+      "status": "canonical_layer",
+      "lines": 123,
+      "bytes": 6371,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "numpy",
+        "pandas",
+        "scipy"
+      ]
+    },
+    {
+      "path": "quantlab/providers/__init__.py",
+      "layer": "data_provider",
+      "status": "legacy_platform",
+      "lines": 1,
+      "bytes": 64,
+      "imports": []
+    },
+    {
+      "path": "quantlab/providers/eastmoney.py",
+      "layer": "data_provider",
+      "status": "legacy_platform",
+      "lines": 277,
+      "bytes": 10229,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "requests",
+        "time",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/providers/fullmarket.py",
+      "layer": "data_provider",
+      "status": "legacy_platform",
+      "lines": 477,
+      "bytes": 16932,
+      "imports": [
+        "__future__",
+        "datetime",
+        "eastmoney",
+        "io",
+        "json",
+        "pandas",
+        "re",
+        "requests",
+        "time",
+        "typing",
+        "warnings"
+      ]
+    },
+    {
+      "path": "quantlab/providers/local_etf.py",
+      "layer": "data_provider",
+      "status": "legacy_platform",
+      "lines": 72,
+      "bytes": 2425,
+      "imports": [
+        "__future__",
+        "contextlib",
+        "pathlib",
+        "sqlite3",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/providers/shares.py",
+      "layer": "data_provider",
+      "status": "legacy_platform",
+      "lines": 189,
+      "bytes": 6907,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "random",
+        "requests",
+        "time",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/providers/sina.py",
+      "layer": "data_provider",
+      "status": "legacy_platform",
+      "lines": 300,
+      "bytes": 12349,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "json",
+        "numpy",
+        "pandas",
+        "requests",
+        "time",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/providers/tencent.py",
+      "layer": "data_provider",
+      "status": "legacy_platform",
+      "lines": 238,
+      "bytes": 8982,
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "requests",
+        "time",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/rank_incremental.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 141,
+      "bytes": 8093,
+      "imports": [
+        "__future__",
+        "config",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/rank_indicator_test.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 157,
+      "bytes": 9751,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/realtime.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 844,
+      "bytes": 40252,
+      "imports": [
+        "__future__",
+        "config",
+        "datetime",
+        "db",
+        "fullmarket",
+        "fullmarket_report",
+        "functools",
+        "http",
+        "jinja2",
+        "json",
+        "math",
+        "pandas"
+      ]
+    },
+    {
+      "path": "quantlab/reference.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 682,
+      "bytes": 35483,
+      "imports": [
+        "__future__",
+        "collections",
+        "config",
+        "datetime",
+        "db",
+        "jinja2",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/reference_adjustment.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 535,
+      "bytes": 29692,
+      "imports": [
+        "__future__",
+        "collections",
+        "config",
+        "datetime",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "reference_strategy",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/reference_strategy.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 732,
+      "bytes": 35041,
+      "imports": [
+        "__future__",
+        "backtest",
+        "collections",
+        "config",
+        "datetime",
+        "db",
+        "jinja2",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/reporting.py",
+      "layer": "reporting",
+      "status": "legacy_platform",
+      "lines": 718,
+      "bytes": 33350,
+      "imports": [
+        "__future__",
+        "backtest",
+        "config",
+        "contextlib",
+        "db",
+        "diagnostics",
+        "excel_report",
+        "health",
+        "jinja2",
+        "json",
+        "pandas",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/risk/__init__.py",
+      "layer": "risk",
+      "status": "canonical_layer",
+      "lines": 4,
+      "bytes": 170,
+      "imports": [
+        "barra_lite"
+      ]
+    },
+    {
+      "path": "quantlab/risk/barra_lite.py",
+      "layer": "risk",
+      "status": "canonical_layer",
+      "lines": 138,
+      "bytes": 8579,
+      "imports": [
+        "__future__",
+        "core",
+        "dataclasses",
+        "duckdb",
+        "numpy",
+        "pandas",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/scoring.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 988,
+      "bytes": 44883,
+      "imports": [
+        "__future__",
+        "config",
+        "contextlib",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/sina_daily_backfill.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 137,
+      "bytes": 5836,
+      "imports": [
+        "__future__",
+        "akshare",
+        "argparse",
+        "concurrent",
+        "config",
+        "datetime",
+        "json",
+        "pandas",
+        "pathlib",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/standard/__init__.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 2,
+      "bytes": 83,
+      "imports": []
+    },
+    {
+      "path": "quantlab/standard/__main__.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 39,
+      "bytes": 1620,
+      "imports": [
+        "__future__",
+        "argparse",
+        "data_quality",
+        "factor_eval",
+        "inventory",
+        "registry",
+        "render",
+        "sys",
+        "verify"
+      ]
+    },
+    {
+      "path": "quantlab/standard/data_quality.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 42,
+      "bytes": 2247,
+      "imports": [
+        "__future__",
+        "core",
+        "duckdb",
+        "json"
+      ]
+    },
+    {
+      "path": "quantlab/standard/factor_eval.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 149,
+      "bytes": 7910,
+      "imports": [
+        "__future__",
+        "argparse",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "scipy"
+      ]
+    },
+    {
+      "path": "quantlab/standard/inventory.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 83,
+      "bytes": 3864,
+      "imports": [
+        "__future__",
+        "ast",
+        "collections",
+        "core",
+        "json",
+        "pandas",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "quantlab/standard/registry.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 133,
+      "bytes": 9779,
+      "imports": [
+        "__future__",
+        "json",
+        "pandas",
+        "pathlib",
+        "sqlite3"
+      ]
+    },
+    {
+      "path": "quantlab/standard/render.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 119,
+      "bytes": 13612,
+      "imports": [
+        "__future__",
+        "core",
+        "datetime",
+        "jinja2",
+        "json",
+        "pandas"
+      ]
+    },
+    {
+      "path": "quantlab/standard/verify.py",
+      "layer": "canonical_standard",
+      "status": "canonical",
+      "lines": 51,
+      "bytes": 2451,
+      "imports": [
+        "__future__",
+        "core",
+        "json",
+        "pathlib",
+        "quantlab"
+      ]
+    },
+    {
+      "path": "quantlab/sync.py",
+      "layer": "data",
+      "status": "legacy_platform",
+      "lines": 1131,
+      "bytes": 46560,
+      "imports": [
+        "__future__",
+        "config",
+        "datetime",
+        "db",
+        "pathlib",
+        "providers",
+        "time",
+        "typing",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/user_alpha_factors.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 559,
+      "bytes": 26594,
+      "imports": [
+        "numpy",
+        "pandas",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/user_alpha_fullA.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 136,
+      "bytes": 6285,
+      "imports": [
+        "__future__",
+        "argparse",
+        "concurrent",
+        "config",
+        "datetime",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/user_alpha_ic.py",
+      "layer": "factors",
+      "status": "legacy_platform",
+      "lines": 79,
+      "bytes": 4001,
+      "imports": [
+        "__future__",
+        "config",
+        "duckdb",
+        "json",
+        "pandas",
+        "pathlib",
+        "time",
+        "utils"
+      ]
+    },
+    {
+      "path": "quantlab/utils.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 82,
+      "bytes": 2355,
+      "imports": [
+        "__future__",
+        "datetime",
+        "json",
+        "math",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "quantlab/walkforward/__init__.py",
+      "layer": "walkforward",
+      "status": "canonical_layer",
+      "lines": 4,
+      "bytes": 198,
+      "imports": []
+    },
+    {
+      "path": "quantlab/walkforward/walkforward.py",
+      "layer": "walkforward",
+      "status": "canonical_layer",
+      "lines": 23,
+      "bytes": 1049,
+      "imports": [
+        "__future__"
+      ]
+    },
+    {
+      "path": "quantlab/wolong_5min_tcn.py",
+      "layer": "platform_other",
+      "status": "legacy_platform",
+      "lines": 163,
+      "bytes": 13339,
+      "imports": [
+        "__future__",
+        "cnn_stock",
+        "config",
+        "duckdb",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib",
+        "sqlite3",
+        "tcn_strategy_v1",
+        "time",
+        "torch"
+      ]
+    }
+  ]
+}
