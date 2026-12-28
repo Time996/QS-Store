@@ -29,3 +29,15 @@
 <select id="side" aria-label="交易方向"><option value="">全部方向</option><option>买入</option><option>卖出</option></select>
 <input id="tradeQuery" aria-label="交易搜索" placeholder="基金名称或代码"><button class="right" id="saveTrades">导出流水 ↓</button></div>
 <p id="subtotal"></p><div id="ledger"></div></article></section>
+<section hidden id="research">
+<article><div class="flex"><h2>净值轮动实验</h2><select id="fee" aria-label="单边成本"><option value="0">零成本</option><option selected value="7.5">单边 7.5 bp</option><option value="15">单边 15 bp</option></select></div>
+<p id="scope"></p><div id="results"></div>
+<aside>候选池由后来的观察名单和深度评分名单确定，存在事后选择偏差。按基金净值涨跌模拟，未校验场内折溢价、停牌与成交量。夏普率按 20 日收益、年无风险利率 1.5% 和年 252 日估算。回撤仅按期末采样，不能作为实盘业绩。</aside>
+<details open><summary>改变调仓起点，结果如何？</summary><p>单边 7.5 bp，每次顺延一个交易日，共 20 组。区间略有不同且高度重叠。胜出次数以各自同期等权为对照，固定池为原观察名单的 29 只 ETF。</p><div id="sensitivity"></div></details>
+<details><summary>逐期选基与模型停用记录 · 固定 7.5 bp</summary><p>每年仅用此前已结束样本重训。过去 12 个已结束区间神经网络累计收益高于等权才启用，否则回到等权。以下选基列表为各模型独立候选。</p><button id="saveCycle">导出逐期记录 ↓</button><div id="cycles"></div></details></article>
+<article><div class="flex"><h2>季度申赎与历史净值</h2><select id="quarter" aria-label="申赎季度"></select></div>
+<p id="navScope"></p><div class="tools"><input id="fundQuery" placeholder="按代码或名称查找" aria-label="净值搜索"><button id="saveFlows">导出申赎与净值表现 ↓</button></div>
+<div id="funds"></div></article>
+<article><h2>前十大股票持仓穿透</h2><div class="tools"><select id="leftFund" aria-label="基金甲"></select><select id="rightFund" aria-label="基金乙"></select></div>
+<p>同一报告期内，重合部分取每只共同股票在两只基金中较小的净值占比并求和。仅表示已披露部分，不含其余成分。持仓与申赎均未用于历史选基。</p>
+<div id="overlap" class="tiles"></div><div id="stocks"></div></article></section>

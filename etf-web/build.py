@@ -34,6 +34,7 @@ if __name__ == '__main__':
     data = extract(report)
     data.update(market=market(source.parent, data['date']), factors=diagnostics(source.parent, report),
                 audit=audit(source.parent, report['strategies']['etf_rotation']))
+    data['study'] = json.loads((ROOT/'rotation.json').read_text(encoding='utf8'))
     raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
     template = (ROOT / 'page.html.in').read_text(encoding='utf8')
     for name in ('desk.js', 'desk.css', 'desk.html'):

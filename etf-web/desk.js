@@ -1,4 +1,4 @@
-const pages={overview:'轮动概览',scan:'全市场',mix:'组合对比',lab:'因子检验',review:'回测核查'};
+const pages={overview:'轮动概览',research:'净值研究',scan:'全市场',mix:'组合对比',lab:'因子检验',review:'回测核查'};
 const basket=new Set(), market=data.market, factors=data.factors;
 const sum=a=>a.reduce((s,x)=>s+x,0), fixed=n=>x=>x==null?'—':x.toFixed(n);
 const changeText=x=>x==null?'—':fixed(2)(x)+'%', amount=x=>x==null?'—':fixed(2)(x/1e8);
@@ -166,3 +166,50 @@ function filterTrades(){
 }
 $('#year').onchange=$('#side').onchange=$('#tradeQuery').oninput=filterTrades;$('#saveTrades').onclick=tradeGrid.save;filterTrades();
 activate('overview');
+
+const study=data.study,info=study.info,historyRows=study.history;
+const results=grid('#results',[['name','方案'],['total','累计净收益',pct],['sharpe','年化夏普',fixed(2)],['dd','期末最大回撤',pct],['win','正收益期占比',pct]],'total');
+function costs(){
+ results.set(study.stats.filter(r=>r.bp===Number($('#fee').value)))
+}
+$('#fee').onchange=costs;costs();
+$('#scope').textContent=historyRows[0].entry+' 至 '+historyRows.at(-1).exit+' · '+historyRows.length+' 期，每 20 个交易日调整。动量与神经网络各选排名前五等权持有，信号次日按净值模拟。';
+const sensitivity=grid('#sensitivity',[['name','方案'],['min','最低',pct],['median','中位数',pct],['max','最高',pct],['wins','跑赢等权次数']],'median');
+const scenarios=study.robustness;
+sensitivity.set([...new Set(scenarios.map(x=>x.rule))].map(name=>{
+ const baseline=name.startsWith('固定池')?'固定池等权':'候选等权';
+ const sample=scenarios.filter(x=>x.rule===name),a=sample.map(x=>x.total).sort((x,y)=>x-y);
+ return {name,min:a[0],median:(a[9]+a[10])/2,max:a.at(-1),wins:name===baseline?null:sample.filter(x=>x.total>scenarios.find(y=>y.rule===baseline&&y.offset===x.offset).total).length}
+}));
+const cycleTable=grid('#cycles',[['date','信号日'],['target','动态选择'],['动态切换','动态收益',pct],['60日动量','动量收益',pct],['神经网络','网络收益',pct],['候选等权','等权收益',pct],['基准 510300','基准',pct],['count','候选数'],['entry','入场'],['exit','期末'],['trained','训练截止'],['momentum','动量前五'],['picks','网络前五']],'date');
+cycleTable.set(historyRows);$('#saveCycle').onclick=cycleTable.save;
+$('#navScope').textContent=info.length+' 只 ETF · '+study.count.toLocaleString()+' 条净值记录。收益统一截至 '+study.end+'。季度申购、赎回及净申购单位为亿份，不能直接当作金额。';
+const funds=grid('#funds',[['name','基金'],['code','代码'],['quarter','季度末'],['net','净申购',fixed(2)],['buy','申购',fixed(2)],['sell','赎回',fixed(2)],['units','总份额',fixed(2)],['r20','20日',pct],['r60','60日',pct],['r120','120日',pct],['r240','240日',pct],['start','首条记录'],['days','记录数']],'net');
+options('#quarter',info.flatMap(x=>x.quarters.map(q=>q[0])));
+$('#quarter').selectedIndex=$('#quarter').options.length-1;
+function flows(){
+ const q=$('#fundQuery').value.trim().toLowerCase(),quarter=$('#quarter').value;
+ funds.set(info.filter(x=>(x.name+x.code).toLowerCase().includes(q)).map(x=>{
+  let record=x.quarters.find(r=>r[0]===quarter);
+  return {...x,quarter,net:record?record[1]-record[2]:null,buy:record?.[1],sell:record?.[2],units:record?.[3]}
+ }))
+}
+$('#saveFlows').onclick=funds.save;$('#quarter').onchange=$('#fundQuery').oninput=flows;flows();
+const stocks=grid('#stocks',[['name','股票'],['code','代码'],['a','基金甲',changeText],['b','基金乙',changeText],['shared','重合权重',changeText]],'shared');
+for(let id of ['#leftFund','#rightFund']){
+ for(let x of info.filter(r=>r.holdings))node('option',x.code+' '+x.name,$(id)).value=x.code;
+ $(id).onchange=overlap
+}
+$('#leftFund').value='510300';$('#rightFund').value='510050';
+function overlap(){
+ const [a,b]=['#leftFund','#rightFund'].map(id=>info.find(x=>x.code===$(id).value)?.holdings);
+ if(!a||!b||a.date!==b.date){$('#overlap').textContent='请选择同一报告期内的两只基金';stocks.set([]);return}
+ const byCode=new Map();
+ for(const [key,f] of [['a',a],['b',b]])for(const [code,name,v] of f.stocks){
+  const row=byCode.get(code)||{code,name};row[key]=v;row.shared=Math.min(row.a||0,row.b||0);byCode.set(code,row)
+ }
+ let rows=[...byCode.values()];
+ tiles('#overlap',[['持仓截止',a.date],['共同股票',rows.filter(x=>x.a&&x.b).length],['披露部分重合',changeText(sum(rows.map(x=>x.shared)))],['合计不同股票',rows.length]]);
+ stocks.set(rows)
+}
+overlap();
