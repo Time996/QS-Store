@@ -21,3 +21,9 @@
 - 因子检验使用 factor_ic.csv 和三份因子库 JSON 的 ETF 记录。201 项中含四项评分维度。用归档 t 值按双侧正态分布近似，再对所有条目统一做 Holm 校正。筛选不会缩小检验家族。结果未校正样本自相关和存活偏差。
 - 回测核查对比 report_data.json、backtest_summary.csv、backtest_etf_rotation_equity.csv 和 backtest_etf_rotation_trades.csv。相同来源的导出一致不能证明原始行情和复权正确。
 - 运行 python etf-web/test_batch.py 检查归档一致性和异常拦截。页面源文件包含 page.html.in、desk.html、desk.css 和 desk.js，构建与测试需要仓库 reports 目录中的对应归档。
+
+## 净值研究
+
+网页内置 rotation.json，默认构建无需网络。重新取数使用 Python 3.11+ 与 requests、pandas、numpy、torch。依次运行本目录的 fetch_nav.py、history.py、rotation.py、build.py。天天基金公开 pingzhongdata 接口提供已归档的单位净值、日涨跌与季度申赎，基金详情页提供前十大股票及报告期。按代码缓存至 data/etf-history，原始接口会滚动，保留原缓存才能复现同一版披露。数据库 history.sqlite 仅本地保存。快照与轮动区间分开，季度资料不参与预测。
+
+86 只为固定池与扫描候选并集，历史按 2020 年至 2026-12-10 的净值日涨跌复合，三条周末期末估值并入下一交易日。候选需具备 240 日历史，缺失时不参与当期排名。用 5、20、60、120、240 日收益和波动率的横截面分位数，双隐层网络三种子平均预测下个 20 日区间收益排名。年度重训只使用上一年底已结束的区间。期末信号次日以净值模拟，交易费按漂移后双向换仓金额估计。动态方案有至少 12 个已结束区间且神经网络跑赢等权才使用模型，否则等权。20 个调仓起点高度重叠，两套基金池都是事后选择，不属于独立前瞻验证。不能与原周频场内价格回测混用。申赎为份额，重合为已披露权重下界。

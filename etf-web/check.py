@@ -29,6 +29,15 @@ with sync_playwright() as playwright:
         assert '510300' in download.value.path().read_text(encoding='utf-8-sig')
         assert not errors, errors
         page.set_default_timeout(3500)
+        page.locator('#nav-research').click()
+        assert page.locator('#results tbody tr').count() == 5
+        assert page.locator('#sensitivity tbody tr').count() == 7
+        page.locator('#fee').select_option('15')
+        page.locator('#fundQuery').fill('510300')
+        assert page.locator('#funds tbody tr').count() == 1
+        page.locator('#rightFund').select_option('510300')
+        assert page.locator('#stocks tbody tr').count() == 10
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#nav-scan').click()
         assert page.locator('#marketGrid tbody tr').count() == 25
         assert '1755 / 1755' in page.locator('#found').inner_text()
