@@ -607,7 +607,7 @@ class FactorModel:
             {key: float(weights.get(key, 0.0)) for key in parts.columns},
             dtype=float,
         )
-        numerator = parts.fillna(0.0).mul(weight_series, axis=1).sum(axis=1)
+        numerator = parts.astype(float).fillna(0.0).mul(weight_series, axis=1).sum(axis=1)
         available_weight = parts.notna().mul(weight_series, axis=1).sum(axis=1)
         score = numerator / available_weight.where(available_weight >= 0.5)
 

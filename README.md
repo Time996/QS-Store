@@ -1,6 +1,11 @@
 # 系统量化研究平台
 
-> **软件栈标准（2026-12-24）**：新研究统一入口为 `python -X utf8 -m quantlab.standard {verify,inventory,registry,factor-eval}`；运行审计用 `quantlab.core.RunContext`；因子治理见 `data_lake/factors/FACTOR_REGISTRY.json`（154条，白名单暂空）与 `docs/量化库标准化_v1.md`；全栈分层/兼容边界见 `docs/软件栈标准化_v1.md`。旧 `python -X utf8 -m quantlab ...` 入口与既有报告保持不变；`quantlab/deep/*` 为 legacy_trial（v3等失效）。
+[全市场与 5,348 股](reports/crossmarket/README.md) · [主线评估与优先级](docs/项目评估-fe8ad46.md) · [公告日期与收益到期](docs/公告与收益到期审计.md)
+
+用 Python 3.12 安装 `python -m pip install -e ".[research,dev]"`，运行 `python scripts/check_research.py`。离线检查覆盖核心研究和 ETF 研究台。仅在外部历史面板缺失时单列三项集成检查，`--require-archive` 要求全部通过。详见 [复现说明](docs/离线检查.md)。
+
+
+> **软件栈标准（2026-12-24）**：新研究统一入口为 `python -X utf8 -m quantlab.standard {verify,inventory,registry,factor-eval}`；运行审计用 `quantlab.core.RunContext`；因子治理见 `data_lake/factors/FACTOR_REGISTRY.json`（归档目录 917 条，含计划项，生产白名单为空）与 `docs/量化库标准化_v1.md`；全栈分层/兼容边界见 `docs/软件栈标准化_v1.md`。旧 `python -X utf8 -m quantlab ...` 入口与既有报告保持不变；`quantlab/deep/*` 为 legacy_trial（v3等失效）。
 
 
 [沃尔核材单股净夏普](reports/timing/README.md) · [预案](docs/单股夏普预案.md) · [十档盘口对账](docs/十档盘口校验.md)

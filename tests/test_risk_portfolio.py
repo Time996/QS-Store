@@ -1,5 +1,6 @@
 ﻿"""Tests for risk / portfolio / execution / evaluation / walk-forward standard layer."""
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -57,6 +58,8 @@ class RiskPortfolioTests(unittest.TestCase):
         self.assertLessEqual(res.diagnostics["one_way_turnover"], 0.25 + 1e-5)
         self.assertTrue((w >= -1e-8).all())
 
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/"data_lake/factors/fullA_v2/factor_panel.parquet").exists(),
+                         "external fullA_v2 archive absent")
     def test_real_barra_lite(self):
         from quantlab.risk import fit_risk_model
         m = fit_risk_model("2026-10-30")
