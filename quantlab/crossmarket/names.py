@@ -155,5 +155,11 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, default=ROOT)
     p.add_argument("--daily", type=Path, default=DAILY)
     p.add_argument("--report", type=Path, default=REPORT)
+    p.add_argument("--capacity", type=Path, help="Use conservative volume at 10:10, capped at 5 percent")
     args = p.parse_args()
-    run(args.root, args.daily, args.report)
+    if args.capacity:
+        from .windows import Windows
+        ticks = Windows(Market(args.root), args.capacity)
+        run(args.root, args.daily, args.report, volume=ticks.volume, prefix="stock_volume")
+    else:
+        run(args.root, args.daily, args.report)
