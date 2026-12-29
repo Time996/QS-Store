@@ -19,13 +19,15 @@ from .features import outcomes, rolling_style
 DIRECTION = {"breakout":1,"failed_high":-1,"recovery":1,"breakdown":-1}
 
 
-def classify(d):
+def classify(d, high_window=55, low_window=20):
     """Compare the prior session and current morning with the range ending two days ago."""
     if not d.index.is_unique or not d.index.is_monotonic_increasing:
         raise ValueError("Invalid calendar")
+    if min(high_window,low_window)<1:
+        raise ValueError('Need positive lookbacks')
     high,low = d.high*d.factor,d.low*d.factor
-    resistance = high.rolling(55).max().shift(2)
-    support = low.rolling(20).min().shift(2)
+    resistance = high.rolling(high_window).max().shift(2)
+    support = low.rolling(low_window).min().shift(2)
     top = np.maximum(high.shift(),d.am_high*d.factor)
     bottom = np.minimum(low.shift(),d.am_low*d.factor)
     mark = d.px600*d.factor
