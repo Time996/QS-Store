@@ -33,7 +33,7 @@ def variants(meta):
             yield code,f"{year}-01-01",until,"vintage"
 
 
-def validate_stock(d,market,raw,first,last,code):
+def walk_policy(d,market,raw,first,last):
     """A calendar year with insufficient history stays in cash. Keep it in the denominator."""
     d = d.loc[:last]
     inputs, _ = make_arrays(d,market.loc[:last],raw)
@@ -52,7 +52,14 @@ def validate_stock(d,market,raw,first,last,code):
             continue
         w=[fit_predict(data,train,test,z,labels[1].to_numpy(),"robust",seed)[:,3] for seed in SEEDS]
         votes.iloc[test]=np.mean(np.asarray(w,dtype=float),axis=0)
-    targets=votes.ewm(span=5,adjust=False).mean().where(votes.notna(),0.)
+    return votes.ewm(span=5,adjust=False).mean().where(votes.notna()),missing
+
+
+def validate_stock(d,market,raw,first,last,code):
+    d=d.loc[:last]
+    votes,missing=walk_policy(d,market,raw,first,last)
+    labels=outcomes(d,HORIZONS)
+    targets=votes.fillna(0.)
     book=Ledger(code,d,first)
     path=book.run(targets)
     control=match(book,targets,path,1.)
@@ -69,7 +76,7 @@ def run(root,minutes,report):
     for key,sha in meta["files"].items():
         if digest(minutes/"minutes"/(key+".parquet"))!=sha:
             raise ValueError("Minute checksum mismatch")
-    dest=root/"neural"/"peers"
+    dest=root/"neural"/"peers"/digest(Path(__file__))[:12]
     dest.mkdir(parents=True,exist_ok=True)
     records=[]
     for code,first,last,kind in variants(meta):
