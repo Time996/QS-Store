@@ -75,15 +75,19 @@ def annual(path):
                    drawdown=drawdown(g.ret),exposure=g.exposure.mean(),fees=g.fee.sum())
 
 
-def replay(d, grid, targets, pairs, root, report, prefix, scenarios=SCENARIOS):
+def replay(d, grid, targets, pairs, root, report, prefix, scenarios=SCENARIOS, *, responses=None):
     report.mkdir(exist_ok=True,parents=True)
+    if responses is None:
+        responses = {}
+    if set(responses).difference(targets.columns):
+        raise ValueError("A response has no matching policy")
     dates = d.loc[FIRST:].index
     ix = stationary(len(dates),20,1999)
     records, paths, calendar = [], [], []
     for scenario,minutes,delay,cost in scenarios:
         book = DualBook(PRIMARY,d,grid,FIRST,minutes=minutes,delay=delay)
         for name,w in targets.items():
-            path = book.run(w,np.nan,cost)
+            path = book.run(w,np.nan,cost,response=responses.get(name))
             control = match(book,path,(w,np.nan),cost)
             row = statistics(path,control,ix if scenario=="ten" else None)
             records.append(dict(model=name,scenario=scenario,**row,
