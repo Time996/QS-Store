@@ -97,13 +97,13 @@ def statistics(ledger):
                 writeoffs=int(ledger.writeoffs.sum()), lost=ledger.lost.sum())
 
 
-def pairing(paths):
+def pairing(paths, pairs=None):
     returns = paths.pivot(index="date", columns="model", values="ret")
     if not np.isfinite(returns.to_numpy()).all():
         raise ValueError("Missing paired day")
     ix = stationary(len(returns), 20, repetitions=2999)
     main = ("fusion", "equal")
-    pairs = [main, ("fusion", "stable"), ("fusion", "turnover_control"), ("ridge", "daily"),
+    pairs = pairs or [main, ("fusion", "stable"), ("fusion", "turnover_control"), ("ridge", "daily"),
              ("tree", "ridge"), ("network", "ungated"), ("fusion", "ridge"), ("value", "ridge"),
              ("risk", "equal_risk"), ("risk", "fusion"), ("larger", "fusion"), ("liquid", "fusion"),
              ("weekly", "fusion"), ("direct", "fusion")]
@@ -123,7 +123,7 @@ def pairing(paths):
     return pd.DataFrame(records)
 
 
-def replay(m, basic, scores, policies, delay, multiplier, cap, keep=False):
+def replay(m, basic, scores, policies, delay, multiplier, cap, keep=False, selector=selection):
     cfg = Assumptions(capital=10_000_000., band=0., adv_fraction=cap)
     books = {p.key: Book(len(m.symbols), cfg, multiplier) for p in policies}
     if len(books) != len(policies):
@@ -138,7 +138,7 @@ def replay(m, basic, scores, policies, delay, multiplier, cap, keep=False):
             target = None
             rebalance = weekly if policy.weekly else monthly
             if rebalance:
-                target = selection(rosters[t], policy, book.shares, m.symbols)
+                target = selector(rosters[t], policy, book.shares, m.symbols)
             book.step(day, target, record=keep)
     paths = pd.concat([book.result().assign(model=k) for k, book in books.items()]).reset_index()
     if not keep:
