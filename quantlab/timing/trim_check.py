@@ -18,8 +18,16 @@ from . import deep_validate
 from .dual_clock import DualBook, aligned
 from .dual_review import match, statistics
 from .evaluate import read_data
+from .execution import tradable
 from .risk_budget import threshold_signal
 from .train import spec
+
+
+def actionable(votes, d):
+    """Keep raw prediction caches. An unusable 10:00 cannot switch the retained state."""
+    if not votes.index.equals(d.index):
+        raise ValueError("Prediction calendar mismatch")
+    return votes.where(tradable(d))
 
 
 def empirical(book, target, original):
@@ -100,6 +108,7 @@ def run(root, minutes, report, only_primary=False):
             votes,missing=deep_validate.walk_policy(d,market,raw,first,last)
             votes.rename("weight").to_frame().to_parquet(file)
             log.write_text(json.dumps(dict(stamp=stamp,sha=digest(file),missing=missing)),encoding="utf8")
+        votes=actionable(votes,d)
         b=DualBook(code,d,aligned(raw,d.index),first,minutes=10)
         early=b.run(votes.fillna(0),np.nan)
         gate=threshold_signal(votes)
