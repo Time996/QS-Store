@@ -8,6 +8,11 @@ import duckdb
 ROOT = Path(__file__).resolve().parents[1]
 
 
+CACHE = ROOT / "data_lake/factors/fullA_v2"
+
+
+@unittest.skipUnless((CACHE/"factor_panel.parquet").exists() or (CACHE/"manifest.json").exists(),
+                     "external fullA_v2 archive absent")
 class TtmFixTests(unittest.TestCase):
     def test_v2_manifest_and_coverage(self):
         m = json.loads((ROOT / "data_lake/factors/fullA_v2/manifest.json").read_text(encoding="utf-8"))

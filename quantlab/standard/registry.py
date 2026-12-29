@@ -6,7 +6,7 @@ Writes data_lake/factors/FACTOR_REGISTRY.json and factor_registry.csv.
 from __future__ import annotations
 
 import json
-import sqlite3
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -49,11 +49,55 @@ def _family(name: str) -> str:
     return "price_volume"
 
 
+def sources():
+    """Use the archived identifiers when a checkout lacks the optional local lake."""
+    paths = [FACTORS / sub / "manifest.json" for sub in ("fullA_v1", "user_alpha_v1")]
+    if any(path.exists() for path in paths):
+        if not all(path.is_file() for path in paths):
+            raise FileNotFoundError("Incomplete pair of local factor manifests")
+        s, u = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
+        def ic(sub):
+            path = LAKE / "studies" / sub / "ic_by_factor.csv"
+            if not path.exists():
+                return {}
+            return pd.read_csv(path).set_index("factor").to_dict("index")
+        return s, u, ic("fullA_v1_ic"), ic("user_alpha_v1_ic"), "local_manifests"
+    archive = ROOT / "reports" / "factor_ic_audit_v1.json"
+    summary = json.loads(archive.read_text(encoding="utf-8"))
+    rows = summary["all"]
+    def identifiers(origin):
+        return sorted(row["factor"] for row in rows if row["source"] == origin)
+    s, u = identifiers("self"), identifiers("user_alpha_v1")
+    if (len(s) != summary["self_factors"] or len(u) != summary["user_factors"]
+            or len(set(s + u)) != len(rows) or len(rows) != summary["n_factors"]):
+        raise ValueError("Incomplete archived factor inventory")
+    # The archive contains monthly IC. Do not use it as a substitute for daily IC.
+    return {"factors": s}, {"factors": u}, {}, {}, archive.name
+
+
+def annotations(entries):
+    summary = ROOT / "reports" / "factor_final_selection_v1.json"
+    if not summary.is_file():
+        return []
+    audit = json.loads(summary.read_text(encoding="utf-8"))
+    selected = audit["representatives"]
+    by_id = {e["id"]: e for e in entries}
+    if (len(by_id) != len(entries) or len(set(selected)) != len(selected) or
+            set(selected) != {r["factor"] for r in audit["candidate_table"] if r["rep"]}):
+        raise ValueError("Conflicting research roster")
+    for r in audit["candidate_table"]:
+        e = by_id[r["factor"]]
+        if e["status"] == "banned":
+            raise ValueError("Banned research candidate")
+        e.update(train_ic=r["train_ic"], train_t=r["train_t"], val_ic=r["val_ic"],
+                 post_ic=r["post_ic"], train_fdr_q=r["q"], cluster=int(r["cluster"]),
+                 research_stage2=r["rep"])
+    return selected
+
+
 def main() -> int:
-    self_manifest = json.loads((FACTORS / "fullA_v1" / "manifest.json").read_text(encoding="utf-8"))
-    user_manifest = json.loads((FACTORS / "user_alpha_v1" / "manifest.json").read_text(encoding="utf-8"))
-    self_ic = pd.read_csv(LAKE / "studies" / "fullA_v1_ic" / "ic_by_factor.csv").set_index("factor").to_dict("index")
-    user_ic = pd.read_csv(LAKE / "studies" / "user_alpha_v1_ic" / "ic_by_factor.csv").set_index("factor").to_dict("index")
+    self_manifest, user_manifest, self_ic, user_ic, origin = sources()
+    FACTORS.mkdir(parents=True, exist_ok=True)
     entries = []
     self_factors = [f for f in self_manifest["factors"] if f not in ("date", "code")]
     for f in self_factors:
@@ -169,10 +213,12 @@ def main() -> int:
                     elif e["id"] in _pass: e["audit_status"] = "causal_truncation_sample_pass"; e["audit_evidence"] = "5 stocks × 2 cutoffs; needs full audit"
                     elif e["id"] in _warn: e["audit_status"] = "causal_sample_warn"
                 elif e.get("source") == "self_fullA_v1": e["audit_status"] = "static_scan_only_pending_truncation"
-        except Exception: pass
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("Invalid truncation audit") from exc
+    representatives = annotations(entries)
     src_counts = pd.Series([e["source"] for e in entries]).value_counts().to_dict()
     registry = {
-        "schema": "factor_registry_v1", "catalog_version": "v2-open-source-expansion", "generated_at": "2026-12-24", "policy": {
+        "schema": "factor_registry_v1", "catalog_version": "v2-open-source-expansion", "source_inventory": origin, "archive_asof": "2026-12-24", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
             "baseline_use": "v2 legacy baseline only; not a new-research whitelist",
             "audit_required": ["truncated recompute", "no negative shift / full-sample reductions", "PIT check", "OOS IC", "walk-forward"],
@@ -184,15 +230,20 @@ def main() -> int:
                               "classic literature": 16, "legacy platform builtin": 23, "canonical self": 38, "planned paper": 7},
         "count_policy": "COUNT = cataloged candidates, NOT validated factors; only active whitelist may be used; whitelist is empty",
         "factors": entries, "market_channels": market,
-        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "TTM fixed (prior-year annual for Q1-Q3); coverage restored. fullA_v2 built 2026-12-24."},
+        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy."},
         "invalidated_experiments": ["deep_tcn_strategy_v3*", "deep_tcn_strategy_v4", "deep_tcn_strategy_v3_etf", "deep_tcn_daily_train_v1", "deep_tcn_structure_v1", "deep_tcn_multiscale_v1", "deep_tcn_multiscale_v2", "deep_tcn_strategy_v2 (fullA_v1 TTM)", "deep_tcn_strategy (v1 fullA_v1 TTM)"],
     }
-    out = FACTORS / "FACTOR_REGISTRY.json"; out.write_text(json.dumps(registry, ensure_ascii=False, indent=2), encoding="utf-8")
+    for record in entries:
+        for key, value in list(record.items()):
+            if isinstance(value, float) and not math.isfinite(value):
+                record[key] = None
+    out = FACTORS / "FACTOR_REGISTRY.json"
+    out.write_text(json.dumps(registry, ensure_ascii=False, allow_nan=False, indent=2)+"\n", encoding="utf-8")
     pd.DataFrame(entries).to_csv(FACTORS / "factor_registry.csv", index=False, encoding="utf-8-sig")
     (FACTORS / "factor_whitelist.json").write_text(json.dumps({
-        "schema": "factor_whitelist_v1", "generated_at": "2026-12-24", "active": [],
+        "schema": "factor_whitelist_v1", "archive_asof": "2026-12-24", "active": [], "research_stage2": representatives,
         "reason": "no factor has passed the full audit (truncated recompute + PIT + walk-forward); v2 legacy features are baseline-only; Alpha183 banned",
-        "baseline_legacy": V2_FEATURES}, ensure_ascii=False, indent=2), encoding="utf-8")
+        "baseline_legacy": V2_FEATURES}, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print("saved", out, "factors", len(entries), "banned", sum(1 for e in entries if e["status"] == "banned"), "planned", sum(1 for e in entries if e["status"] == "planned"))
     return 0
 

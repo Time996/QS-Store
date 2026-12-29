@@ -13,6 +13,8 @@ data_lake/studies/*/*
 !data_lake/studies/*/manifest.json
 !data_lake/factors/
 data_lake/factors/*
+!data_lake/factors/FACTOR_REGISTRY.json
+!data_lake/factors/factor_whitelist.json
 !data_lake/factors/tcn_dataset_v3/
 data_lake/factors/tcn_dataset_v3/*
 !data_lake/factors/tcn_dataset_v3/manifest.json

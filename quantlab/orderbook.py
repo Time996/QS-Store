@@ -1,6 +1,7 @@
 """L1 snapshots. Source-specific size units are never pooled."""
 import json
 import sqlite3
+from contextlib import closing
 import time
 
 import numpy as np
@@ -79,7 +80,7 @@ def collect(symbols, count, interval):
     if count<1 or interval<1 or not np.isfinite(interval):
         raise ValueError("次数和采集间隔至少为1")
     ROOT.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(ROOT/"tencent.db") as db:
+    with closing(sqlite3.connect(ROOT/"tencent.db")) as db, db:
         db.execute("""CREATE TABLE IF NOT EXISTS quotes (
             symbol TEXT, source_time TEXT, received TEXT, payload TEXT,
             PRIMARY KEY(symbol,source_time))""")

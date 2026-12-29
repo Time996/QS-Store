@@ -3,6 +3,7 @@ from unittest.mock import patch
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import sqlite3
+from contextlib import closing
 import pandas as pd
 
 from quantlab import orderbook as book
@@ -38,5 +39,25 @@ class BookTests(TestCase):
         with TemporaryDirectory() as folder, patch.object(book,"ROOT",Path(folder)):
             for _ in range(2):
                 book.collect(["sz002130"],1,1)
-            with sqlite3.connect(Path(folder)/"tencent.db") as db:
+            with closing(sqlite3.connect(Path(folder)/"tencent.db")) as db:
                 self.assertEqual(db.execute("select count(*) from quotes").fetchone()[0],1)
+
+    @patch.object(book.requests, "get")
+    def test_connection_closed_on_error_and_success(self, get):
+        connect = sqlite3.connect
+        handles = []
+
+        def record(*args, **kwargs):
+            handles.append(connect(*args, **kwargs))
+            return handles[-1]
+
+        with TemporaryDirectory() as folder, patch.object(book,"ROOT",Path(folder)), \
+                patch.object(book.sqlite3, "connect", side_effect=record):
+            get.return_value.content = sample().encode("gbk")
+            book.collect(["sz002130"], 1, 1)
+            with self.assertRaises(ValueError):
+                book.collect(["sz000001"], 1, 1)
+            self.assertEqual(len(handles), 2)
+            for db in handles:
+                with self.assertRaises(sqlite3.ProgrammingError):
+                    db.execute("select 1")
