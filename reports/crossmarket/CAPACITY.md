@@ -1,6 +1,6 @@
 # 从日均金额上限到真实分钟量
 
-[覆盖](capacity_coverage.csv) · [旧账本缺口](capacity_original.csv) · [5,348 个独立账户](stock_volume_universe.csv) · [六只重点股](stock_volume_core.csv) · [成交后事件](stock_volume_events.csv)
+[覆盖](capacity_coverage.csv) · [分单后的结果](EXECUTION.md) · [旧账本缺口](capacity_original.csv) · [5,348 个独立账户](stock_volume_universe.csv) · [六只重点股](stock_volume_core.csv) · [成交后事件](stock_volume_events.csv)
 
 **2020 年 1 月至 2026 年 12 月 10 日，旧融合组合 14,542 笔模拟成交中，4,908 笔股数超过对应 10:10 分钟的全部报告成交量。** 这使 [日均金额限量时的年化 16.08%](PORTFOLIOS.md) 无法用原定时刻的分钟量支持。
 

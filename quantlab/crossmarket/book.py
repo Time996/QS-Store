@@ -139,8 +139,33 @@ class Book:
         self.cash = self.previous = self.cfg.capital
         self.rows = []
         self.trades = []
+        self.children = []
 
-    def step(self, day, target=None, record=False):
+    def _match(self, day, requests, record):
+        turnover = fees = 0.
+        bought = sold = blocked_buy = blocked_sell = partial = 0
+        for j, qty in sorted(requests, key=lambda item: item[1] > 0):
+            traded, fee = fill(qty, self.cash, j, day, self.cfg, self.multiplier)
+            if not traded:
+                blocked_buy += int(qty > 0)
+                blocked_sell += int(qty < 0)
+                continue
+            if abs(traded) > abs(qty) or traded * qty < 0 or traded < -self.shares[j]:
+                raise ArithmeticError("Invalid fill or sale above opening inventory")
+            value = traded * day.execution[j]
+            self.cash -= value + fee
+            self.shares[j] += traded
+            turnover += abs(value)
+            fees += fee
+            bought += int(traded > 0)
+            sold += int(traded < 0)
+            partial += int(qty != traded)
+            if record:
+                self.trades.append((day.date, int(j), qty, traded, value, fee))
+        return dict(turnover=turnover/self.previous, fee=fees, buys=bought, sells=sold,
+                    blocked_buy=blocked_buy, blocked_sell=blocked_sell, partial=partial)
+
+    def step(self, day, target=None, record=False, router=None):
         if self.rows and self.rows[-1]["date"] >= day.date:
             raise ValueError("Sessions must be strictly ordered")
         before = self.previous
@@ -174,36 +199,17 @@ class Book:
             qty = size_order(self.shares[j], wealth, day.signal[j], day.lot[j], w)
             if qty:
                 requests.append((j, qty))
-        turnover = fees = 0.
-        bought = sold = blocked_buy = blocked_sell = partial = 0
-        for j, qty in sorted(requests, key=lambda item: item[1] > 0):
-            traded, fee = fill(qty, self.cash, j, day, self.cfg, self.multiplier)
-            if not traded:
-                blocked_buy += int(qty > 0)
-                blocked_sell += int(qty < 0)
-                continue
-            if abs(traded) > abs(qty) or traded * qty < 0 or traded < -self.shares[j]:
-                raise ArithmeticError("Invalid fill or sale above opening inventory")
-            value = traded * day.execution[j]
-            self.cash -= value + fee
-            self.shares[j] += traded
-            turnover += abs(value)
-            fees += fee
-            bought += int(traded > 0)
-            sold += int(traded < 0)
-            partial += int(qty != traded)
-            if record:
-                self.trades.append((day.date, int(j), qty, traded, value, fee))
+        fills = (self._match(day, requests, record) if router is None
+                 else router.match(self, day, requests, record))
         self.pending = {j for j in self.pending if self.shares[j] > 0}
         held = np.flatnonzero(self.shares)
         investments = self.shares[held] * day.mark[held]
         nav = self.cash + investments.sum()
         if not (np.isfinite(nav) and nav > 0 and self.cash >= -1.e-6 and (self.shares[held] > 0).all()):
             raise ArithmeticError("Invalid self-financing book")
-        self.rows.append(dict(date=day.date, ret=nav/before-1, nav=nav/self.cfg.capital, fee=fees,
-                              turnover=turnover/before, exposure=1-self.cash/nav, cash=self.cash, holdings=len(held),
-                              biggest=investments.max(initial=0.)/nav, buys=bought, sells=sold,
-                              blocked_buy=blocked_buy, blocked_sell=blocked_sell, partial=partial,
+        self.rows.append(dict(date=day.date, ret=nav/before-1, nav=nav/self.cfg.capital, **fills,
+                              exposure=1-self.cash/nav, cash=self.cash, holdings=len(held),
+                              biggest=investments.max(initial=0.)/nav,
                               pending=len(self.pending), writeoffs=len(expired), lost=written,
                               rebalance=int(target is not None)))
         self.previous = nav
