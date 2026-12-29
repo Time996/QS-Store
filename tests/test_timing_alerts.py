@@ -50,3 +50,14 @@ class AlertScoring(unittest.TestCase):
         self.assertEqual(restore.events, 2)
         self.assertEqual(restore.hits, 2)
         self.assertEqual(restore.eligible, 9)
+
+    def test_missing_morning_cannot_change_tomorrows_state(self):
+        from quantlab.timing.trim_check import actionable
+        from quantlab.timing.risk_budget import threshold_signal
+        w = pd.Series([.55, .25, .45, .30])
+        d = pd.DataFrame(dict(coverage=[30,28,30,30],traded=25,px600=12.,factor=1.,is_st=False))
+        valid = actionable(w,d)
+        np.testing.assert_allclose(threshold_signal(valid),[.55,np.nan,.55,.10],equal_nan=True)
+        np.testing.assert_array_equal(switches(valid),[0,0,0,-1])
+        with self.assertRaises(ValueError):
+            actionable(w,d.iloc[:-1])

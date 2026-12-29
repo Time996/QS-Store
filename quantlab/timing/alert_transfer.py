@@ -14,6 +14,7 @@ from . import deep_validate
 from .evaluate import read_data
 from .features import outcomes, rolling_style
 from .train import spec
+from .trim_check import actionable
 
 
 def cached(root, meta, code, first, last):
@@ -60,7 +61,8 @@ def run(root, report):
     rows = profile(weight, panel.loc[PRIMARY].loc[:END.isoformat()], market, FIRST, PRIMARY, "primary", True)
     for code, first, last, group in deep_validate.variants(meta):
         votes = cached(root, meta, code, first, last)
-        rows.extend(profile(votes,panel.loc[code].loc[:last],market,first,code,group,False))
+        d = panel.loc[code].loc[:last]
+        rows.extend(profile(actionable(votes,d),d,market,first,code,group,False))
     f = pd.DataFrame(rows)
     report.mkdir(exist_ok=True, parents=True)
     f.to_csv(report/"trim_alert_transfer.csv",index=False,float_format="%.8f")
