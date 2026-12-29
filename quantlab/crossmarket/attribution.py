@@ -29,9 +29,16 @@ def contribution(shares, old, factor_ratio, price, terminal, delta, traded, fees
     return end, cash, pnl
 
 
-def audit(market, basic, curves, orders, capital=10_000_000.):
+def audit(market, basic, curves, orders, capital=10_000_000., verified_values=None):
     if orders.duplicated(["model", "date", "sid"]).any():
         raise ValueError("Reused a fill clock")
+    if verified_values is not None:
+        keys = ["model","date","sid"]
+        expected = orders.set_index(keys)[["filled","value","fee"]].sort_index()
+        check = verified_values.set_index(keys)[expected.columns].sort_index()
+        if (not check.index.equals(expected.index) or
+                not np.allclose(expected.to_numpy(), check.to_numpy(), rtol=1.e-10, atol=1.e-6)):
+            raise ArithmeticError("Child order totals disagree with parents")
     keys = pd.Index(sorted(curves.model.unique()))
     dates = market.dates[market.dates >= FIRST]
     shape = len(keys), len(market.symbols)
@@ -69,7 +76,7 @@ def audit(market, basic, curves, orders, capital=10_000_000.):
             q[i,j] = day.filled
             value[i,j] = day.value
             fee[i,j] = day.fee
-            if not np.allclose(day.value, day.filled * market.p1010[t,j], rtol=1.e-7, atol=1.e-4):
+            if verified_values is None and not np.allclose(day.value, day.filled * market.p1010[t,j], rtol=1.e-7, atol=1.e-4):
                 raise ArithmeticError("Wrong trade clock")
         terminal = np.broadcast_to(exit_day <= np.datetime64(stamp, "D"), shape)
         units, change, pnl = contribution(units, previous, ratio, price, terminal, q, value, fee)
