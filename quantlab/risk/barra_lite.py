@@ -77,32 +77,61 @@ class BarraLiteModel:
                              "risk_contrib_pct": (x * (self.factor_cov @ x)) / var})
 
 
-def _load_panel(panel: Path, dates: list[str]) -> pd.DataFrame:
-    ddf = pd.DataFrame({"date": dates}); con = duckdb.connect(); con.register("date_filter", ddf)
-    q = f"""
-        SELECT p.date, p.code, p.eligible_ic, p.industry, p.amount_20, p.vol_20, p.ep_ttm, p.bp, p.roe_ttm,
-               p.gross_margin, p.ret_250, p.ret_20, p.turn_20, p.fwd_20
-        FROM read_parquet('{panel.as_posix()}') p JOIN date_filter f ON p.date=f.date
-    """
-    out = con.execute(q).df(); con.close()
-    fm_path = panel.parent / "float_mcap.parquet"
-    if fm_path.exists():
-        c2 = duckdb.connect(); d2 = pd.DataFrame({"date": dates}); c2.register("df2", d2)
-        fm = c2.execute(f"SELECT f.date, f.code, f.float_mcap, f.log_float_mcap FROM read_parquet('{fm_path.as_posix()}') f JOIN df2 ON f.date=df2.date").df(); c2.close()
-        out = out.merge(fm, on=["date", "code"], how="left")
+def _load_panel(panel: Path, dates: list[str], as_of: str) -> pd.DataFrame:
+    """Compute label maturity *on each security's complete observation clock*."""
+    ddf = pd.DataFrame({"date": dates})
+    with duckdb.connect() as con:
+        con.register("date_filter", ddf)
+        # Keep an unfinished month out of estimates even for stocks that halted.
+        # Filtering dates to month ends before lead() would count months as days.
+        q = """
+          WITH history AS (
+            SELECT code, date,
+                   lead(date, 20) OVER (PARTITION BY code ORDER BY date) AS maturity
+            FROM read_parquet(?) WHERE date <= ?
+          )
+          SELECT cast(p.date AS varchar) AS date, p.code, p.eligible_ic, p.industry,
+                 p.amount_20, p.vol_20, p.ep_ttm, p.bp, p.roe_ttm,
+                 p.gross_margin, p.ret_250, p.ret_20, p.turn_20,
+                 cast(h.maturity AS varchar) AS maturity,
+                 CASE WHEN h.maturity IS NOT NULL THEN p.fwd_20 END AS fwd_20
+          FROM read_parquet(?) p
+          JOIN date_filter f ON p.date=f.date
+          JOIN history h ON p.code=h.code AND p.date=h.date
+          ORDER BY p.date, p.code
+        """
+        out = con.execute(q, [str(panel), as_of, str(panel)]).df()
+        fm_path = panel.parent / "float_mcap.parquet"
+        if fm_path.exists():
+            fm = con.execute("""
+                SELECT cast(f.date AS varchar) AS date, f.code, f.float_mcap, f.log_float_mcap
+                FROM read_parquet(?) f JOIN date_filter d ON f.date=d.date
+            """, [str(fm_path)]).df()
+            out = out.merge(fm, on=["date", "code"], how="left", validate="one_to_one")
+    if out.duplicated(["code", "date"]).any():
+        raise ValueError("Ambiguous stock observations")
     return out
 
 
 def fit_risk_model(as_of: str, panel: Path | None = None, lookback_months: int = 36, min_stocks: int = 500, shrink: float = 0.3) -> BarraLiteModel:
+    """Estimate at the close. Only outcomes observed by that close enter the fit."""
     panel = Path(panel) if panel else DEFAULT_PANEL
-    con = duckdb.connect(); all_dates = [str(r[0]) for r in con.execute(f"SELECT DISTINCT date FROM read_parquet('{panel.as_posix()}') ORDER BY date").fetchall()]; con.close()
-    _s = pd.Series(pd.to_datetime(all_dates))
-    ends = _s.groupby(_s.dt.to_period("M")).max().dt.strftime("%Y-%m-%d").tolist()
+    as_of = pd.Timestamp(as_of).date().isoformat()
+    with duckdb.connect() as con:
+        all_dates = [str(r[0]) for r in con.execute(
+            "SELECT DISTINCT date FROM read_parquet(?) WHERE date <= ? ORDER BY date",
+            [str(panel), as_of]).fetchall()]
+    if not all_dates or all_dates[-1] != as_of:
+        raise ValueError("Risk date missing from panel")
+    clock = pd.Series(pd.to_datetime(all_dates))
+    ends = clock.groupby(clock.dt.to_period("M")).max().dt.strftime("%Y-%m-%d").tolist()
     hist = [d for d in ends if d < as_of][-lookback_months:]
-    d = _load_panel(panel, hist + [as_of]); d["code"] = d["code"].astype(str)
-    hist_d = d[d.date.isin(hist)].copy(); cur = d[d.date == as_of].copy()
-    cur = cur[(cur.eligible_ic == 1) & np.isfinite(cur["fwd_20"]) | (cur.eligible_ic == 1)].copy()
-    cur = cur[cur.eligible_ic == 1].copy()
+    d = _load_panel(panel, hist + [as_of], as_of)
+    d["code"] = d["code"].astype(str)
+    hist_d = d[d.date.isin(hist) & d.maturity.notna() & (d.eligible_ic == 1) & np.isfinite(d.fwd_20)].copy()
+    cur = d[(d.date == as_of) & (d.eligible_ic == 1)].copy()
+    if cur.empty:
+        raise ValueError("No risk exposures at cutoff")
     # industries union (all current + historical)
     industries = sorted(set(hist_d.industry.dropna().astype(str)) | set(cur.industry.dropna().astype(str)))
     if len(industries) > 1: industries = [x for x in industries if x != "未分类"] + (["未分类"] if "未分类" in industries else [])
@@ -131,7 +160,8 @@ def fit_risk_model(as_of: str, panel: Path | None = None, lookback_months: int =
     sv = spec.reindex(cur.index).fillna(spec.median()).fillna(1e-6)
     return BarraLiteModel(as_of=as_of, factor_names=factor_names, industries=industries, style_names=STYLE_NAMES,
                           exposure=B, industry=cur["industry"].fillna("未分类").astype(str), specific_var=sv, factor_cov=F,
-                          factor_returns=fr, diagnostics={"history_months": len(fr), "history_dates": [str(x)[:10] for x in fr.index],
+                          factor_returns=fr, diagnostics={"latest_observed_label": hist_d[hist_d.date.isin(fr.index)].maturity.max(),
+                                                              "history_months": len(fr), "history_dates": [str(x)[:10] for x in fr.index],
                                                               "n_stocks_asof": int(len(B)),
                                                               "size_proxy": "log(float_mcap) derived from volume/(turn/100)*close" if "log_float_mcap" in cur.columns else "log(amount_20) (NOT float market cap)",
                                                               "industry": "latest static (NOT PIT)", "beta": "not included; vol_20 used as volatility style",
