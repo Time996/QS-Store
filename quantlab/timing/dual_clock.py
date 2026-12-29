@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from ..intraday.grid import CLOCK
-from .execution import Assumptions, adjust, execute, order, tradable
+from .execution import LOT, Assumptions, adjust, execute, order, tradable
 from .features import risk_scale
 from .deep_data import past_z
 
@@ -86,6 +86,39 @@ def clocks(g,d,delay=6):
     return pd.DataFrame(dict(am=pm/am-1,pm=am.shift(-1)/pm-1,day=am.shift(-1)/am-1),index=d.index)
 
 
+@dataclass(frozen=True)
+class MorningResponse:
+    """Trade a share of the morning gap, after testing the original full gap."""
+    fraction: float | pd.Series = 1.
+    buy_buffer: float = 0.
+
+    def schedule(self, dates, band):
+        if not 0 <= self.buy_buffer < 1 - band:
+            raise ValueError("Invalid additional entry band")
+        x = self.fraction
+        if isinstance(x, pd.Series):
+            if not x.index.is_unique or not dates.isin(x.index).all():
+                raise ValueError("Missing or duplicate response dates")
+            speed = x.reindex(dates).to_numpy(dtype=float)
+        elif np.ndim(x) == 0:
+            speed = np.full(len(dates), float(x))
+        else:
+            raise ValueError("Use a dated series for varying response speeds")
+        if not ((speed > 0) & (speed <= 1)).all():
+            raise ValueError("Invalid response fraction")
+        return speed
+
+    def size(self, requested, target, price, shares, cash, band, speed):
+        if not requested or target == 0:
+            return requested
+        if requested > 0 and self.buy_buffer:
+            gap = target - shares * price / (shares * price + cash)
+            if gap <= band + self.buy_buffer:
+                return 0
+        lots = int((abs(requested) // LOT) * speed)
+        return lots * LOT if requested > 0 else -lots * LOT
+
+
 class DualBook:
     """Two parent orders. A child can consume only pre-existing sellable inventory."""
 
@@ -109,7 +142,7 @@ class DualBook:
         pm=(np.isfinite(g.price[:,1:PM+1]).sum(axis=1)>=205)&(g.quantity[:,PM]>0)&d.is_st.notna().to_numpy()
         self.schedule=list(zip(ratio,ref,d.close.ffill(),adv,st,limit,tax,am,pm,strict=True))[self.offset:]
 
-    def run(self, morning, afternoon, multiplier=1):
+    def run(self, morning, afternoon, multiplier=1, *, response=None):
         if multiplier<0:
             raise ValueError("Negative costs")
         def as_values(x):
@@ -119,6 +152,8 @@ class DualBook:
                 return x.reindex(self.index).to_numpy()
             return np.broadcast_to(x,len(self.index))
         goals=zip(as_values(morning),as_values(afternoon),strict=True)
+        if response is not None:
+            speeds = response.schedule(self.index, self.cfg.band)
         prev=cash=self.cfg.capital
         shares=0
         records=[]
@@ -133,6 +168,8 @@ class DualBook:
             for stage,(t,target,available) in enumerate(zip(self.slots,targets,(am_ok,pm_ok),strict=True)):
                 now=g.price[i,t]
                 qty=order(shares,cash,now,0 if st else target,self.cfg.band) if available else 0
+                if stage == 0 and not st and response is not None:
+                    qty = response.size(qty, target, now, shares, cash, self.cfg.band, speeds[i-self.offset])
                 if qty < -sellable:
                     locked+=-qty-sellable
                     qty=-sellable
