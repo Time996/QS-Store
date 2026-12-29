@@ -17,35 +17,61 @@ from .config import load_settings
 from .utils import now_iso, write_json
 
 
-def _ttm_financials(lake: Path) -> pd.DataFrame:
-    f = pd.read_parquet(lake / "curated" / "fundamentals_pit.parquet")
-    f["report_date"] = pd.to_datetime(f["report_date"])
-    f["effective_date"] = pd.to_datetime(f["effective_date"])
-    f["year"] = f["report_date"].dt.year
-    f["q"] = f["report_date"].dt.quarter
-    f = f.sort_values(["code6", "report_date"]).reset_index(drop=True)
-    vals = ["eps", "net_profit", "revenue", "ocf_ps"]
-    # TTM fix (2026-12-24): for Q1-Q3 use PRIOR-YEAR annual (year-1); using current-year
-    # annual was a lookahead (that annual report is not known until the following year).
-    annual = f[f["q"] == 4][["code6", "year"] + vals].rename(columns={c: c + "_annual" for c in vals})
-    annual["year"] = annual["year"] + 1  # merge as prior-year annual for the next year's Q1-Q3
-    prevq = f[["code6", "year", "q"] + vals].copy()
-    prevq["year"] = prevq["year"] + 1
-    prevq = prevq.rename(columns={c: c + "_prevq" for c in vals})
-    m = f.merge(annual, on=["code6", "year"], how="left").merge(prevq, on=["code6", "year", "q"], how="left")
-    for c in vals:
-        arr = m[c + "_annual"] + m[c] - m[c + "_prevq"]
-        m[c + "_ttm"] = np.where(m["q"] == 4, m[c], arr)
-    cols = ["code6", "report_date", "effective_date", "quarter", "industry", "bps", "roe", "gross_margin",
-            "revenue_yoy", "net_profit_yoy", "eps_ttm", "net_profit_ttm", "revenue_ttm", "ocf_ps_ttm"]
-    out = m[cols].copy()
-    out["effective_date"] = out["effective_date"].dt.strftime("%Y-%m-%d")
+def point_in_time_reports(raw: pd.DataFrame) -> pd.DataFrame:
+    """Replay disclosures, not reporting periods. Never backdate a revision."""
+    f = raw.copy()
+    period = pd.to_datetime(f["report_date"], errors="raise").dt.normalize()
+    effective = pd.to_datetime(f["effective_date"], errors="raise").dt.normalize()
+    if "notice_date" in f:
+        # Recheck old caches whose dates were capped at statutory deadlines.
+        notice = pd.to_datetime(f["notice_date"], errors="coerce").dt.normalize()
+        first = notice + pd.Timedelta(days=1)
+        effective = effective.where(effective >= first, first).where(notice >= period)
+    f["report_date"] = period
+    f["effective_date"] = effective
+    f = f.loc[effective.notna() & (effective >= period)].copy()
+    if not f.report_date.dt.is_quarter_end.all() or f["code6"].isna().any():
+        raise ValueError("Invalid report quarter or stock")
+    values = ["eps", "net_profit", "revenue", "ocf_ps"]
+    meta = ["quarter", "industry", "bps", "roe", "gross_margin", "revenue_yoy", "net_profit_yoy"]
+    keys = ["code6", "effective_date", "report_date"]
+    f = f[keys + meta + values].drop_duplicates().sort_values(keys)
+    if f.duplicated(keys).any():
+        raise ValueError("Conflicting same-day financial versions")
+    amounts = f[values].to_numpy(dtype=float, na_value=np.nan)
+    # Update all reports announced together before computing this day's snapshot.
+    events = list(f[keys].itertuples(index=False, name=None))
+    selected, days, ttm = [], [], []
+    unavailable = np.full(len(values), np.nan)
+    history = {}
+    for i, (code, stamp, report) in enumerate(events):
+        if i == 0 or events[i-1][0] != code:
+            history = {}
+        history[(report.year, report.quarter)] = i
+        if i+1 < len(events) and events[i+1][:2] == (code, stamp):
+            continue
+        year, q = max(history)
+        current = history[(year, q)]
+        result = amounts[current]
+        if q != 4:
+            annual = history.get((year-1, 4))
+            prior = history.get((year-1, q))
+            if annual is None or prior is None:
+                result = unavailable
+            else:
+                result = amounts[annual] + result - amounts[prior]
+        days.append(stamp)
+        selected.append(current)
+        ttm.append(result)
+    out = f.iloc[selected][keys + meta].reset_index(drop=True)
+    out["effective_date"] = pd.DatetimeIndex(days).strftime("%Y-%m-%d")
     out["report_date"] = out["report_date"].dt.strftime("%Y-%m-%d")
-    out = out.sort_values(["code6", "effective_date", "report_date"]).reset_index(drop=True)
-    # annual and Q1 both capped to the same statutory deadline (e.g. 04-30) can tie;
-    # keep the latest report period deterministically (Q1 over prior annual).
-    out = out.drop_duplicates(["code6", "effective_date"], keep="last").reset_index(drop=True)
+    out[[name + "_ttm" for name in values]] = np.asarray(ttm).reshape(-1, len(values))
     return out
+
+
+def _ttm_financials(lake: Path) -> pd.DataFrame:
+    return point_in_time_reports(pd.read_parquet(lake / "curated" / "fundamentals_pit.parquet"))
 
 
 def main() -> int:
@@ -158,12 +184,12 @@ def main() -> int:
     payload = {"generated_at": now_iso(), "rows": int(stats[0]), "codes": int(stats[1]), "days": int(stats[2]),
                "min_date": str(stats[3]), "max_date": str(stats[4]), "eligible_ratio": round(float(stats[5]), 4),
                "st_ratio": round(float(stats[6]), 4), "financial_rows": int(n_fin),
-               "factors": fcols, "labels": ["fwd_1", "fwd_5", "fwd_20", "fwd_t1"],
+               "ttm_status": "fixed", "release_policy": "as_of_latest_known_v2", "factors": fcols, "labels": ["fwd_1", "fwd_5", "fwd_20", "fwd_t1"],
                "notes": [
                    "Price-volume factors computed from full-A daily bars; Sina-sourced rows have approximate isST.",
-                   "PIT merged via ASOF on effective_date=min(notice,legal_deadline); values may include restatements.",
+                   "ASOF uses releases available through the previous calendar day. Latest-notice feeds can omit original values.",
                    "Financial TTM uses latest annual + current cumulative - prior-year same-quarter cumulative; 2019 Q1-Q3 TTM NaN (2018 annual not fetched); 2019Q4 onwards available.",
-                   "Financial factors available only after first effective annual report (2020-04-30 onward for most).",
+                   "Unknown TTM components stay missing until all three reports have arrived.",
                    "fwd_t1 = close[t+2]/close[t+1]-1 (T+1 execution reference); fwd_1 = close[t+1]/close[t]-1 (IC convention).",
                ]}
     write_json(out_dir / "manifest.json", payload)

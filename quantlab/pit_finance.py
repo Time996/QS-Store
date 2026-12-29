@@ -1,9 +1,7 @@
 """Full-A quarterly PIT financial snapshot ingestion (Eastmoney 业绩报表).
 
-Raw fields are kept as reported; effective_date is min(latest notice date,
-statutory disclosure deadline) — conservative, never after the legal deadline.
-Note: Eastmoney's "最新公告日期" can reflect later restatements; the value data
-may therefore contain revised numbers. Flagged in the manifest and QA.
+A dated filing is available from the next calendar day. Missing and invalid
+notice dates are quarantined. Latest notices may omit original releases.
 """
 from __future__ import annotations
 
@@ -12,7 +10,6 @@ import time
 import warnings
 from pathlib import Path
 
-import akshare as ak
 import pandas as pd
 
 from .config import load_settings
@@ -28,17 +25,6 @@ def _date_yyyymmdd(q: str) -> str:
     return f"{y}{['0331', '0630', '0930', '1231'][qq - 1]}"
 
 
-def _deadline(report_date: pd.Timestamp) -> pd.Timestamp:
-    m = report_date.month
-    if m == 3:
-        return pd.Timestamp(report_date.year, 4, 30)
-    if m == 6:
-        return pd.Timestamp(report_date.year, 8, 31)
-    if m == 9:
-        return pd.Timestamp(report_date.year, 10, 31)
-    return pd.Timestamp(report_date.year + 1, 4, 30)
-
-
 def _normalize(raw: pd.DataFrame, report_date: str) -> pd.DataFrame:
     ren = {
         "股票代码": "code6", "股票简称": "name", "每股收益": "eps", "营业总收入-营业总收入": "revenue",
@@ -51,14 +37,14 @@ def _normalize(raw: pd.DataFrame, report_date: str) -> pd.DataFrame:
         df[c] = pd.to_numeric(df.get(c), errors="coerce")
     df["code6"] = df["code6"].astype(str).str.zfill(6)
     df["report_date"] = pd.Timestamp(report_date).strftime("%Y-%m-%d")
-    df["notice_date"] = pd.to_datetime(df.get("notice_date"), errors="coerce").dt.strftime("%Y-%m-%d")
+    if "notice_date" not in df:
+        raise ValueError("Missing latest filing date column")
+    n = pd.to_datetime(df["notice_date"], errors="coerce").dt.normalize()
+    df["notice_date"] = n.dt.strftime("%Y-%m-%d")
     rd = pd.Timestamp(report_date)
-    dl = _deadline(rd).strftime("%Y-%m-%d")
-    n = pd.to_datetime(df["notice_date"], errors="coerce")
-    deadline = pd.Timestamp(dl)
-    eff = n.where(n.notna() & (n <= deadline), deadline)
+    eff = n.where(n >= rd) + pd.Timedelta(days=1)
     df["effective_date"] = eff.dt.strftime("%Y-%m-%d")
-    df["pit_note"] = "effective=min(notice,legal_deadline); notice may include restatement"
+    df["pit_note"] = "latest known notice + 1 calendar day, missing if unknown"
     df["quarter"] = f"{rd.year}Q{(rd.month // 3)}"
     cols = ["code6", "name", "report_date", "notice_date", "effective_date", "quarter", "eps", "revenue",
             "revenue_yoy", "net_profit", "net_profit_yoy", "bps", "roe", "ocf_ps", "gross_margin", "industry", "pit_note"]
@@ -66,6 +52,7 @@ def _normalize(raw: pd.DataFrame, report_date: str) -> pd.DataFrame:
 
 
 def main() -> int:
+    import akshare as ak
     warnings.filterwarnings("ignore")
     s = load_settings()
     repo = Path(s["paths"].root)
@@ -105,7 +92,7 @@ def main() -> int:
                "quarters": len(all_frames), "min_report_date": str(full.report_date.min()),
                "max_report_date": str(full.report_date.max()), "failed": failed, "by_quarter": meta,
                "columns": list(full.columns),
-               "pit_rule": "effective_date=min(notice_date, statutory_deadline); notice_date is Eastmoney latest notice, may reflect restatements; values may be revised; not strict first-release PIT."}
+               "pit_rule": "effective_date=latest notice + 1 day. Missing dates excluded. Original releases may be unavailable."}
     write_json(lake / "meta" / "pit_finance.json", payload)
     print(f"[pit] saved {out} rows={len(full)} codes={full.code6.nunique()} failed={len(failed)} elapsed={time.time()-t0:.0f}s", flush=True)
     return 0
