@@ -1,0 +1,9 @@
+scenario,model,baseline,delta,lo,hi
+one,joint,early_robust,-0.02962295,-0.16599013,0.13300568
+one,joint,joint_am,-0.01517272,-0.09408704,0.06871094
+one,joint,direction,0.02257501,-0.07840317,0.12201645
+one,hybrid,early_robust,-0.01939911,-0.10872409,0.08462447
+ten,joint,early_robust,-0.11426334,-0.27623863,0.07770786
+ten,joint,joint_am,-0.09353401,-0.21602380,0.03019831
+ten,joint,direction,0.03434981,-0.06238462,0.13478748
+ten,hybrid,early_robust,-0.13929743,-0.26480650,-0.00677067
