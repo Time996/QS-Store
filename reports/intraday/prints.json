@@ -1,0 +1,12 @@
+{
+  "symbol": "SZ002130",
+  "extract_revision": "4b1b5c714a344959c496162d97f979e48b2739a4",
+  "calendar_revision": "15ed072d141cb7064e3bceea91e0cc4b8540e143",
+  "minutes": "872912736ee7ff2925d3cb4dc382838877505d9f",
+  "cutoff": "2026-12-10",
+  "days": 187,
+  "records": 12460618,
+  "first": "2025-02-05",
+  "last": "2026-12-10",
+  "code": "ed724e175c3ca0ff69c491125aa82784874e96884c299fdd16e197ded04aaae2"
+}

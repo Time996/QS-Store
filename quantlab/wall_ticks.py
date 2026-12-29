@@ -1,4 +1,6 @@
 """Extract 002130 from the pinned public calendar. Read only needed Parquet ranges."""
+import argparse
+from datetime import date
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from tempfile import TemporaryFile
 import io
@@ -111,9 +113,11 @@ def calendar():
     return pq.read_table(path,filters=[('ticker','=','002130')]).to_pylist()
 
 
-def run():
+def run(until=None):
     OUT.mkdir(exist_ok=True,parents=True)
     entries=calendar()
+    if until is not None:
+        entries=[row for row in entries if date.fromisoformat(row['trade_date'])<=until]
     errors=[]
     with ThreadPoolExecutor(6) as pool:
         futures={pool.submit(extract,e):e['trade_date'] for e in reversed(entries)}
@@ -129,4 +133,6 @@ def run():
 
 
 if __name__=='__main__':
-    run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--until', type=date.fromisoformat, help='Last allowed session, YYYY-MM-DD')
+    run(parser.parse_args().until)
