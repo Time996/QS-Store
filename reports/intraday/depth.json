@@ -1,0 +1,28 @@
+{
+  "source": "a4e9d04144f152f49ce77f75b40d099cb89bb7de",
+  "trade_calendar": "15ed072d141cb7064e3bceea91e0cc4b8540e143",
+  "daily_sha256": "2cb5bdafc18f7c690e1fdb1bcfcf4d342a6dbc73d5c42df64dd21e2ad5f4a363",
+  "cutoff": "2026-12-10",
+  "completed": 120,
+  "planned": 120,
+  "codes": 5219,
+  "dates": 30,
+  "totals": {
+    "stocks": 155774,
+    "snapshots": 632799621,
+    "regular": 617979141,
+    "top_valid": 609758970,
+    "ten_valid": 606028178,
+    "calendar": 155774,
+    "count_match": 131820,
+    "daily": 155748,
+    "volume_match": 148141,
+    "close_match": 150690,
+    "joint": 131792,
+    "stops_at_1500": 100207,
+    "before_1500": 0,
+    "less_than_calendar": 23954
+  },
+  "detail_rows": 869899,
+  "detail_repeated_times": 3
+}

@@ -2,7 +2,7 @@
 
 2020-01-02 至 2026-12-10，共 1,682 个交易日。[事先记录的主指标和假设](../../docs/单股夏普预案.md) · [汇总](scores.csv) · [逐年与风格分段](breakdown.csv) · [交易前后收益](clock.csv) · [补充试验](exploratory.csv) · [数据摘要](source.json)
 
-[第二轮多窗口深度学习与删年复验](NEURAL.md) · [分时执行和隔夜仓位](EXECUTION.md) · [独立触发及跨股检验](TRIM.md) · [收益分布与下行风险](DISTRIBUTION.md) · [早盘联动](CONTEXT.md)
+[第二轮多窗口深度学习与删年复验](NEURAL.md) · [分时执行和隔夜仓位](EXECUTION.md) · [独立触发及跨股检验](TRIM.md) · [收益分布与下行风险](DISTRIBUTION.md) · [早盘联动](CONTEXT.md) · [逐笔成交复算](../intraday/README.md)
 
 ## 第一轮结果
 
