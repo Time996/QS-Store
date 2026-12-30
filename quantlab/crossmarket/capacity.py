@@ -66,7 +66,7 @@ def experiments():
             yield Experiment("double", p, fees=2.)
 
 
-def execute(m, scores, basic, store, specs, selector=select):
+def execute(m, scores, basic, store, specs, selector=select, *, audit=None):
     """All variants see the same calendar. Holdings and cash never transfer across experiments."""
     specs = tuple(specs)
     books = {s.key: Book(len(m.symbols), Assumptions(capital=float(s.capital), band=0.,
@@ -74,6 +74,13 @@ def execute(m, scores, basic, store, specs, selector=select):
     if not specs or len(books) != len(specs):
         raise ValueError("Empty or duplicated experiment")
     base = {k: b.cfg for k, b in books.items()}
+    if audit is not None:
+        from .enhancement import Check
+        if any(s.record or s.tariff is None for s in specs) or len(audit):
+            raise ValueError("Streaming audit needs an empty list, a tariff and no retained child log")
+        checks = {s.key: Check(books[s.key], s.tariff) for s in specs}
+        small = dict.fromkeys(books, 0.)
+        purchased = dict.fromkeys(books, 0.)
     if any(s.policy.weekly for s in specs):
         raise ValueError("This study is monthly")
     schedule = clocks(m.dates)
@@ -90,7 +97,14 @@ def execute(m, scores, basic, store, specs, selector=select):
             target = None
             if t in times:
                 target = selector(rosters[t], s.policy, book.shares, m.symbols)
-            book.step(day, target, record=s.record, router=windows[s.minutes])
+            book.step(day, target, record=s.record or audit is not None, router=windows[s.minutes])
+            if audit is not None:
+                for _, j, _, _, value, _ in book.trades:
+                    if value > 0:
+                        purchased[s.key] += value
+                        if day.adv[j] < 1.e8:
+                            small[s.key] += value
+                checks[s.key].update(book, day, windows[s.minutes])
         if day.date.month == 12 and t in times:
             print("finished months to", day.date.date(), "books", len(books), flush=True)
     curves, trades, children = [], [], []
@@ -99,6 +113,16 @@ def execute(m, scores, basic, store, specs, selector=select):
         book = books[s.key]
         identify = dict(scenario=s.scenario, model=s.policy.key, capital=s.capital)
         curves.append(book.result().reset_index().assign(**identify))
+        if audit is not None:
+            check = checks[s.key]
+            fees = check.costs.totals()
+            if (abs(fees["fees"] - curves[-1].fee.sum()) > .001 or
+                    check.fills != curves[-1].children.sum() or check.costs.tickets != check.fills):
+                raise ArithmeticError("Inconsistent monthly ticket totals")
+            bought = purchased[s.key]
+            audit.append(dict(**identify, children=check.fills, parents_executed=check.parents,
+                              peak=check.peak, minimum_cash=check.minimum, balance_error=check.error,
+                              below_100m=small[s.key]/bought if bought else np.nan, **fees))
         if s.record:
             trades.append(pd.DataFrame(book.trades, columns=cols).assign(**identify))
             children.append(pd.DataFrame(book.children, columns=cols[:2]+["minute"]+cols[2:]).assign(**identify))
