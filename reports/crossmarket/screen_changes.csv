@@ -1,0 +1,13 @@
+model,months,eligible,excluded,direct,replaced,incumbents,months_hit
+equal_active,84,270919,54185,1737,8151,544,84
+equal_joint,84,270919,10840,348,8113,236,84
+equal_strong,84,270919,54187,1711,8138,1361,84
+fusion_active,84,270919,54185,99,102,185,33
+fusion_joint,84,270919,10840,0,0,50,0
+fusion_strong,84,270919,54187,178,182,1076,55
+network_active,84,270919,54185,460,461,293,46
+network_joint,84,270919,10840,3,4,122,2
+network_strong,84,270919,54187,542,544,1306,69
+turnover_control_active,84,270919,54185,421,423,552,78
+turnover_control_joint,84,270919,10840,65,66,170,43
+turnover_control_strong,84,270919,54187,1247,1247,901,84

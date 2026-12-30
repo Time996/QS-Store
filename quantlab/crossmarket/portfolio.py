@@ -117,9 +117,10 @@ def pairing(paths, pairs=None):
     for i, (a,b) in enumerate(pairs):
         lo, hi = np.quantile(sample[:,i], [.025, .975])
         excess = returns[a]-returns[b]
+        sigma = excess.std()
         records.append(dict(model=a, control=b, delta=deltas[i], lo=lo, hi=hi, sim_lo=deltas[i]-width,
                             sim_hi=deltas[i]+width, adjusted_p=(1+(errors>=abs(deltas[i])).sum())/(len(ix)+1),
-                            excess_pa=excess.mean()*252, information=excess.mean()*np.sqrt(252)/excess.std()))
+                            excess_pa=excess.mean()*252, information=excess.mean()*np.sqrt(252)/sigma if sigma>1.e-14 else np.nan))
     return pd.DataFrame(records)
 
 
