@@ -11,7 +11,6 @@ from ..research_review import stationary
 from ..signal_quality import sharpe
 from ..timing.evaluate import drawdown
 from . import ROOT, REPORT
-from .capacity import standard
 from .index_data import ETFS, FUNDS, PRICE, load
 
 PRIMARY = ("fusion","network")
@@ -74,6 +73,7 @@ def paired(pairs, trials=2999):
 
 
 def paths(root):
+    from .capacity import standard
     f = pd.read_parquet(root/"capacity_paths.parquet")
     return standard(f).pivot(index="date",columns="model",values="ret")
 
