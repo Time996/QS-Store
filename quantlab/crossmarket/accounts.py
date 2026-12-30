@@ -11,14 +11,18 @@ from ..timing.execution import Assumptions
 METHODS = ("half", "equity", "fusion", "network", "turnover_control", "trim")
 
 
-def allocation(frame, count, trim):
+def allocation(frame, count, trim, *, extra=()):
     """Map a relative score to three inventory levels and a separate exit hysteresis."""
     if frame.sid.duplicated().any() or (frame.sid < 0).any() or (frame.sid >= count).any():
         raise ValueError("Repeated or invalid ticker index")
-    goals = np.zeros((len(METHODS), count))
+    if len(set(METHODS+extra)) != len(METHODS)+len(extra):
+        raise ValueError("Duplicate account name")
+    goals = np.zeros((len(METHODS)+len(extra), count))
     ids = frame.sid.to_numpy(int)
     goals[0, ids], goals[1, ids] = .50, .90
-    for i, name in enumerate(METHODS[2:5], 2):
+    for i, name in enumerate((*METHODS, *extra)):
+        if name in ("half", "equity", "trim"):
+            continue
         rank = frame[name].to_numpy(dtype=float)
         if not np.isfinite(rank).all() or (abs(rank) > 1.).any():
             raise ValueError("Missing or out-of-range centered percentile")
@@ -26,7 +30,7 @@ def allocation(frame, count, trim):
     current = frame.fusion.to_numpy()
     state = np.zeros(count, dtype=bool)
     state[ids] = (current <= -.6) | ((current < 0) & trim[ids])
-    goals[-1, ids] = np.where(state[ids], .10, .55)
+    goals[METHODS.index("trim"), ids] = np.where(state[ids], .10, .55)
     return goals, state
 
 

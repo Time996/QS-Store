@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..brokerage import Audit
 from ..intraday.sources import digest
 from ..timing.execution import Assumptions
 from . import DAILY, END, FIRST, REPORT, ROOT
@@ -80,7 +81,8 @@ def target(policy,b,x,prior,risk):
 
 class Check:
     """Rebuild settled shares and available cash while streaming child fills."""
-    def __init__(self,book):
+    def __init__(self,book,tariff=None):
+        self.costs=Audit(book.cfg,tariff,book.multiplier) if tariff is not None else None
         self.shares=book.shares.copy()
         self.cash=book.cash
         self.minimum=book.cash
@@ -118,6 +120,8 @@ class Check:
             expected=book.multiplier*(max(cfg.minimum,amount*cfg.commission_bp/10000)+amount*rate/10000)
             if abs(expected-fee)>1.e-6 or (q%day.lot[j] and q!=-self.shares[j]):
                 raise ArithmeticError("Incorrect fee or lot")
+            if self.costs is not None:
+                self.costs.fill(value,day.adv[j],day.date,fee)
             self.cash-=fee+value
             self.shares[j]+=q
             self.peak=max(self.peak,take/qty)
@@ -135,7 +139,7 @@ class Check:
         book.trades.clear()
 
 
-def replay(root,daily,capacity,report,prefix,frame,policies):
+def replay(root,daily,capacity,report,prefix,frame,policies,*,tariff=None):
     m=Market(root)
     store=Windows(m,capacity)
     basic=daily/"stock_basic.parquet"
@@ -154,12 +158,14 @@ def replay(root,daily,capacity,report,prefix,frame,policies):
         for p in policies:
             cfg=Assumptions(capital=float(p.capital),minute_fraction=p.participation,band=0.)
             book=Book(len(m.symbols),cfg,p.fees)
-            all_books[code,p]=(book,Check(book))
+            all_books[code,p]=(book,Check(book,tariff))
     observations=[]
     for t,day in sessions(m,basic):
         route=Route.for_session(m,store,t,day,TEN)
         risk_cache={}
         for (code,p),(book,audit) in all_books.items():
+            if audit.costs is not None:
+                book.cfg=audit.costs.terms(day.date)
             goals=None
             if t in times:
                 sid,b=assignments[p.stale][code,t]
@@ -181,7 +187,8 @@ def replay(root,daily,capacity,report,prefix,frame,policies):
     for (code,p),(book,audit) in all_books.items():
         curves.append(book.result().reset_index().assign(code=code,model=p.name,capital=p.capital))
         checks.append(dict(code=code,model=p.name,parents_executed=audit.parents,children=audit.fills,
-                           peak=audit.peak,minimum_cash=audit.minimum,balance_error=audit.error))
+                           peak=audit.peak,minimum_cash=audit.minimum,balance_error=audit.error,
+                           **(audit.costs.totals() if audit.costs is not None else {})))
     output=pd.concat(curves,ignore_index=True)
     output.to_parquet(root/f"{prefix}_paths.parquet",index=False,compression="zstd")
     diagnostics_frame=pd.DataFrame(observations)

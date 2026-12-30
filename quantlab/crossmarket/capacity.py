@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..brokerage import Tariff, effective
 from ..timing.execution import Assumptions
 from . import DAILY, REPORT, ROOT
 from .attribution import liquidity
@@ -45,6 +46,7 @@ class Experiment:
     fees: float = 1.
     minutes: tuple = TEN
     record: bool = False
+    tariff: Tariff | None = None
 
     @property
     def key(self):
@@ -71,6 +73,7 @@ def execute(m, scores, basic, store, specs, selector=select):
                       minute_fraction=s.participation),s.fees) for s in specs}
     if not specs or len(books) != len(specs):
         raise ValueError("Empty or duplicated experiment")
+    base = {k: b.cfg for k, b in books.items()}
     if any(s.policy.weekly for s in specs):
         raise ValueError("This study is monthly")
     schedule = clocks(m.dates)
@@ -80,6 +83,8 @@ def execute(m, scores, basic, store, specs, selector=select):
         windows = {}
         for s in specs:
             book = books[s.key]
+            if s.tariff is not None:
+                book.cfg = effective(base[s.key], day.date, s.tariff)
             if s.minutes not in windows:
                 windows[s.minutes] = Route.for_session(m, store, t, day, s.minutes)
             target = None
