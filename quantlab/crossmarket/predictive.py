@@ -29,7 +29,7 @@ def panel(root, m):
     return formed
 
 
-def evaluate(m, scores, horizon):
+def evaluate(m, scores, horizon, methods=PREDICTORS):
     weekly = ~m.dates.to_period("W-FRI").duplicated()
     t = scores.t.to_numpy()
     use = weekly[t] & (t + horizon < len(m.dates))
@@ -37,17 +37,17 @@ def evaluate(m, scores, horizon):
     rows = []
     for s in sections(t[use]):
         f = dataset.iloc[s]
-        x = f[list(PREDICTORS)].to_numpy(dtype=float)
+        x = f[list(methods)].to_numpy(dtype=float)
         y = f[f"y{horizon}"].to_numpy(dtype=float)
         ret = f[f"r{horizon}"].to_numpy(dtype=float)
         snap = cross_diagnostics(x, y, ret, f["size"].to_numpy())
         cutoff = m.dates[f.t.iloc[0]]
-        rows.append(pd.DataFrame(dict(model=PREDICTORS, date=cutoff, horizon=horizon,
+        rows.append(pd.DataFrame(dict(model=methods, date=cutoff, horizon=horizon,
                                       n=len(f), **snap)))
     return pd.concat(rows, ignore_index=True)
 
 
-def aggregate(daily):
+def aggregate(daily, contrasts=PAIRS):
     stats, pairs = [], []
     for h, part in daily.groupby("horizon"):
         avg = part.groupby("model").mean(numeric_only=True)
@@ -61,14 +61,14 @@ def aggregate(daily):
         stats.append(avg.reset_index())
         for metric in ("ic", "high", "size_adj"):
             matrix = part.pivot(index="date", columns="model", values=metric)
-            values = np.column_stack([matrix[a]-matrix[b] for a,b in PAIRS])
+            values = np.column_stack([matrix[a]-matrix[b] for a,b in contrasts])
             if not np.isfinite(values).all():
                 raise ValueError("Missing model diagnostic")
             mean = values.mean(axis=0)
             boot = np.column_stack([col[ix].mean(axis=1) for col in values.T])
             extreme = abs(boot - mean).max(axis=1)
             width = np.quantile(extreme, .95)
-            for j, (model, control) in enumerate(PAIRS):
+            for j, (model, control) in enumerate(contrasts):
                 lo, hi = np.quantile(boot[:, j], [.025, .975])
                 pairs.append(dict(horizon=h, metric=metric, model=model, control=control, delta=mean[j],
                                   lo=lo, hi=hi, sim_lo=mean[j]-width, sim_hi=mean[j]+width,
