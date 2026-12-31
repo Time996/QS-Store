@@ -12,21 +12,26 @@ Perception hierarchy (整体感知 -> 分层感知):
   L2 factor family (B/E): PIT-safe price-volume + financial factors selected
       from a fixed candidate pool using training-window industry-neutral IC,
       conditional on the current market state; signs are estimated, never
-      hand-picked.  Selection/weights are refreshed annually or quarterly.
+      hand-picked.  Only families with a factor passing BH-FDR q<=0.10 are
+      used (global family-best fallback if none pass); selection/weights are
+      refreshed annually or quarterly.
   L3 stock / industry (A/E): composite score, top-300 float-mcap large-cap
       proxy, top-50 float-mcap weighted (5% single-name cap, 20% industry cap),
-      T+1 horizon; equal-weight top-300 proxy is the selection benchmark.
+      signal-day-close execution approximation (fwd_20; not strict T+1);
+      equal-weight top-300 proxy is the selection benchmark.
   L4 execution/cost (F): 7.5bp buy / 12.5bp sell, 2x cost stress, turnover.
-  L5 evaluation (E): 2021-2022 training; 2023 validation; 2024-2026 post-hoc
-      (contaminated, not clean OOS); block-bootstrap p-values; trial registry.
+  L5 evaluation (E): 2021-2022 training; 2023 validation segment (design
+      contaminated); 2024-2026 post-hoc; no clean OOS; block-bootstrap
+      p-values; trial registry.
 
 Rebalance/update modes:
   * annual                  — annual selection + annual rebalance (hold 12m)
   * annual_update_quarterly — annual selection fixed for the year + quarterly
                               rebalance/state check (hold 3m)
   * quarterly               — quarterly selection + quarterly rebalance (hold 3m)
-All modes use state-conditioned family-balanced factor selection and a
-pre-registered risk overlay (0.5/0.75/1.0 exposure by state).  Base (no overlay)
+All modes use state-conditioned factor selection (only families with an
+FDR-passing factor are represented unless the global fallback triggers) and a
+fixed risk overlay (0.5/0.75/1.0 exposure by state).  Base (no overlay)
 versions are reported alongside; no mode is promoted to production.
 """
 
@@ -102,10 +107,9 @@ def _bh(pvals) -> np.ndarray:
         rank_from_small = len(p) - rank + 1
         prev = min(prev, float(p[idx]) * len(p) / max(1, rank_from_small))
         q[idx] = min(1.0, prev)
-    # re-map in original order
-    out = np.empty(len(p), dtype=float)
-    out[order] = q
-    return out
+    # q is already indexed by the original position (q[idx] was written above);
+    # do NOT permute it again with out[order] = q, which silently scrambles q.
+    return q
 
 
 def _month_ends(con, panel: Path = PANEL) -> list[str]:
@@ -146,6 +150,14 @@ def _load_monthly(panel: Path = PANEL):
             WHERE date IN (SELECT date FROM me)
         """).df()
         d = d.merge(fm, on=["date", "code"], how="left")
+        # Forward returns must NOT be filtered by eligible_ic: a stock held at
+        # the signal date still earns its future return even if it becomes
+        # ineligible at a later month-end (limit-up, ST, suspension, etc.).
+        fwd = con.execute(f"""
+            SELECT f.date, f.code, f.fwd_20
+            FROM read_parquet('{panel.as_posix()}') f
+            JOIN me USING (date)
+        """).df()
         # month-end full-A breadth: share of eligible stocks with close > MA20
         breadth = con.execute(f"""
             SELECT date, avg(CASE WHEN eligible_ic=1 THEN
@@ -155,7 +167,7 @@ def _load_monthly(panel: Path = PANEL):
         """).df()
     finally:
         con.close()
-    return d, me, ind, breadth
+    return d, me, ind, breadth, fwd
 
 
 def _hs300_state(month_ends: list[str]) -> pd.DataFrame:
@@ -197,13 +209,14 @@ def _state_labels(panel_monthly: pd.DataFrame, me: list[str], breadth: pd.DataFr
     return x
 
 
-def _prepare_monthly_ic(d: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+def _prepare_monthly_ic(d: pd.DataFrame, fwd_col: str = "fwd_20",
+                        industry_neutral: bool = True) -> tuple[pd.DataFrame, dict]:
     """Monthly industry-neutral rank IC table for every candidate factor."""
     records = []
     for dt, g in d.groupby("date", sort=True):
         if len(g) < 100:
             continue
-        y = pd.to_numeric(g["fwd_20"], errors="coerce")
+        y = pd.to_numeric(g[fwd_col], errors="coerce")
         ok_y = y.notna()
         if ok_y.sum() < 80:
             continue
@@ -215,7 +228,8 @@ def _prepare_monthly_ic(d: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             if ok.sum() < max(80, int(0.5 * ok_y.sum())):
                 continue
             xr = x[ok].rank(pct=True)
-            xr = xr - xr.groupby(ind[ok]).transform("mean")
+            if industry_neutral:
+                xr = xr - xr.groupby(ind[ok]).transform("mean")
             if xr.std() < 1e-12:
                 continue
             ic = float(xr.corr(yr[ok]))
@@ -227,7 +241,8 @@ def _prepare_monthly_ic(d: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 def _select_factors(ic: pd.DataFrame, train_dates: list[str], state: str,
                     states: pd.DataFrame, factor_returns: pd.DataFrame,
-                    family_balanced: bool = True) -> tuple[list[dict], dict]:
+                    family_balanced: bool = True, families: dict | None = None,
+                    per_family: int = 1) -> tuple[list[dict], dict]:
     """Select signed factors from trailing monthly IC, conditioned on current state.
 
     Uses only ``train_dates`` (strictly before the signal date).  Signs and
@@ -268,29 +283,37 @@ def _select_factors(ic: pd.DataFrame, train_dates: list[str], state: str,
             "t_score": t_stat, "used_state": used_state, "n_effective": effective_n,
         })
     stats = pd.DataFrame(all_stats)
+    fams = families or FAMILIES
+    allowed = {f for fs in fams.values() for f in fs}
+    if families:
+        stats = stats[stats["factor"].isin(allowed)].copy()
     if stats.empty:
         return [], {"n_train": len(train_dates), "n_state": 0}
     stats["p_value"] = 2.0 * (1.0 - norm.cdf(stats["t_score"].abs()))
     stats["q_bh"] = _bh(stats["p_value"].fillna(1.0).to_numpy())
     min_eff = np.where(stats["used_state"], MIN_STATE_PERIODS, MIN_IC_PERIODS)
-    eligible = stats[
-        stats["score"].abs().ge(MIN_ABS_IC)
-        & stats["t_score"].abs().ge(MIN_ABS_T)
-        & stats["n_effective"].to_numpy() >= min_eff
-        & stats["q_bh"].le(0.10)
-    ].copy()
-    if eligible.empty:
-        eligible = stats[stats["n_effective"].to_numpy() >= min_eff].copy()
+    # Keep each comparison explicit: Python's bitwise ``&`` binds tighter than
+    # ``>=``, so an unparenthesised mix would silently turn the FDR screen into
+    # a different boolean expression.  This mask is the actual q<=0.10 gate.
+    fdr_ok = (
+        (stats["score"].abs().to_numpy() >= MIN_ABS_IC)
+        & (stats["t_score"].abs().to_numpy() >= MIN_ABS_T)
+        & (stats["n_effective"].to_numpy() >= min_eff)
+        & (stats["q_bh"].to_numpy() <= 0.10)
+    )
+    strict = stats[fdr_ok].copy()
+    fdr_fallback = bool(strict.empty)
+    eligible = strict if not fdr_fallback else stats[stats["n_effective"].to_numpy() >= min_eff].copy()
     if family_balanced:
         # Two-level selection: family -> best factor in family; equal family weights.
         selected = []
-        for fam, fs in FAMILIES.items():
+        for fam, fs in fams.items():
             sub = eligible[eligible["factor"].isin(fs)]
             if sub.empty:
                 continue
             sub = sub.sort_values("t_score", key=lambda s: s.abs(), ascending=False)
-            f = sub.iloc[0]["factor"]
-            selected.append(f)
+            for f in sub["factor"].head(max(1, per_family)).tolist():
+                selected.append(f)
         # require at least two families; otherwise fall back to all-factor scan
         if len(selected) >= 2:
             out = []
@@ -305,7 +328,8 @@ def _select_factors(ic: pd.DataFrame, train_dates: list[str], state: str,
                     "q_bh": float(row["q_bh"]),
                 })
             return out, {"n_train": len(train_dates), "n_state": int(train.loc[train["state"] == state, "date"].nunique()),
-                         "method": "family_best_equal"}
+                         "method": "family_best_equal_fallback" if fdr_fallback else "family_best_equal",
+                         "fdr_fallback": fdr_fallback, "n_fdr_pass": int(len(strict))}
     eligible = eligible.sort_values("t_score", key=lambda s: s.abs(), ascending=False)
     # correlation pruning: monthly IC-series correlation over the training window
     pivot = train.pivot_table(index="date", columns="factor", values="ic")
@@ -331,12 +355,15 @@ def _select_factors(ic: pd.DataFrame, train_dates: list[str], state: str,
             "q_bh": float(row["q_bh"]),
         })
     return out, {"n_train": len(train_dates), "n_state": int(train.loc[train["state"] == state, "date"].nunique()),
-                 "method": "top_abs_t_corr_cap"}
+                 "method": "top_abs_t_corr_cap_fallback" if fdr_fallback else "top_abs_t_corr_cap",
+                 "fdr_fallback": fdr_fallback, "n_fdr_pass": int(len(strict))}
 
 
 def _score_and_select(d: pd.DataFrame, signal_date: str, selected: list[dict],
                       universe_top: int = UNIVERSE_TOP, hold_n: int = HOLD_N,
-                      universe_col: str = "amount_20") -> tuple[pd.DataFrame, pd.DataFrame]:
+                      universe_col: str = "amount_20", neutralize_industry: bool = True,
+                      apply_caps: bool = True, max_stock_weight: float = MAX_STOCK_WEIGHT,
+                      max_industry_weight: float = MAX_INDUSTRY_WEIGHT) -> tuple[pd.DataFrame, pd.DataFrame]:
     g = d[d["date"] == signal_date].copy()
     if g.empty or not selected:
         return g, pd.DataFrame()
@@ -346,7 +373,8 @@ def _score_and_select(d: pd.DataFrame, signal_date: str, selected: list[dict],
         f = s["factor"]
         x = pd.to_numeric(g[f], errors="coerce")
         r = x.rank(pct=True)
-        r = r - r.groupby(g["industry"]).transform("mean")
+        if neutralize_industry:
+            r = r - r.groupby(g["industry"]).transform("mean")
         z[f] = r * s["sign"] * s.get("weight", 1.0)
     g["score"] = z.sum(axis=1, min_count=max(1, len(selected) // 2))
     g = g[g["score"].notna()].copy()
@@ -356,7 +384,7 @@ def _score_and_select(d: pd.DataFrame, signal_date: str, selected: list[dict],
     g = g.sort_values(["universe_col_num", "score"], ascending=[False, False])
     pool = g.head(universe_top).copy()
     pool = pool.sort_values(["score", "universe_col_num"], ascending=[False, False])
-    max_ind = max(1, int(np.floor(MAX_INDUSTRY_WEIGHT * hold_n)))
+    max_ind = max(1, int(np.floor(max_industry_weight * hold_n)))
     picks, ind_count = [], {}
     for r in pool.itertuples():
         ind = str(r.industry)
@@ -377,7 +405,10 @@ def _score_and_select(d: pd.DataFrame, signal_date: str, selected: list[dict],
     # Float-mcap weights with single-stock and industry caps (benchmark-like
     # enhancement rather than an unintended equal-weight small-cap portfolio).
     mcap = pd.to_numeric(out.get("float_mcap"), errors="coerce")
-    if mcap is None or mcap.notna().sum() < max(5, int(0.5 * len(out))) or mcap.fillna(0).sum() <= 0:
+    if (not apply_caps) and mcap is not None and mcap.notna().sum() >= max(5, int(0.5 * len(out))) and mcap.fillna(0).sum() > 0:
+        w = mcap.fillna(0.0).to_numpy(dtype=float)
+        out["weight"] = w / w.sum()
+    elif mcap is None or mcap.notna().sum() < max(5, int(0.5 * len(out))) or mcap.fillna(0).sum() <= 0:
         out["weight"] = 1.0 / max(1, len(out))
     else:
         w = mcap.fillna(0.0).to_numpy(dtype=float)
@@ -385,20 +416,20 @@ def _score_and_select(d: pd.DataFrame, signal_date: str, selected: list[dict],
         inds = out["industry"].astype(str).to_numpy()
         for _ in range(100):
             changed = False
-            over = w > MAX_STOCK_WEIGHT + 1e-12
+            over = w > max_stock_weight + 1e-12
             if over.any():
-                excess = float((w[over] - MAX_STOCK_WEIGHT).sum())
-                w[over] = MAX_STOCK_WEIGHT
-                free = w < MAX_STOCK_WEIGHT - 1e-9
+                excess = float((w[over] - max_stock_weight).sum())
+                w[over] = max_stock_weight
+                free = w < max_stock_weight - 1e-9
                 if free.any():
                     w[free] += excess * w[free] / w[free].sum()
                     changed = True
             sums = pd.Series(w).groupby(inds).sum()
-            over_ind = sums[sums > MAX_INDUSTRY_WEIGHT + 1e-12]
+            over_ind = sums[sums > max_industry_weight + 1e-12]
             if len(over_ind):
                 for ind, tot in over_ind.items():
                     mask = inds == ind
-                    w[mask] *= MAX_INDUSTRY_WEIGHT / tot
+                    w[mask] *= max_industry_weight / tot
                 excess = 1.0 - float(w.sum())
                 free = ~pd.Series(inds).isin(over_ind.index).to_numpy()
                 if excess > 1e-12 and free.any():
@@ -417,8 +448,13 @@ def _score_and_select(d: pd.DataFrame, signal_date: str, selected: list[dict],
 
 def _period_returns(d: pd.DataFrame, signal_date: str, picks: list[str],
                     weights: dict | None, month_ends: list[str], hold_months: int,
-                    universe_top: int = UNIVERSE_TOP, universe_col: str = UNIVERSE_COL) -> tuple[dict, dict]:
-    """Return stock/pool/HS300 returns over the next hold_months using fwd_20."""
+                    universe_top: int = UNIVERSE_TOP, universe_col: str = UNIVERSE_COL,
+                    fwd_panel: pd.DataFrame | None = None) -> tuple[dict, dict]:
+    """Return stock/pool/HS300 returns over the next hold_months using fwd_20.
+
+    ``fwd_panel`` must contain UNFILTERED forward returns (all codes, not only
+    eligible_ic=1).  If omitted, ``d`` is used for backward compatibility.
+    """
     i = month_ends.index(signal_date)
     if i + hold_months >= len(month_ends):
         raise ValueError("not enough forward months")
@@ -426,7 +462,8 @@ def _period_returns(d: pd.DataFrame, signal_date: str, picks: list[str],
     end_date = month_ends[i + hold_months]
     g = d[d["date"] == signal_date].copy()
     # monthly returns by stock for forward months
-    fwd = d[d["date"].isin(fwd_dates)].pivot_table(index="code", columns="date", values="fwd_20", aggfunc="first")
+    src = fwd_panel if fwd_panel is not None else d
+    fwd = src[src["date"].isin(fwd_dates)].pivot_table(index="code", columns="date", values="fwd_20", aggfunc="first")
     fwd = fwd.reindex(columns=fwd_dates)
     def compound(codes):
         sub = fwd.reindex(codes)
@@ -524,7 +561,7 @@ def _block_bootstrap_p(ex, block: int, reps: int = 1999, seed: int = 20270101):
     return float(2.0 * min(np.mean(means >= 0), np.mean(means <= 0)))
 
 
-def _run_variant(d, month_ends, states, ic, *, mode: str, overlay: bool) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _run_variant(d, month_ends, states, ic, fwd_panel, *, mode: str, overlay: bool) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Backtest one mode; factor selection strictly uses dates before signal."""
     if mode == "annual":
         sigs = [m for m in month_ends if m[5:7] == "12" and "2022-01-01" <= m <= "2025-12-31"]
@@ -571,7 +608,8 @@ def _run_variant(d, month_ends, states, ic, *, mode: str, overlay: bool) -> tupl
         picks = picks_df["code"].tolist()
         weights = dict(zip(picks_df["code"].astype(str), picks_df["weight"].astype(float)))
         rets, _ = _period_returns(d, sig, picks, weights, month_ends, hold,
-                                  universe_top=UNIVERSE_TOP, universe_col=UNIVERSE_COL)
+                                  universe_top=UNIVERSE_TOP, universe_col=UNIVERSE_COL,
+                                  fwd_panel=fwd_panel)
         turnover, cost = _turnover_cost(old, weights)
         exposure = STATE_EXPOSURE.get(state, 0.75) if overlay else 1.0
         gross = rets["gross"]
@@ -595,6 +633,8 @@ def _run_variant(d, month_ends, states, ic, *, mode: str, overlay: bool) -> tupl
             "mode": mode, "overlay": bool(overlay), "signal_date": sig, "selection_date": sel_date,
             "state": state, "selection_state": state_sel,
             "n_train_months": len(train_dates), "n_state_months": sel_meta["n_state"],
+            "selection_fdr_fallback": bool(sel_meta.get("fdr_fallback", False)),
+            "selection_n_fdr_pass": int(sel_meta.get("n_fdr_pass", len(selected))),
             "selected": selected, "n_factors": len(selected), "picks": picks, "holdings": len(picks),
             "weights": weights,
             "exposure": exposure, "turnover": turnover, "cost": cost,
@@ -604,7 +644,7 @@ def _run_variant(d, month_ends, states, ic, *, mode: str, overlay: bool) -> tupl
 
 
 def main() -> int:
-    d, me, ind, breadth = _load_monthly()
+    d, me, ind, breadth, fwd_panel = _load_monthly()
     states = _state_labels(d, me, breadth)
     ic, _ = _prepare_monthly_ic(d)
     print(f"[v4] monthly rows={len(d):,} dates={d.date.nunique()} states={states.state.value_counts().to_dict()} "
@@ -614,7 +654,7 @@ def main() -> int:
     for mode in ("annual", "annual_update_quarterly", "quarterly"):
         for overlay in (False, True):
             name = f"{mode}_{'enhanced' if overlay else 'base'}"
-            r, s = _run_variant(d, me, states, ic, mode=mode, overlay=overlay)
+            r, s = _run_variant(d, me, states, ic, fwd_panel, mode=mode, overlay=overlay)
             variants[name] = {"mode": mode, "overlay": overlay, "rows": r, "selections": s}
             if not r.empty:
                 all_rows.append(r); all_sels.append(s)
@@ -650,7 +690,7 @@ def main() -> int:
         if v["mode"] in ("quarterly", "annual_update_quarterly"):
             out["boot_p_excess_hs"] = _block_bootstrap_p((r["net"] - r["hs300"]).to_numpy(), block=4)
             out["boot_p_excess_pool"] = _block_bootstrap_p((r["net"] - r["pool"]).to_numpy(), block=4)
-        # DSR is only a trial-counted screening hint; n_trials=4 (2 modes x base/overlay)
+        # DSR is only a trial-counted screening hint; n_trials=6 (3 modes x base/overlay)
         dsr = deflated_sharpe_ratio(r["net"].to_numpy(), n_trials=TRIALS)
         out["dsr"] = round(float(dsr.get("dsr", np.nan)), 3) if np.isfinite(dsr.get("dsr", np.nan)) else None
         out["dsr_note"] = f"n_trials={TRIALS} (annual/quarterly x base/overlay); factor-selection trials not included; not clean OOS"
@@ -665,6 +705,8 @@ def main() -> int:
         counts = s["n_factors"].value_counts().sort_index().to_dict() if "n_factors" in s else {}
         sel_summary[name] = {"rebalances": int(len(s)),
                              "factor_counts": {str(k): int(v2) for k, v2 in counts.items()},
+                             "fdr_fallback_rebalances": int(s["selection_fdr_fallback"].sum()) if "selection_fdr_fallback" in s else None,
+                             "fdr_pass_counts": {str(k): int(v2) for k, v2 in s["selection_n_fdr_pass"].value_counts().sort_index().items()} if "selection_n_fdr_pass" in s else None,
                              "states": s["state"].value_counts().to_dict() if "state" in s else {}}
     payload = {
         "schema": "composite_enhance_v4",
@@ -672,28 +714,30 @@ def main() -> int:
         "data_version": "fullA_v2 (strict PIT notice-date rebuild 2027-01-01)",
         "design": {
             "candidate_factors": FACTORS,
-            "factor_selection": "trailing 24m industry-neutral rank IC, sign + equal-family weights; state-conditioned 70/30 blend where >=8 same-state months; BH-FDR q<=0.10; family-best fallback; no hard-coded signs",
+            "factor_selection": "trailing 24m industry-neutral rank IC, sign estimated; state-conditioned 70/30 blend where >=8 same-state months; up to one best factor per family; only factors passing BH-FDR q<=0.10, |IC|>=0.01 and |t|>=1.0 are used; if no factor passes, fall back to family-best; selected factor count can therefore be 2-5",
+            "fdr_rule": "BH-FDR q<=0.10 is computed across the candidate factors in each selection window; families without a passing factor contribute nothing unless the global fallback triggers",
             "state": "HS300 close vs MA200 and full-A breadth20 (>=0.35): risk_on / neutral / defensive",
             "exposure": {"base": "1.0 all states", "enhanced": STATE_EXPOSURE},
             "universe": f"eligible_ic=1, top {UNIVERSE_TOP} by float_mcap (large-cap proxy; not official HS300 constituents)",
-            "portfolio": f"top {HOLD_N} by composite from top {UNIVERSE_TOP} float_mcap; float-mcap weighted, single-name cap {int(MAX_STOCK_WEIGHT*100)}%, industry cap {int(MAX_INDUSTRY_WEIGHT*100)}%",
+            "portfolio": f"top {HOLD_N} by composite from top {UNIVERSE_TOP} float_mcap; float-mcap weighted, single-name cap {int(MAX_STOCK_WEIGHT*100)}%, industry cap {int(MAX_INDUSTRY_WEIGHT*100)}%; at most floor(50*industry_cap)=10 stocks per industry",
             "rebalance_modes": {
                 "annual": "year-end selection; hold 12 months; annual rebalance",
                 "annual_update_quarterly": "year-end selection fixed for the year; quarterly rebalance (3-month hold), state check each quarter",
                 "quarterly": "quarter-end selection; hold 3 months; quarterly rebalance",
             },
-            "cost": "buy 7.5bp / sell 12.5bp; 2x stress; no impact/capacity; fwd_20 monthly labels; T+1-ish",
-            "train": "2021-01..2022-11 for first signal; trailing 24m before each signal; 2023 validation; 2024-2026 post-hoc (contaminated)",
+            "cost": "buy 7.5bp / sell 12.5bp; 2x stress; no impact/capacity; turnover/cost computed from adjacent target weights (no intra-period drift, no final liquidation); execution approximated at signal-day close using fwd_20 (20 trading-day forward return, not strict T+1); HS300 compared at month-end closes; missing forward months filled 0",
+            "train": "2021-01..2022-11 for first signal; trailing 24m before each signal; 2023 validation segment (design-contaminated); 2024-2026 post-hoc; no clean OOS",
             "trial_count": TRIALS,
-            "primary_mode": "annual_update_quarterly (annual factor selection + quarterly rebalance); annual and quarterly modes are reported as pre-registered alternatives, not cherry-picked",
+            "mdd_definition": "mdd is the max drawdown of period-end NAV points (quarterly mode: 16 quarter-end points); it understates intra-period drawdown and is not a daily MDD",
+            "primary_mode": "annual_update_quarterly was the original design main candidate (annual factor selection + quarterly rebalance); after fixing FDR/BH/forward-return bugs it is NOT the sample-best - quarterly/base has higher return and lower period-end drawdown. All six variants are reported; no mode is promoted to production.",
         },
         "layer_absorption": {
             "A market state": "HS300 trend + full-A breadth20 used for state/exposure and state-conditioned factor selection; HHI/breadth context reported elsewhere; not a hard-coded stock factor",
             "B valuation": "PIT-safe bp/ep_ttm/ocf_yield in candidate pool; ERP not used (10Y/rf data missing)",
             "C investor returns": "not used for selection; no account-level data",
             "D macro/policy": "no M2/ETF-flow data; not used",
-            "E evaluation": "walk-forward selection, 2023 validation, post-hoc 2024-2026, block bootstrap, cost stress, DSR caveat, trial count",
-            "F execution/fairness": "T+1-ish monthly labels, 7.5/12.5bp cost, 2x cost stress, turnover; no intraday capacity/impact; no fairness/microstructure data",
+            "E evaluation": "walk-forward selection, 2023 validation segment (design-contaminated), post-hoc 2024-2026, block bootstrap, cost stress, DSR caveat, trial count",
+            "F execution/fairness": "signal-day-close fwd_20 approximate execution (not strict T+1), 7.5/12.5bp cost, 2x cost stress, turnover; no intraday capacity/impact; no fairness/microstructure data",
             "G capital liquidity": "data missing (0/4); used only as qualitative context; not a signal",
             "H supply/four forces": "data missing (0/6); external observations only; not a signal",
         },
@@ -701,13 +745,18 @@ def main() -> int:
         "selection_summary": sel_summary,
         "caveats": [
             "RESEARCH ONLY; no whitelist, no production, not a validated strategy.",
-            "2024-2026 is repeatedly observed post-hoc, not clean OOS; 2023 is validation; 2021-2022 is training.",
-            "fwd_20 monthly labels approximate T+1; no limit-up/suspension/impact/capacity; cost is linear.",
+            "2024-2026 is repeatedly observed post-hoc, not clean OOS; 2023 is a time-ordered validation segment but the design was chosen after inspecting the full sample; 2021-2022 is training.",
+            "Execution is approximated at signal-day close using fwd_20 (20 trading-day forward return, not strict T+1); HS300 is compared at month-end closes; no limit-up/suspension/impact/capacity; cost is linear.",
+            "Forward returns use the unfiltered fwd_20 panel (a held stock keeps earning its future return even if it becomes ineligible later); a small number of genuinely missing forward months are filled with 0 and recorded as missing_fwd.",
+            "FDR q<=0.10 is now enforced with explicit parentheses; corrected results select 2-5 factors (2024 selected 3, with 5 candidates passing) and differ from the earlier buggy run.",
+            "mdd is period-end NAV drawdown only (16 quarterly points in quarterly mode); it understates intra-period drawdown. Monthly-path MDD is reported for v5, not for v4.",
+            "Static latest industry labels use full-sample classification (a future-information approximation); industry caps and attribution are approximate.",
+            "Turnover/cost use adjacent target weights, not drifted actual holdings, and ignore final liquidation; the reported cost is an approximation.",
             "Factor selection uses PIT-safe fullA_v2 factors; financial coverage in 2019-2020 is weak; strategy starts 2023.",
             "Industry is static latest-known (128 SW-like), not historical PIT; industry caps approximate.",
             "Annual mode has only 4 periods (2023-2026); metrics are illustrative, not significant.",
             "Top300 float_mcap is a large-cap proxy, not the official HS300 constituent history; HS300 price index is a reference, not an investable replicated benchmark. Pool EW is the same top300 proxy.",
-            "Only 16 quarterly periods; 2023 validation is positive but small; 2024 contributes most of the gain; no clean future OOS.",
+            "Only 16 quarterly periods; the 2023 validation segment is small and design-contaminated (hybrid base 2023 was negative); 2024 contributes most of the gain; no clean future OOS.",
             "G/H/C/D layers lack data; they are disclosed, not fabricated into signals.",
         ],
     }

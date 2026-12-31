@@ -11,6 +11,7 @@ from quantlab.pipeline.composite_enhance_v4 import (
     MAX_STOCK_WEIGHT,
     _bh,
     _block_bootstrap_p,
+    _period_returns,
     _score_and_select,
     _select_factors,
     _turnover_cost,
@@ -46,6 +47,53 @@ class SelectionTests(unittest.TestCase):
         future = pd.DataFrame([{"date": dates[24], "factor": "bp", "ic": -0.5}])
         sel2, _ = _select_factors(pd.concat([ic, future], ignore_index=True), train, "risk_on", states, pd.DataFrame())
         self.assertEqual({x["factor"]: x["sign"] for x in sel2}, got)
+
+    def test_fdr_q_threshold_is_actually_enforced(self):
+        # bp is strongly significant; vol_20 has |t|>1 and |IC|>0.01 but q>0.10.
+        # The old precedence bug admitted the latter; it must be excluded now.
+        dates = pd.bdate_range("2021-01-29", periods=24, freq="ME").strftime("%Y-%m-%d").tolist()
+        rows = []
+        for i, d in enumerate(dates):
+            rows.append({"date": d, "factor": "bp", "ic": 0.15 + 0.002 * ((i % 5) - 2)})
+            rows.append({"date": d, "factor": "vol_20", "ic": -0.015 + 0.05 * ((i % 7) - 3)})
+        ic = pd.DataFrame(rows)
+        states = _states(dates)
+        sel, meta = _select_factors(ic, dates, "risk_on", states, pd.DataFrame())
+        self.assertEqual([x["factor"] for x in sel], ["bp"])
+        self.assertFalse(meta["fdr_fallback"])
+        self.assertEqual(meta["n_fdr_pass"], 1)
+        self.assertLessEqual(sel[0]["q_bh"], 0.10)
+
+    def test_fdr_fallback_when_nothing_passes(self):
+        dates = pd.bdate_range("2021-01-29", periods=24, freq="ME").strftime("%Y-%m-%d").tolist()
+        rows = []
+        for i, d in enumerate(dates):
+            rows.append({"date": d, "factor": "bp", "ic": 0.012 + 0.06 * ((i % 5) - 2)})
+            rows.append({"date": d, "factor": "vol_20", "ic": -0.012 + 0.06 * ((i % 7) - 3)})
+        sel, meta = _select_factors(pd.DataFrame(rows), dates, "risk_on", _states(dates), pd.DataFrame())
+        self.assertTrue(meta["fdr_fallback"])
+        self.assertEqual(meta["n_fdr_pass"], 0)
+        self.assertEqual({x["factor"] for x in sel}, {"bp", "vol_20"})
+
+
+class ForwardReturnTests(unittest.TestCase):
+    def test_forward_returns_use_unfiltered_panel(self):
+        me = ["2024-01-31", "2024-02-29", "2024-03-29", "2024-04-30"]
+        # d contains only the signal-date eligible row; future months are absent.
+        d = pd.DataFrame([{
+            "date": "2024-01-31", "code": "sh.600000", "eligible_ic": 1,
+            "amount_20": 1.0, "float_mcap": 1e11, "industry": "银行Ⅱ", "fwd_20": 0.10,
+        }])
+        fwd = pd.DataFrame([
+            {"date": "2024-01-31", "code": "sh.600000", "fwd_20": 0.10},
+            {"date": "2024-02-29", "code": "sh.600000", "fwd_20": -0.05},
+            {"date": "2024-03-29", "code": "sh.600000", "fwd_20": 0.02},
+        ])
+        rets, _ = _period_returns(d, "2024-01-31", ["sh.600000"], {"sh.600000": 1.0},
+                                  me, 3, universe_top=1, universe_col="float_mcap",
+                                  fwd_panel=fwd)
+        self.assertAlmostEqual(rets["gross"], 1.10 * 0.95 * 1.02 - 1.0, places=10)
+        self.assertEqual(rets["missing_fwd"], 0)
 
 
 class PortfolioTests(unittest.TestCase):
@@ -86,6 +134,12 @@ class PortfolioTests(unittest.TestCase):
         q = _bh([0.001, 0.01, 0.04, 0.03, 0.5])
         self.assertTrue(np.all((q >= 0) & (q <= 1)))
         self.assertLessEqual(q[0], 0.005 + 1e-12)
+        # Known BH values for [0.001, 0.04, 0.03, 0.5].
+        np.testing.assert_allclose(_bh([0.001, 0.04, 0.03, 0.5]),
+                                   [0.004, 0.0533333333, 0.0533333333, 0.5], atol=1e-9)
+        # Order invariance: q must stay attached to its own p-value.
+        np.testing.assert_allclose(_bh([0.2, 0.001]), [0.2, 0.002], atol=1e-12)
+        np.testing.assert_allclose(_bh([0.001, 0.2]), [0.002, 0.2], atol=1e-12)
 
 
 class OutputTests(unittest.TestCase):
@@ -101,6 +155,9 @@ class OutputTests(unittest.TestCase):
         self.assertIn("layer_absorption", d)
         self.assertGreaterEqual(len(d["caveats"]), 4)
         self.assertEqual(len(d["design"]["rebalance_modes"]), 3)
+        self.assertIn("fdr_rule", d["design"])
+        self.assertIn("mdd_definition", d["design"])
+        self.assertEqual(d["selection_summary"]["annual_update_quarterly_base"]["fdr_fallback_rebalances"], 0)
 
 
 if __name__ == "__main__":
