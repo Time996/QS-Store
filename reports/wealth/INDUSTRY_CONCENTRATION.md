@@ -2,6 +2,8 @@
 
 日期：2027-01-01 · 数据截至：2026-12-21 · 口径：全市场可交易 A 股（`eligible_base=1`、行业非空、成交量/换手/收盘有效），价格收益，不含分红。
 
+> 研究快照：本文是截至 2026-12-21 的专题研究稿，历史结论不随每日补数改写；自动刷新后的最新数据、当前状态与日期请以 `reports/wealth.html` 和 `reports/wealth/layer_status.json` 为准。
+
 ## 结论先行
 
 1. **行业集中度必须拆成水平、变化和“确认翻转”三件事。** 单看 HHI 或单看一个月下降，会把噪声当拐点；高位集中也不等于立即看空。
@@ -233,7 +235,7 @@ ERP 回答的是“承担权益风险获得了多少补偿”，不是“市场�
 - `reports/wealth/float_mcap_coverage_month_end.csv`：旧市值覆盖审计。
 - `reports/wealth/strategy_context.csv` / `strategy_context_summary.csv`：已有 L4 候选按 HHI 状态切片的描述性上下文（非新业绩结论）。
 - `reports/wealth/factor_ic_by_state.csv`：13 个 PIT 因子中性 IC 按市值/成交集中度与广度的切片；`strategy_by_state.csv`：L4 候选按三状态的切片；`state_indicator_ic.csv`：状态指标×未来市场结果的 IC、BH 与区块重抽。
-- `reports/wealth/layer_status.json`：六层（A/B/C/D/F/G）输入契约与缺口状态；`data_lake/wealth/README.md` 是外部输入字段契约。
+- `reports/wealth/layer_status.json`：七层（A/B/C/D/F/G/H）输入契约与缺口状态；`data_lake/wealth/README.md` 是外部输入字段契约。
 - `reports/wealth.html`：系统评价页（全局导航“财富结构”）；`docs/财富与制度风险_文献与架构参考.md` 列出架构与文献依据。
 
 设计说明见 `docs/财富分布评价层.md`（含指标评估协议、ERP、投资者实际收益、M2/平准基金的定位与数据缺口）。**本层不改生产白名单、不新增 alpha 候选。**

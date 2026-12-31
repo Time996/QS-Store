@@ -1,6 +1,6 @@
 {
   "schema": "wealth_layer_status_v1",
-  "asof": "2026-12-21",
+  "asof": "2026-12-31",
   "market_structure": {
     "status": "implemented",
     "layer": "A",
@@ -18,13 +18,13 @@
     "dashboard": "wealth.html",
     "latest": {
       "ym": "2026-12",
-      "date": "2026-12-21",
-      "hhi_mcap": 0.0335316473167431,
+      "date": "2026-12-31",
+      "hhi_mcap": 0.0346940794484897,
       "hhi_mcap_state": "high",
-      "hhi_mcap_pct36": 0.9444444444444444,
-      "hhi_amt20": 0.0379761565028753,
+      "hhi_mcap_pct36": 1.0,
+      "hhi_amt20": 0.0354131563636264,
       "hhi_amt20_state": "high",
-      "hhi_amt20_pct36": 0.8888888888888888
+      "hhi_amt20_pct36": 0.8611111111111112
     }
   },
   "erp_institutional": {
@@ -86,6 +86,19 @@
     "inputs_ready": "0/4",
     "verdict": "货币流动性≠资本流动性。保险资金余额/占比只是存量线索：余额增长含价格变动，不等于净买入；长期资金≠耐心资本，需看净买入、负债久期、考核周期、会计与偿付能力。不能用 M2 或险资余额直接推出估值中枢上移。",
     "alpha_status": "macro_capital_structure_only"
+  },
+  "supply_balance": {
+    "status": "tools_ready_data_missing",
+    "layer": "H",
+    "tools": [
+      "supply.net_equity_supply",
+      "supply.net_supply_ratio",
+      "supply.unlock_overhang",
+      "supply.short_balance_ratio"
+    ],
+    "inputs_ready": "0/6",
+    "verdict": "IPO、减持、增发/再融资、解禁与反向机制属于供给端约束；'尚未大规模推进'是政策状态，不是永久支撑。2026 年 IPO 募资同比明显增长，需用实际发行/减持/再融资/解禁/融券与政策事件核验，并与 G 层长期资金和 B/C 层回报/制度信用一起看。",
+    "alpha_status": "supply_demand_policy_only"
   },
   "readiness": {
     "schema": "wealth_inputs_v1",
@@ -402,6 +415,108 @@
         "exists": false,
         "status": "missing",
         "missing_columns": []
+      },
+      {
+        "key": "ipo_issuance",
+        "layer": "H",
+        "path": "data_lake/wealth/ipo_issuance.parquet",
+        "desc": "IPO approvals, listings and proceeds; distinguish approved vs completed and pace",
+        "required": [
+          "date",
+          "code",
+          "proceeds",
+          "shares",
+          "price",
+          "status"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "share_reductions",
+        "layer": "H",
+        "path": "data_lake/wealth/share_reductions.parquet",
+        "desc": "Important-shareholder reduction plans and completed sales; gross vs net labelled",
+        "required": [
+          "date",
+          "code",
+          "holder",
+          "planned_amount",
+          "completed_amount",
+          "method",
+          "status"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "refinancing",
+        "layer": "H",
+        "path": "data_lake/wealth/refinancing.parquet",
+        "desc": "Seasoned equity, placements, rights, convertibles; amounts and timing",
+        "required": [
+          "date",
+          "code",
+          "type",
+          "amount",
+          "shares",
+          "price",
+          "status"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "share_unlocks",
+        "layer": "H",
+        "path": "data_lake/wealth/share_unlocks.parquet",
+        "desc": "Lockup expiry schedule; potential supply overhang",
+        "required": [
+          "date",
+          "code",
+          "shares",
+          "ratio",
+          "holder_type"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "reverse_mechanisms",
+        "layer": "H",
+        "path": "data_lake/wealth/reverse_mechanisms.parquet",
+        "desc": "Separate short-selling/securities-lending from delisting; 'reverse mechanism' is ambiguous",
+        "required": [
+          "date",
+          "mechanism_type",
+          "code",
+          "balance",
+          "volume",
+          "status"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "supply_policy_events",
+        "layer": "H",
+        "path": "data_lake/wealth/supply_policy_events.parquet",
+        "desc": "IPO/reduction/refinancing/short-selling policy changes; distinguish official vs media",
+        "required": [
+          "date",
+          "policy_type",
+          "source",
+          "status",
+          "description"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
       }
     ],
     "by_layer": {
@@ -428,6 +543,11 @@
       "G": {
         "ready": 0,
         "total": 4,
+        "status": "missing"
+      },
+      "H": {
+        "ready": 0,
+        "total": 6,
         "status": "missing"
       }
     },

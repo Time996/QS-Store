@@ -7,6 +7,7 @@ alpha factor.  Investor account returns require account-level or fund-flow
 data and are not inferred from stock prices here.
 """
 
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,4 +18,15 @@ FLOAT_MCAP = ROOT / "data_lake" / "factors" / "fullA_v2" / "float_mcap.parquet"
 OUT = ROOT / "reports" / "wealth"
 
 START = "2019-01-01"
-END = "2026-12-21"
+
+
+def _latest_data_date() -> str:
+    """Latest daily-bar date recorded by the data lake manifest."""
+    try:
+        data = json.loads((ROOT / "data_lake" / "meta" / "datasets.json").read_text(encoding="utf-8"))
+        return str(data["datasets"]["daily_bars"]["max_date"])
+    except Exception:
+        return "2026-12-31"
+
+
+END = _latest_data_date()

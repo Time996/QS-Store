@@ -19,7 +19,8 @@ from .utils import now_iso, write_json
 def main() -> int:
     s = load_settings(); repo = Path(s["paths"].root); lake = repo / "data_lake"
     out = lake / "studies" / "bottom_triggers_v1"; out.mkdir(parents=True, exist_ok=True)
-    panel = lake / "factors" / "fullA_v1" / "factor_panel.parquet"
+    # fullA_v2 is the PIT/TTM-fixed panel; fullA_v1 is archived as TTM-invalid.
+    panel = lake / "factors" / "fullA_v2" / "factor_panel.parquet"
     con = duckdb.connect(); con.execute("SET threads=8")
     agg = con.execute(f"""
         SELECT date,

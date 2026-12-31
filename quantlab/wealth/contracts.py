@@ -117,6 +117,37 @@ WEALTH_INPUTS = {
         "columns": ["date", "policy_type", "source", "status", "description"],
         "unit": "date / source / status", "desc": "30% new-premium policy, long-term assessment, solvency/accounting changes; distinguish aim vs implementation",
     },
+    "ipo_issuance": {
+        "layer": "H", "path": "data_lake/wealth/ipo_issuance.parquet",
+        "columns": ["date", "code", "proceeds", "shares", "price", "status"],
+        "unit": "CNY / shares / CNY per share",
+        "desc": "IPO approvals, listings and proceeds; distinguish approved vs completed and pace",
+    },
+    "share_reductions": {
+        "layer": "H", "path": "data_lake/wealth/share_reductions.parquet",
+        "columns": ["date", "code", "holder", "planned_amount", "completed_amount", "method", "status"],
+        "unit": "CNY", "desc": "Important-shareholder reduction plans and completed sales; gross vs net labelled",
+    },
+    "refinancing": {
+        "layer": "H", "path": "data_lake/wealth/refinancing.parquet",
+        "columns": ["date", "code", "type", "amount", "shares", "price", "status"],
+        "unit": "CNY / shares", "desc": "Seasoned equity, placements, rights, convertibles; amounts and timing",
+    },
+    "share_unlocks": {
+        "layer": "H", "path": "data_lake/wealth/share_unlocks.parquet",
+        "columns": ["date", "code", "shares", "ratio", "holder_type"],
+        "unit": "shares / ratio", "desc": "Lockup expiry schedule; potential supply overhang",
+    },
+    "reverse_mechanisms": {
+        "layer": "H", "path": "data_lake/wealth/reverse_mechanisms.parquet",
+        "columns": ["date", "mechanism_type", "code", "balance", "volume", "status"],
+        "unit": "CNY / shares / type", "desc": "Separate short-selling/securities-lending from delisting; 'reverse mechanism' is ambiguous",
+    },
+    "supply_policy_events": {
+        "layer": "H", "path": "data_lake/wealth/supply_policy_events.parquet",
+        "columns": ["date", "policy_type", "source", "status", "description"],
+        "unit": "date / source / status", "desc": "IPO/reduction/refinancing/short-selling policy changes; distinguish official vs media",
+    },
 }
 
 
@@ -151,7 +182,7 @@ def data_readiness(root: Path = ROOT, inputs: dict | None = None) -> dict:
                     row["error"] = str(e)[:160]
         rows.append(row)
     by_layer = {}
-    for layer in ("B", "C", "D", "F", "G"):
+    for layer in ("B", "C", "D", "F", "G", "H"):
         part = [r for r in rows if r["layer"] == layer]
         ready = [r for r in part if r["status"] == "ready"]
         by_layer[layer] = {"ready": len(ready), "total": len(part),
@@ -186,6 +217,7 @@ def layer_status(root: Path = ROOT) -> dict:
     d_ready = readiness["by_layer"]["D"]["ready"]
     f_ready = readiness["by_layer"]["F"]["ready"]
     g_ready = readiness["by_layer"]["G"]["ready"]
+    h_ready = readiness["by_layer"]["H"]["ready"]
     return {
         "schema": "wealth_layer_status_v1",
         "asof": latest.get("date") if latest else None,
@@ -233,6 +265,14 @@ def layer_status(root: Path = ROOT) -> dict:
             "inputs_ready": f"{g_ready}/{readiness['by_layer']['G']['total']}",
             "verdict": "货币流动性≠资本流动性。保险资金余额/占比只是存量线索：余额增长含价格变动，不等于净买入；长期资金≠耐心资本，需看净买入、负债久期、考核周期、会计与偿付能力。不能用 M2 或险资余额直接推出估值中枢上移。",
             "alpha_status": "macro_capital_structure_only",
+        },
+        "supply_balance": {
+            "status": "tools_ready_data_missing" if h_ready == 0 else ("partial" if readiness["by_layer"]["H"]["status"] != "ready" else "ready"),
+            "layer": "H",
+            "tools": ["supply.net_equity_supply", "supply.net_supply_ratio", "supply.unlock_overhang", "supply.short_balance_ratio"],
+            "inputs_ready": f"{h_ready}/{readiness['by_layer']['H']['total']}",
+            "verdict": "IPO、减持、增发/再融资、解禁与反向机制属于供给端约束；'尚未大规模推进'是政策状态，不是永久支撑。2026 年 IPO 募资同比明显增长，需用实际发行/减持/再融资/解禁/融券与政策事件核验，并与 G 层长期资金和 B/C 层回报/制度信用一起看。",
+            "alpha_status": "supply_demand_policy_only",
         },
         "readiness": readiness,
         "governance": {

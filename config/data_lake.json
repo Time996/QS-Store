@@ -9,7 +9,7 @@
   },
   "history": {
     "start_date": "2019-01-01",
-    "end_date": "2026-12-21",
+    "end_date": "2026-12-31",
     "frequency": "daily",
     "adjustflag": "3",
     "note": "adjustflag=3不复权；同时保存preclose,pctChg,turn,tradestatus,isST；总收益/复权价在curated层按pctChg构建。"

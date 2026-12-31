@@ -16,7 +16,15 @@ def check(panel_version: str = "fullA_v2") -> dict:
         FROM read_parquet('{panel}') WHERE eligible_ic=1 GROUP BY 1 ORDER BY 1
     """).df(); con.close()
     m = json.loads((LAKE / "factors" / panel_version / "manifest.json").read_text(encoding="utf-8"))
-    out = {"schema": "data_quality_gate_v1", "panel": panel_version, "ttm_status": m.get("ttm_status"), "months": len(d), "checks": {}, "flags": []}
+    out = {"schema": "data_quality_gate_v1", "panel": panel_version, "as_of": m.get("max_date"),
+           "ttm_status": m.get("ttm_status"), "months": len(d), "checks": {}, "flags": [],
+           "notes": [
+               "ep_ttm/roe_ttm coverage is judged from 2020-07 onward. Since the 2026-12-30 PIT fix, "
+               "filings are available from their notice date + 1 day; the Eastmoney cache often stores "
+               "restatement dates for 2019-2020 reports, so those early TTM values are now missing by design.",
+               "A coverage flag here is a research-data limitation to disclose, not a fetch failure; "
+               "do not backdate restated financials to restore coverage.",
+           ]}
     for col in ("ep_ttm", "roe_ttm", "bp"):
         s = d.set_index("ym")[{"ep_ttm": "ep", "roe_ttm": "roe", "bp": "bp"}[col]].astype(float)
         s = s[s.index >= "2020-07"]  # financial warm-up: reports ramp through Q1/Q2 2020

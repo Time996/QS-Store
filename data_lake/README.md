@@ -1,7 +1,7 @@
 # Data Lake：全量因子、全量数据的可扩展底座
 
 > 目标：把“全量因子 × 全量数据 → 阶段强因子 → 阶段网格”做成**可增量、可复现、可扩展**的数据工程，而不是一次性脚本。
-> 当前已落地：Baostock 全A股票基础表（5,568只，含345只退市）、交易日历（2019-01-01~2026-12-21）、行业当前快照（5,565条）、全A日线抓取器（断点续抓）。**研究范围已按用户要求缩小为 2026年12月 日线（不做全历史，不再抓5分钟）；2026-12 月表完成：5,220/5,226只(99.9%)、78,269行、15个交易日**；6只无数据（停牌/接口）单列。另新增**按需1分钟切片层**（Sina，最多1500根≈一周），已取002130与515880各1500根（2026-12-11 13:47~12-21 15:00）。财务、历史行业、全市场5分钟/tick 是显式扩展槽位。
+> 当前已落地（2027-01-01 补数后）：Baostock 全A股票基础表（5,571只，含346只退市）、交易日历（2019-01-01~2026-12-31，2,922日）、行业当前快照（5,567条）、全A日线 **5,470只 / 9,012,385行 / 1,941交易日（2019-01-02~2026-12-31）**、应有5,470只/缺失0/重复0；2026-12 月表 5,229只 / 120,156行；活跃股 5,225只中 5,222只到12-31（3只新代码暂无线）。全A日线抓取器支持断点续抓与**日增量**（`ingest-daily-incremental`，低并发顺序模式）。另新增**按需1分钟切片层**（Sina，最多1500根≈一周）。财务、历史行业、全市场5分钟/tick 是显式扩展槽位。
 
 ## 1. 分层架构（数据只前进，不覆盖）
 
@@ -132,18 +132,18 @@ python -X utf8 -m quantlab.data_lake status
 - 月表：`curated/monthly/2026-12/daily_bars.parquet`；覆盖15个交易日 12-01~12-21；`tradestatus=0` 74行、`isST=1` 2,673行，保留未过滤。
 - **不做5分钟**：5分钟全市场历史仍为planned槽位，不抓。
 - **按需1分钟（Sina）**：`quantlab/intraday_slice.py` / `intraday_on_demand`；最多1500根≈5–6个交易日（Sina限制），不复权，仅选定股票的近期切片，不是全市场历史。
-  - 已取 `sz002130` 与 `sh515880` 各1500根：2026-12-11 13:47~2026-12-21 15:00，落在 `data_lake/intraday/1min/<symbol>/week.parquet`，manifest `meta/intraday.json`。
+- 已取 `sz002130` 与 `sh515880` 各1500根（2026-12-11 13:47~2026-12-21 15:00 的历史切片），落在 `data_lake/intraday/1min/<symbol>/week.parquet`，manifest `meta/intraday.json`；该切片未随日线刷新（按需层）。
   - 用法：`python -X utf8 -m quantlab.intraday_slice --symbols sz002130,sh515880 --bars 1500 --tag week`
 - 12月容量估算（仅日线）：raw约3–5MB；219因子面板约72MB（float32）；月表+因子+中间件约0.5–1GB。1分钟一周1500根/只约0.1MB；全市场一周1分钟（5,467×1500≈820万行）raw约0.4–1GB，219因子面板约7.2GB——按需只取选定股票，不做全市场1分钟。
 - **12月第一版因子快照已建立**：`quantlab/dec2026_study.py` 产出33个短窗价量/流动性因子 + 月内趋势阶段（强势/弱势/震荡）+ 每日截面IC；见 `studies/dec2026_snapshot/README.md`（数据面板 `factors/dec2026_short/v1/`、`stages/dec2026_trend5/v1/`）。仅15天、未含长回看因子与PIT财务，属描述性快照，不能称阶段强因子定论。
 
-## 8. 全A全历史日线（2026-12-22 完成，主档）
+## 8. 全A全历史日线（2026-12-22 完成；2027-01-01 补数至 12-31）
 
-- **5,423只 / 8,921,567行 / 1,933交易日**（2019-01-02~2026-12-21），Parquet `curated/daily_bars.parquet`；应有5,467只，**缺44只退市股**（Sina不支持退市历史；Baostock仍处黑名单，恢复后补；见 `QA_2026-12-22.md`）。
-- 来源：Baostock 3,776只（含历史 `isST/tradestatus/preclose/pctChg`），Sina 1,646只（raw+qfq，`pctChg` 用qfq收盘算；`isST` 以当前名称近似并标记 `st_source=current_name_approx`）。
-- QA：重复主键0；OHLC越界0；负成交量/额0；`pctChg`异常约0.13%；|pctChg|>35 约1,008行（多为IPO首日/无涨跌幅限制）；停牌行22,770；ST行261,143。
+- **5,470只 / 9,012,385行 / 1,941交易日**（2019-01-02~2026-12-31），Parquet `curated/daily_bars.parquet`；应有5,470只，**缺失0**（12-22 时缺44只退市股；12-31 补数后已由 Baostock 补齐 48 只新/退市代码，活跃股仅 3 只新代码无数据）；见 `QA_2026-12-31.md`。
+- 来源：Baostock 6,422,947行 / 5,470只（含历史 `isST/tradestatus/preclose/pctChg`），Sina 2,589,438行 / 1,651只（raw+qfq，`pctChg` 用qfq收盘算；`isST` 以当前名称近似并标记 `st_source=current_name_approx`）。
+- QA：重复主键0；OHLC越界0；负成交量/额0；`pctChg`异常12,876；|pctChg|>35 1,042行（多为IPO首日/无涨跌幅限制）；停牌行26,456；ST行275,702。
 - **逐日研究池** `curated/daily_universe.parquet`：`eligible_base`、`eligible_ic`（tradestatus=1、amount≥1000万、pctChg<9.5、上市≥120天、非ST）；全样本 eligible_ic 覆盖约90.2%；分年84.8%–94.3%。这只是信号日初筛，次日可买性/涨跌停需回测层再加。
-- 复现：`python -X utf8 -m quantlab.data_lake curate-daily` → `python -X utf8 -m quantlab.full_market_qa`；报告 `QA_2026-12-22.md`、`meta/daily_qa.json`。
+- 复现：`python -X utf8 -m quantlab.data_lake curate-daily` → `python -X utf8 -m quantlab.full_market_qa`；报告 `QA_2026-12-31.md`（文件名/标题随数据最大日期动态生成）、`meta/daily_qa.json`。
 - 下一步：全市场PIT财务/估值/历史行业 → 全A因子面板 → 2019–2022训练/2023验证/2024–2026 OOS。
 
 ## 9. 全市场PIT财务（2026-12-22 完成）
@@ -305,6 +305,7 @@ python -X utf8 -m quantlab.data_lake status
 - **影响**：v2旧+86.59%/IR0.73、v4、GQ、v3_etf、D-TCN等所有使用v1 TTM字段的结果**全部作废**；EP IC旧+0.0335/NW2.95→**+0.0175/NW1.55**；ROE **−0.01235/NW−1.13**。
 - **重训 v2**：fullA_v2上3seed，`studies/deep_tcn_strategy_v2_ttmfix/`：2023验证−4.75%；**OOS TCN +47.89%/IR0.23/t0.39/MDD−7.83%/换手84%/成本2.83%**；ensemble +45.08%/IR0.21；base +42.08%。**不显著；旧+86.59不能引用**。
 - **默认切换**：`factor_eval`、`risk.barra_lite` 默认 fullA_v2；注册表加 `data_version_warnings`/`ttm_bug_affected`；dashboard撤下v1/v2旧卡并加TTM审计banner。审计全文 `docs/TTM前视审计_2026-12-24.md`。
+- **2027-01-01 补数重建后的限制**：`d1b018f` 严格公告日规则与 Eastmoney“最新公告日期=最新重述日”冲突；重建后 2019–2020 `ep_ttm`/`roe_ttm` 覆盖为空，`financial_rows=6,270,054`（此前7,561,312），`data-quality` gate 报 EP/ROE coverage cliff；需原始公告日才能恢复早期覆盖。详见 `docs/TTM前视审计_2026-12-24.md` §6。
 
 ## 34. 机构级层：Barra-lite风险模型 + 约束优化器 + 成本/容量 + 指标/walk-forward（2026-12-24）
 

@@ -153,9 +153,8 @@ def build_data_health(
 
     dataset_marks = ",".join("?" for _ in MAIN_SYNC_DATASETS)
     latest_run = conn.execute(
-        f"SELECT MAX(run_at) FROM sync_log WHERE dataset IN ({dataset_marks}) "
-        "AND substr(run_at, 1, 10) <= ?",
-        (*MAIN_SYNC_DATASETS, as_of),
+        f"SELECT MAX(run_at) FROM sync_log WHERE dataset IN ({dataset_marks})",
+        tuple(MAIN_SYNC_DATASETS),
     ).fetchone()[0]
     error_count = int(
         conn.execute(
