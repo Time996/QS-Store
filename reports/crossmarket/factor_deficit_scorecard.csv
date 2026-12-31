@@ -1,0 +1,15 @@
+﻿dimension,reference,current,status,priority,evidence
+信息源多样性,Qlib可接多类数据；RD-Agent可自动构造假设,只有量价+2估值；无PIT基本面/分析师/公告/资金流,缺,P0,37因子；FACTOR_REGISTRY.json；FACTORS.md
+因子有效性,Alpha158/AlphaGen产生候选仍需样本外,5日高分组仅1/37通过；20日0/37；同市值0/37,弱,P0,"factors.csv: high_adjusted_p, size_adj_adjusted_p"
+因子体检/去重,Alphalens/研究常规做IC衰减、换手、相关性,无统一体检；37条分散在不同报告,缺,P1,FACTOR_DEFICIT_AUDIT.md
+因子登记治理,有注册/白名单/审计,917条，0条允许新研究；白名单空,治理有框架、执行未完成,P1,FACTOR_REGISTRY.json: allowed_in_new_research=0
+行业中性化,常见行业+市值中性,主要控制市值；无行业暴露/约束,缺,P1,FACTORS.md；factors.csv size_adj
+目标标签,常见行业/规模调整后收益,原始5/20日收益,偏粗,P1,FACTORS.md；docs/全市场与个股联合检验.md
+独立留出,walk-forward + holdout,2020–2026反复使用；无锁定前瞻样本,缺,P1,DECISION.md；FACTORS.md
+搜索/自动化,Qlib表达式/AlphaGen RL/RD-Agent循环/QuantaAlpha LLM,手工35因子+固定模型；无自动搜索闭环,缺,P2,项目实现现状
+长期LOB,部分高频研究用逐笔/盘口,30天全市场十档；187天单股非连续逐笔,缺数据,P2,reports/intraday/README.md
+成本/容量,很多开源只做毛收益,5%分钟参与率、10分钟分单、历史税费、T+1,强,保持,CAPACITY.md；DECISION.md
+回测/执行,Qlib等,自建现金账本、退市核销、对账,强,保持,DECISION.md
+测试/复现,开源程度不一,421项通过；3项外部依赖；确定性,强,保持,测试结果
+模型复杂度,线性/树/NN/Transformer,岭回归、LightGBM、门控NN、多尺度,够用,不急,MODELS.md；ALPHA.md
+计算语言,高频才用Rust/C++,Python+DuckDB/NumPy,不是瓶颈,不急,当前报告/数据管线
