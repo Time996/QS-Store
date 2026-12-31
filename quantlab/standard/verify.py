@@ -32,7 +32,8 @@ def verify_stack() -> dict:
                 "quantlab.wealth.institutional", "quantlab.wealth.contracts", "quantlab.wealth.dashboard",
                 "quantlab.wealth.context", "quantlab.wealth.indicator_eval", "quantlab.wealth.fairness",
                 "quantlab.wealth.capital", "quantlab.wealth.supply", "quantlab.wealth.cycles",
-                "quantlab.pipeline.composite_enhance_v4", "quantlab.refresh"):
+                "quantlab.pipeline.composite_enhance_v4", "quantlab.pipeline.composite_enhance_v5",
+                "quantlab.refresh"):
         try:
             __import__(mod); checks[f"import:{mod}"] = True
         except Exception as e:
