@@ -233,11 +233,12 @@ ERP 回答的是“承担权益风险获得了多少补偿”，不是“市场�
 - `reports/wealth/industry_concentration_monthly.csv`：96 个月度量、状态、翻转、前瞻，额外含行业映射覆盖率与 `sample_ok`。
 - `reports/wealth/industry_monthly.csv`：月末行业权重、成交份额、收益、数量。
 - `reports/wealth/market_breadth_monthly.csv`：月度 CW/EW/中位数/上涨占比/Top10 贡献。
-- `reports/wealth/market_breadth_daily.csv`：日度 CW/EW/中位数/上涨占比。
+- `reports/wealth/market_breadth_daily.csv`：日度 CW/EW/中位数/上涨占比，以及日度 Top10 权重贡献 `top10_contrib` 与 `top10_share`（与月度 Top10 贡献同口径；供“指数由谁贡献”的日度切片与傅里叶周期探索使用）。
 - `reports/wealth/float_mcap_coverage_month_end.csv`：旧市值覆盖审计；`reports/wealth/industry_coverage_month_end.csv`：行业映射覆盖、证监会补充占比与 `sample_ok`。
 - `reports/wealth/strategy_context.csv` / `strategy_context_summary.csv`：已有 L4 候选按 HHI 状态切片的描述性上下文（非新业绩结论）。
 - `reports/wealth/factor_ic_by_state.csv`：13 个 PIT 因子中性 IC 按市值/成交集中度与广度的切片；`strategy_by_state.csv`：L4 候选按三状态的切片；`state_indicator_ic.csv`：状态指标×未来市场结果的 IC、BH 与区块重抽。
 - `reports/wealth/layer_status.json`：七层（A/B/C/D/F/G/H）输入契约与缺口状态；`data_lake/wealth/README.md` 是外部输入字段契约。
 - `reports/wealth.html`：系统评价页（全局导航“财富结构”）；`docs/财富与制度风险_文献与架构参考.md` 列出架构与文献依据。
+- 傅里叶周期/补偿探索：`quantlab/wealth/cycles.py`、`reports/wealth/spectral_peaks.csv`、`reports/wealth/spectral_summary.json`、`docs/市场结构傅里叶周期与补偿_探索.md` 与 `reports/wealth.html` 的 A2 区。结论：补偿后没有序列通过 BH-FDR（q<0.05）；日度只有弱周/双周日历邻近峰、分半不稳定；月度 HHI 无周期证据。**不是择时信号、不进因子库/白名单。**
 
 设计说明见 `docs/财富分布评价层.md`（含指标评估协议、ERP、投资者实际收益、M2/平准基金的定位与数据缺口）。**本层不改生产白名单、不新增 alpha 候选。**

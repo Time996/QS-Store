@@ -1,0 +1,380 @@
+{
+  "schema": "wealth_spectral_v1",
+  "generated_at": "2027-01-01T04:54:38+08:00",
+  "as_of": "2026-12-31",
+  "method": {
+    "n_boot": 199,
+    "block_daily_days": 20,
+    "block_monthly_months": 6,
+    "seed": 20270101,
+    "daily_band_calendar_days": [
+      5,
+      730
+    ],
+    "monthly_band_months": [
+      4,
+      48
+    ],
+    "window": "hann",
+    "detrend": "linear",
+    "zero_pad": "next_power_of_2"
+  },
+  "compensation": [
+    "非交易日补偿：日度收益放在日历日网格；非交易日收益计 0，避免节假日造成交易日期频轴扭曲。",
+    "缺口补偿：缺失交易日线性插值并单独计数；同时保留交易日网格作为敏感性对照。",
+    "月长补偿：月末序列线性重采样到等间隔 30.4375 天（365.25/12）网格后再做 FFT。",
+    "趋势/泄漏补偿：线性去趋势 + Hann 窗 + 窗功率归一化(sum(w^2)) + 补零到 2 的幂。",
+    "多重检验/稳定性：20 交易日/6 个月区块重抽 199 次，带内局部极大值做 BH-FDR，并报告前后半样本主周期。",
+    "日历效应稳健性：日度版本额外剔除星期与月内日(1–31)均值；月内/星期效应可能留下周/双周短周期，仍不等于可交易规律。",
+    "收益口径：A 层为价格收益（不含分红），未做总收益/红利补偿；这是 8 年样本的探索性描述，不是策略回测。"
+  ],
+  "daily": {
+    "trading_days": 1940,
+    "calendar_days": 2920,
+    "missing_trading_dates": [],
+    "start": "2019-01-03",
+    "end": "2026-12-31",
+    "missing_values": {
+      "cw": 0,
+      "ew_minus_cw": 0,
+      "median_ret": 0,
+      "top10_contrib": 0,
+      "up_ratio_m05": 0
+    }
+  },
+  "monthly": {
+    "n_obs": 96,
+    "n_uniform": 95,
+    "step_days": 30.4375,
+    "missing_values": {
+      "hhi_mcap": 0,
+      "hhi_amt20": 0,
+      "month_top10_contrib": 0,
+      "month_ew_minus_cw": 0,
+      "month_up_ratio_m05": 0
+    }
+  },
+  "series": [
+    {
+      "series": "cw",
+      "label": "指数收益 CW",
+      "domain": "daily",
+      "variant": "raw",
+      "method": "calendar_day_zero_fill",
+      "period": 10.014669926650367,
+      "period_unit": "calendar_days",
+      "p_boot": 0.02,
+      "q_bh": 0.16457142857142856,
+      "global_p": 1.0,
+      "stable": false,
+      "halves": [
+        24.975609756097562,
+        6.15015015015015
+      ],
+      "trading_top_period": 10.088669950738916,
+      "n_tests": 64,
+      "power_share": 0.006783871133598959,
+      "power_ratio_median": 8.073801078407657
+    },
+    {
+      "series": "cw",
+      "label": "指数收益 CW",
+      "domain": "daily",
+      "variant": "weekday_dom_adjusted",
+      "method": "calendar_day_zero_fill",
+      "period": 12.962025316455696,
+      "period_unit": "calendar_days",
+      "p_boot": 0.025,
+      "q_bh": 0.17,
+      "global_p": 0.975,
+      "stable": false,
+      "halves": [
+        24.975609756097562,
+        22.505494505494507
+      ],
+      "n_tests": 64,
+      "power_share": 0.007386931065423867,
+      "power_ratio_median": 8.756291748524308
+    },
+    {
+      "series": "ew_minus_cw",
+      "label": "等权−市值加权 EW−CW",
+      "domain": "daily",
+      "variant": "raw",
+      "method": "calendar_day_zero_fill",
+      "period": 15.114391143911439,
+      "period_unit": "calendar_days",
+      "p_boot": 0.005,
+      "q_bh": 0.10666666666666666,
+      "global_p": 0.75,
+      "stable": false,
+      "halves": [
+        5.641873278236915,
+        6.942372881355932
+      ],
+      "trading_top_period": 15.058823529411764,
+      "n_tests": 64,
+      "power_share": 0.0075519313736651245,
+      "power_ratio_median": 9.730083161866817
+    },
+    {
+      "series": "ew_minus_cw",
+      "label": "等权−市值加权 EW−CW",
+      "domain": "daily",
+      "variant": "weekday_dom_adjusted",
+      "method": "calendar_day_zero_fill",
+      "period": 15.114391143911439,
+      "period_unit": "calendar_days",
+      "p_boot": 0.01,
+      "q_bh": 0.10666666666666667,
+      "global_p": 0.66,
+      "stable": false,
+      "halves": [
+        5.641873278236915,
+        6.942372881355932
+      ],
+      "n_tests": 64,
+      "power_share": 0.007945943232793056,
+      "power_ratio_median": 9.906443345859229
+    },
+    {
+      "series": "median_ret",
+      "label": "个股中位数",
+      "domain": "daily",
+      "variant": "raw",
+      "method": "calendar_day_zero_fill",
+      "period": 15.114391143911439,
+      "period_unit": "calendar_days",
+      "p_boot": 0.005,
+      "q_bh": 0.20266666666666666,
+      "global_p": 0.41,
+      "stable": false,
+      "halves": [
+        6.989761092150171,
+        6.168674698795181
+      ],
+      "trading_top_period": 10.088669950738916,
+      "n_tests": 64,
+      "power_share": 0.01172499425679326,
+      "power_ratio_median": 13.534045410582834
+    },
+    {
+      "series": "median_ret",
+      "label": "个股中位数",
+      "domain": "daily",
+      "variant": "weekday_dom_adjusted",
+      "method": "calendar_day_zero_fill",
+      "period": 15.114391143911439,
+      "period_unit": "calendar_days",
+      "p_boot": 0.01,
+      "q_bh": 0.2057142857142857,
+      "global_p": 0.6,
+      "stable": false,
+      "halves": [
+        11.770114942528735,
+        6.168674698795181
+      ],
+      "n_tests": 64,
+      "power_share": 0.010786514886798595,
+      "power_ratio_median": 12.68378308770372
+    },
+    {
+      "series": "top10_contrib",
+      "label": "Top10 权重贡献（日度）",
+      "domain": "daily",
+      "variant": "raw",
+      "method": "calendar_day_zero_fill",
+      "period": 14.173010380622838,
+      "period_unit": "calendar_days",
+      "p_boot": 0.015,
+      "q_bh": 0.20666666666666667,
+      "global_p": 1.0,
+      "stable": false,
+      "halves": [
+        45.51111111111111,
+        5.657458563535911
+      ],
+      "trading_top_period": 7.160839160839161,
+      "n_tests": 64,
+      "power_share": 0.007290584754832652,
+      "power_ratio_median": 7.725505659710447
+    },
+    {
+      "series": "top10_contrib",
+      "label": "Top10 权重贡献（日度）",
+      "domain": "daily",
+      "variant": "weekday_dom_adjusted",
+      "method": "calendar_day_zero_fill",
+      "period": 14.173010380622838,
+      "period_unit": "calendar_days",
+      "p_boot": 0.01,
+      "q_bh": 0.20148148148148148,
+      "global_p": 0.995,
+      "stable": false,
+      "halves": [
+        5.7366946778711485,
+        5.657458563535911
+      ],
+      "n_tests": 64,
+      "power_share": 0.007688697268007968,
+      "power_ratio_median": 7.932496228224208
+    },
+    {
+      "series": "up_ratio_m05",
+      "label": "上涨占比−50%",
+      "domain": "daily",
+      "variant": "raw",
+      "method": "calendar_day_zero_fill",
+      "period": 15.114391143911439,
+      "period_unit": "calendar_days",
+      "p_boot": 0.005,
+      "q_bh": 0.16,
+      "global_p": 0.055,
+      "stable": false,
+      "halves": [
+        6.989761092150171,
+        15.170370370370371
+      ],
+      "trading_top_period": 10.893617021276595,
+      "n_tests": 64,
+      "power_share": 0.014600583629253202,
+      "power_ratio_median": 17.530100816628774
+    },
+    {
+      "series": "up_ratio_m05",
+      "label": "上涨占比−50%",
+      "domain": "daily",
+      "variant": "weekday_dom_adjusted",
+      "method": "calendar_day_zero_fill",
+      "period": 15.114391143911439,
+      "period_unit": "calendar_days",
+      "p_boot": 0.005,
+      "q_bh": 0.16,
+      "global_p": 0.07,
+      "stable": true,
+      "halves": [
+        11.770114942528735,
+        15.170370370370371
+      ],
+      "n_tests": 64,
+      "power_share": 0.014899117674832742,
+      "power_ratio_median": 18.134174346969385
+    },
+    {
+      "series": "hhi_mcap",
+      "label": "HHI_mcap",
+      "domain": "monthly",
+      "variant": "raw",
+      "method": "uniform_calendar_time",
+      "period": 12.8,
+      "period_unit": "months",
+      "p_boot": 0.8,
+      "q_bh": 0.96,
+      "global_p": 1.0,
+      "stable": false,
+      "halves": [
+        16.0,
+        32.0
+      ],
+      "trading_top_period": null,
+      "n_tests": 6,
+      "n_obs": 96,
+      "power_share": 0.07048849699470307,
+      "power_ratio_median": 8.501959333696139
+    },
+    {
+      "series": "hhi_amt20",
+      "label": "HHI_amt20",
+      "domain": "monthly",
+      "variant": "raw",
+      "method": "uniform_calendar_time",
+      "period": 21.333333333333332,
+      "period_unit": "months",
+      "p_boot": 0.615,
+      "q_bh": 0.835,
+      "global_p": 0.92,
+      "stable": false,
+      "halves": [
+        5.818181818181818,
+        8.0
+      ],
+      "trading_top_period": null,
+      "n_tests": 6,
+      "n_obs": 96,
+      "power_share": 0.13016854992535526,
+      "power_ratio_median": 5.253596830667407
+    },
+    {
+      "series": "month_top10_contrib",
+      "label": "Top10 月度贡献",
+      "domain": "monthly",
+      "variant": "raw",
+      "method": "uniform_calendar_time",
+      "period": 6.7368421052631575,
+      "period_unit": "months",
+      "p_boot": 0.03,
+      "q_bh": 0.18,
+      "global_p": 0.7,
+      "stable": true,
+      "halves": [
+        4.571428571428571,
+        9.142857142857142
+      ],
+      "trading_top_period": null,
+      "n_tests": 6,
+      "n_obs": 95,
+      "power_share": 0.11881403767607843,
+      "power_ratio_median": 6.648416062521995
+    },
+    {
+      "series": "month_ew_minus_cw",
+      "label": "月度 EW−CW",
+      "domain": "monthly",
+      "variant": "raw",
+      "method": "uniform_calendar_time",
+      "period": 4.0,
+      "period_unit": "months",
+      "p_boot": 0.045,
+      "q_bh": 0.21333333333333335,
+      "global_p": 0.535,
+      "stable": true,
+      "halves": [
+        4.266666666666667,
+        5.333333333333333
+      ],
+      "trading_top_period": null,
+      "n_tests": 8,
+      "n_obs": 95,
+      "power_share": 0.1408430928425957,
+      "power_ratio_median": 5.159165036789363
+    },
+    {
+      "series": "month_up_ratio_m05",
+      "label": "月度上涨占比−50%",
+      "domain": "monthly",
+      "variant": "raw",
+      "method": "uniform_calendar_time",
+      "period": 4.0,
+      "period_unit": "months",
+      "p_boot": 0.055,
+      "q_bh": 0.24500000000000002,
+      "global_p": 0.685,
+      "stable": false,
+      "halves": [
+        8.0,
+        5.333333333333333
+      ],
+      "trading_top_period": null,
+      "n_tests": 7,
+      "n_obs": 95,
+      "power_share": 0.12627081659270892,
+      "power_ratio_median": 6.4530187504728795
+    }
+  ],
+  "caveats": [
+    "探索性频谱描述，不是 alpha、不是择时信号、不进因子白名单。",
+    "带内功率占比/峰值倍数很小；显著峰多集中在周/双周日历邻近频率，未做交易成本/容量检验。",
+    "A 层为价格收益（不含分红），未做总收益补偿；8 年样本对长周期识别能力有限。",
+    "区块重抽只检验相对该零假设的谱峰强度，不构成经济机制识别；前瞻性需独立样本验证。"
+  ]
+}

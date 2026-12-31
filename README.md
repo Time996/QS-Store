@@ -119,7 +119,7 @@
 从“指数收益 ≠ 普通股票收益 ≠ 投资者实际收益 ≠ 风险补偿”出发，系统新增独立评价层（不进入因子注册/白名单、不改生产策略）：
 
 - **页面**：`wealth.html`（全局导航“财富结构”），展示市场广度、行业市值/成交集中度与“翻转”、领先行业切换、已有 L4 候选的市场结构切片、ERP/制度风险溢价、投资者 TWR/MWR、数据缺口；
-- **A 层**：`quantlab/wealth/industry.py` 用日线重建全市场自由流通市值，计算 CW/EW/中位数/上涨占比/Top10 贡献、行业 HHI/CR3、20 日成交 HHI、滚动状态/翻转、领先行业切换；**2027-01-01 修复 2020 年数据问题**：行业字段改用静态最新行业近似（每只股票取最新可得 PIT 行业 128 类；2 只缺失用证监会快照补），不再依赖会随财报公告日缺失的 `fullA_v2.industry`，96 个月覆盖率 93.6%–100%，逐月覆盖审计与 `sample_ok` 门禁写入 `industry_coverage_month_end.csv`；
+- **A 层**：`quantlab/wealth/industry.py` 用日线重建全市场自由流通市值，计算 CW/EW/中位数/上涨占比/Top10 贡献（含日度 `top10_contrib`/`top10_share`）、行业 HHI/CR3、20 日成交 HHI、滚动状态/翻转、领先行业切换；**2027-01-01 修复 2020 年数据问题**：行业字段改用静态最新行业近似（每只股票取最新可得 PIT 行业 128 类；2 只缺失用证监会快照补），不再依赖会随财报公告日缺失的 `fullA_v2.industry`，96 个月覆盖率 93.6%–100%，逐月覆盖审计与 `sample_ok` 门禁写入 `industry_coverage_month_end.csv`；**A2 傅里叶周期/补偿探索**：`quantlab/wealth/cycles.py` 做日历日/缺口/月长/趋势/窗泄漏/多重检验/日历效应补偿；结论为补偿后无 BH-FDR 显著峰、仅弱周/双周日历邻近峰，不是择时信号（`docs/市场结构傅里叶周期与补偿_探索.md`）；
 - **指标评估**：`quantlab/wealth/indicator_eval.py` 把 13 个 PIT 因子中性 IC 与已有 L4 候选收益按集中度/广度状态切片，并把 HHI 等状态指标作为候选信号做 IC、BH 与 6 个月区块重抽；当前 HHI_mcap 的名义预测力未通过区块重抽，不能当择时信号；
 - **B 层**：`quantlab/wealth/erp.py` 提供 `E/P−rf`、E/P 价格/盈利精确桥接、已实现 ERP 工具；`quantlab/wealth/institutional.py` 提供 A-H 溢价工具；**当前缺 10Y 国债/全收益/PIT-TTM/A-H/执法数据，ERP 与制度风险溢价不报数值**；
 - **C 层**：`quantlab/wealth/investor.py` 提供 TWR、MWR（XIRR）、behavior gap、收益分布；**账户/申赎数据未入库，未报投资者收益中位数**；

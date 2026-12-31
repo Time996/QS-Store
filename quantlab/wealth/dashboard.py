@@ -139,7 +139,7 @@ def _factor_table(factor_state: pd.DataFrame, dim: str) -> list[dict]:
 
 def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataFrame, context: pd.DataFrame | None, status: dict,
                 factor_state: pd.DataFrame | None = None, strategy_state: pd.DataFrame | None = None,
-                indicator_ic: pd.DataFrame | None = None) -> str:
+                indicator_ic: pd.DataFrame | None = None, spectral: dict | None = None) -> str:
     """Pure render function; dataframes are supplied for testability."""
     monthly = monthly.copy()
     monthly["ym"] = monthly["ym"].astype(str)
@@ -250,6 +250,23 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
 
     readiness = status.get("readiness", {}).get("inputs", [])
     inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D", "F", "G", "H")}
+    spectral = spectral or {}
+    spec_series = spectral.get("series", []) if isinstance(spectral, dict) else []
+    spec_raw = {(x.get("domain"), x.get("series")): x for x in spec_series if x.get("variant") == "raw"}
+    spec_adj = {x.get("series"): x for x in spec_series if x.get("variant") == "weekday_dom_adjusted"}
+    spectral_rows = []
+    for (dom, key), r in spec_raw.items():
+        a = spec_adj.get(key) if dom == "daily" else None
+        spectral_rows.append({
+            "domain": dom, "label": r.get("label"), "period": r.get("period"),
+            "unit": "日历日" if dom == "daily" else "月", "p": r.get("p_boot"), "q": r.get("q_bh"),
+            "share": r.get("power_share"), "ratio": r.get("power_ratio_median"),
+            "stable": r.get("stable"), "adj_period": a.get("period") if a else None,
+            "adj_q": a.get("q_bh") if a else None, "trading": r.get("trading_top_period"),
+            "trading_unit": "交易日" if dom == "daily" else "月",
+        })
+    spec_q = [x["q"] for x in spectral_rows if x.get("q") is not None]
+    spec_p = [x["p"] for x in spectral_rows if x.get("p") is not None]
     state_rows = [
         {"name": "市值集中度 HHI_mcap", "value": latest["hhi_mcap"], "pct": latest["hhi_mcap_pct36"],
          "state": latest["hhi_mcap_state"], "d1": latest["hhi_mcap_d1"], "d3": latest["hhi_mcap_d3"],
@@ -278,6 +295,9 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
         "ind_cov_min": float(pd.to_numeric(monthly["coverage"], errors="coerce").min()) if "coverage" in monthly else None,
         "ind_cov_max": float(pd.to_numeric(monthly["coverage"], errors="coerce").max()) if "coverage" in monthly else None,
         "ind_fallback_max": float(pd.to_numeric(monthly["fallback_share"], errors="coerce").max()) if "fallback_share" in monthly else None,
+        "spec_sig_n": int(sum(1 for q in spec_q if q < 0.05)),
+        "spec_nominal_n": int(sum(1 for p in spec_p if p < 0.05)),
+        "spec_min_q": float(min(spec_q)) if spec_q else None,
     }
     template = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>财富结构与制度风险评价台 · Wealth & Institutional Evaluation</title>
@@ -340,6 +360,14 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 <div class="small" style="margin-top:6px">来自 `value` / `book_yield` 的次日开盘现金账本（L4）月度净值；样本小、区间重叠，且 L4 复核超额不显著（p=0.73/0.77），这里只做评价层如何吸收的示例，不能推断因果或升级候选。{% if not context_rows %}当前没有可用的策略上下文文件。{% endif %}</div>
 <div class="links"><a href="wealth/INDUSTRY_CONCENTRATION.md">→ 完整报告</a><a href="wealth/industry_concentration_monthly.csv">→ 月度面板</a><a href="wealth/market_breadth_monthly.csv">→ 广度 CSV</a><a href="wealth/industry_monthly.csv">→ 行业 CSV</a><a href="wealth/strategy_context.csv">→ 策略上下文</a></div>
 </div>
+
+{% if spectral_rows %}<div class="card"><h2>A2 · 傅里叶周期/频谱（探索性） <span class="tag purple">探索性</span> <span class="tag amber">不进 alpha</span></h2>
+<div class="small"><b>补偿口径：</b>日度收益嵌入日历日网格，非交易日计 0，缺失交易日线性插值（本次缺口 {{ spectral.daily.missing_trading_dates|length if spectral.get('daily') else '—' }} 个）；月度月末值等间隔重采样到 30.4375 天；线性去趋势 + Hann 窗 + 窗功率归一化 + 补零到 2 的幂；20 交易日/6 个月区块重抽 {{ spectral.method.n_boot if spectral.get('method') else '—' }} 次，带内局部极大值做 BH-FDR，并检查前后半样本主周期。另做“剔除星期/月内日均值”的日历效应稳健性与交易日网格敏感性。**A 层是价格收益（不含分红），未做总收益补偿。</b></div>
+<div class="banner" style="margin-top:8px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06);color:#fde68a"><b>本次结论：</b>{% if k.spec_sig_n %}有 {{ k.spec_sig_n }} 个序列在 BH-FDR 后 q&lt;0.05；仍需分半稳定、独立样本与成本/容量检验，不能直接当交易信号。{% else %}补偿后没有序列通过 BH-FDR（q&lt;0.05）；名义 p&lt;0.05 的峰为 {{ k.spec_nominal_n }} 个，最小 q={{ '%.3f'|format(k.spec_min_q) if k.spec_min_q is not none else '—' }}，多数是周/双周附近短周期且分半稳定性不足。月度 HHI 峰不显著。{% endif %} 傅里叶结果仅用于周期描述与识别日历效应，不是择时信号、不进因子库/白名单。</div>
+<table><tr><th>序列</th><th>频率域</th><th>主周期</th><th>带内功率占比</th><th>峰值/带内中位</th><th>区块重抽 p</th><th>BH q</th><th>分半稳定</th><th>日历效应调整后主周期</th><th>交易日网格敏感性</th></tr>
+{% for r in spectral_rows %}<tr><td>{{ r.label }}</td><td>{{ '日度' if r.domain == 'daily' else '月度' }}</td><td>{{ '%.2f'|format(r.period) }} {{ r.unit }}</td><td>{{ '%.2f'|format(r.share*100) if r.share is not none else '—' }}%</td><td>{{ '%.1f'|format(r.ratio) if r.ratio is not none else '—' }}×</td><td>{{ '%.3f'|format(r.p) if r.p is not none else '—' }}</td><td>{{ '%.3f'|format(r.q) if r.q is not none else '—' }}</td><td>{{ '是' if r.stable else '否' }}</td><td>{% if r.adj_period is not none %}{{ '%.2f'|format(r.adj_period) }} {{ r.unit }}（q={{ '%.3f'|format(r.adj_q) if r.adj_q is not none else '—' }}）{% else %}—{% endif %}</td><td>{% if r.trading is not none %}{{ '%.2f'|format(r.trading) }} {{ r.trading_unit }}{% else %}—{% endif %}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">“分半稳定”=前后半样本主周期都在全样本主周期的 0.67–1.5 倍内。“带内功率占比”是主峰功率 / 频带总功率，短周期峰通常只有百分之零点几；峰值/带内中位约 5–18 倍，说明只是噪声背景上的弱峰。详细口径、全部峰、补偿前后对比见 <a href="../docs/市场结构傅里叶周期与补偿_探索.md">傅里叶探索报告</a> 与 <a href="wealth/spectral_peaks.csv">spectral_peaks.csv</a>。</div>
+</div>{% endif %}
 
 <div class="card"><h2>E · 作为指标评估手段：分布、条件表现与指标自评 <span class="tag purple">评估方法</span></h2>
 <div class="small">财富/制度层不仅是指标展示，也是评估策略与因子的维度：<b>① 收益分布/广度</b>（谁贡献了收益）、<b>② 条件表现</b>（在什么市场结构下有效）、<b>③ 指标自身有效性</b>（作为候选状态指标有无稳定预测力）。这不是新增 alpha；若要把状态指标用于择时，仍须通过滞后、预注册、增量、成本与独立留出。</div>
@@ -476,6 +504,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
         factor_rows=factor_rows, factor_rows_amt=factor_rows_amt, strategy_state_rows=strategy_state_rows,
         indicator_rows=indicator_rows, indicator_all=indicator_all, high_6m_n=high_6m_n,
         breadth_rows=breadth_rows, event_data=event_data, lead=lead, context_rows=context_rows, n_months=len(monthly),
+        spectral=spectral, spectral_rows=spectral_rows,
         verdict_html=verdict_html, inputs_by_layer=inputs_by_layer, status=status,
         now=datetime.now().strftime("%Y-%m-%d %H:%M"),
     )
@@ -484,9 +513,11 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 
 def render(out_dir: Path = OUT, dashboard_path: Path = DASHBOARD) -> str:
     monthly, breadth, industry, context, factor_state, strategy_state, indicator_ic = _load_frames(out_dir)
+    spectral_path = out_dir / "spectral_summary.json"
+    spectral = json.loads(spectral_path.read_text(encoding="utf-8")) if spectral_path.exists() else {}
     status_path = out_dir / "layer_status.json"
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else layer_status(ROOT)
-    html = render_page(monthly, breadth, industry, context, status, factor_state, strategy_state, indicator_ic)
+    html = render_page(monthly, breadth, industry, context, status, factor_state, strategy_state, indicator_ic, spectral=spectral)
     out = Path(dashboard_path)
     out.write_text(html, encoding="utf-8", newline="\n")
     return str(out)
@@ -497,10 +528,12 @@ def refresh() -> Path:
     from .context import build_strategy_context
     from .industry import collect, write_outputs
     from .indicator_eval import build_indicator_eval
+    from .cycles import build_spectral
     data = collect()
     write_outputs(data)
     build_strategy_context()
     build_indicator_eval()
+    build_spectral()
     write_status(ROOT)
     p = render()
     try:
