@@ -140,6 +140,15 @@
 - **自动任务**：`scripts/daily_refresh.ps1`、`scripts/register_daily_refresh.ps1`；已注册工作日 17:30 收盘任务 + 每日 08:30 补漏；幂等，已是最新日期则跳过；
 - **状态**：`reports/data_freshness.json` 记录目标日与各存储最新日；`logs/daily_refresh.log` 记录每一步；详见 `docs/数据补全与自动刷新.md`。
 
+### 复合强化策略 v4（分层重建，2027-01-01）
+
+旧 GQ/TCN v2/v4/旧因子复合已被 TTM/Alpha183 审计和严格公告日重建推翻；按“整体感知、层次感知”和**年度/季度变化**重新建立分层复合策略（`quantlab/pipeline/composite_enhance_v4.py`）：
+
+- **层次**：L0 制度/供给/长期资本背景（G/H 数据缺失，不编造信号）→ L1 A 层市场状态（HS300 趋势 + 全 A breadth20）→ L2 五大家族（value/quality_growth/low_risk/trend_reversal/liquidity）各选最优因子、状态条件化、BH-FDR → L3 top300 float_mcap 大盘代理池、top50、市值加权、单票≤5%/行业≤20% → L4 F 成本 7.5/12.5bp + 2×压力 → L5 2023 验证/2024–2026 后验/6 变体 trial/DSR。
+- **三种节奏**：年度选因子+年度调仓、**年度选因子+季度调仓（主候选）**、季度选因子+季度调仓；各自有 base 与 enhanced（风险暴露 1.0/0.75/0.5）两版。
+- **主候选结果**：`annual_update_quarterly/base` 2023Q1–2026Q4 累计 **+32.52%**、年化 7.29%、Sharpe 0.62、MDD −7.34%；同期 HS300 +2.95%、同池 top300 等权 +8.97%；季均超额相对 HS300 +1.37%（t=0.83，区块重抽 p=0.344），相对池 +1.01%（t=0.58）；2023 验证 +2.15% vs HS300 −11.38%，2026 −6.25%。
+- **结论**：框架已系统化并优于旧失败复合，但**不显著、无干净 OOS、2024 贡献大、多个家族方向为负向训练结果**；不进白名单、不改生产。完整口径、缺口与下一步见 `docs/复合强化策略_v4_系统重建.md`，结果文件 `reports/composite_enhance_v4.json`、`reports/composite_enhance_v4_trades.csv`、`reports/composite_enhance_v4_selections.csv`；因子页/标准台已接入。
+
 ## 目录结构
 
 ```text

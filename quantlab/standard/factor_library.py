@@ -32,6 +32,7 @@ def render() -> str:
     ic_audit = _load("factor_ic_audit_v1.json") or {}
     final_sel = _load("factor_final_selection_v1.json") or {}
     composite = _load("factor_composite_v1.json") or {}
+    v4 = _load("composite_enhance_v4.json") or {}
     fe = _load("factor_eval_example.json") or []
     fe2 = _load("factor_eval_ttmfix_example.json") or []
     factors = reg.get("factors", [])
@@ -102,6 +103,11 @@ def render() -> str:
 <tr><td>2024–2026（已污染）</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.total_net or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.total_hs or 0)*100) }}%</td><td class="num">{{ composite.posthoc_2024_2026.ir_hs }}</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.mdd or 0)*100) }}%</td></tr>
 <tr><td>全部</td><td class="num bad">{{ '%.2f'|format((composite.all_2023_2026.total_net or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((composite.all_2023_2026.total_hs or 0)*100) }}%</td><td class="num">{{ composite.all_2023_2026.ir_hs }}</td><td class="num">{{ '%.2f'|format((composite.all_2023_2026.mdd or 0)*100) }}%</td></tr></table>
 <div class="small" style="margin-top:5px">组合仍失败：因子IC强 ≠ 可交易；换手{{ '%.0f'|format((composite.all_2023_2026.avg_turnover or 0)*100) }}%、成本{{ '%.2f'|format((composite.all_2023_2026.total_cost or 0)*100) }}%。</div>{% endif %}</div></div></div>{% endif %}
+{% if v4 %}<div class="card"><h2>1.6 · 复合强化策略 v4（分层 · 年度/季度更新） <span class="tag">research only · 非白名单</span></h2>
+<div class="small"><b>整体/层次感知：</b>L1 市场状态（HS300趋势+全A breadth20）→ L2 五大家族（value / quality_growth / low_risk / trend_reversal / liquidity）各取最优因子、状态条件化、BH-FDR → L3 top300 float_mcap 大盘代理池、top50、市值加权、单票≤5%、行业≤20% → L4 F 成本 7.5/12.5bp；G/H/C/D 数据缺口明确不编造信号。参考报告 <a href="../docs/复合强化策略_v4_系统重建.md">复合强化策略 v4</a>；数据 <a href="composite_enhance_v4.json">JSON</a>、<a href="composite_enhance_v4_trades.csv">trades</a>、<a href="composite_enhance_v4_selections.csv">selections</a>。</div>
+<table style="margin-top:8px"><tr><th>模式</th><th class="num">期数</th><th class="num">累计净</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">MDD</th><th class="num">相对HS300/期</th><th class="num">相对池/期</th><th class="num">重抽p HS</th><th class="num">2×成本累计</th></tr>
+{% for name,v in v4.variants.items() %}{% set a=v.get('all',{}) %}<tr><td><b>{{name}}</b></td><td class="num">{{a.get('periods','—')}}</td><td class="num">{{ '%.2f'|format((a.get('total') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((a.get('cagr') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format(a.get('sharpe') or 0) }}</td><td class="num">{{ '%.2f'|format((a.get('mdd') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((a.get('excess_hs_mean') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((a.get('excess_pool_mean') or 0)*100) }}%</td><td class="num">{{ '%.3f'|format(v.get('boot_p_excess_hs')) if v.get('boot_p_excess_hs') is not none else '—' }}</td><td class="num">{{ '%.2f'|format((v.get('cost_stress2_all',{}).get('total') or 0)*100) }}%</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px"><b>主候选：</b>annual_update_quarterly/base：2023Q1–2026Q4 累计 +32.52%、年化 7.29%、Sharpe 0.62、MDD −7.34%；HS300 +2.95%、同池 top300 等权 +8.97%；相对 HS300 季均超额 +1.37%（t=0.83，boot p=0.344），相对池 +1.01%（t=0.58）。<b>不显著、无干净 OOS、2024 贡献大、部分家族方向为负向训练结果；白名单 active 仍=0，不进生产。</b> enhanced 版本回撤更低（−5.70%）但收益下降。</div></div>{% endif %}
 <div class="card"><h2>2 · 因子注册表（可搜索/筛选） <span class="tag">154条</span></h2>
 <div class="controls"><input id="fq" placeholder="搜索因子ID/备注/家族..." autocomplete="off"><select id="fstatus"><option value="">全部状态</option>{% for st,n in status_counts.items() %}<option value="{{st}}">{{ (status_labels.get(st) or st) }}（{{n}}）</option>{% endfor %}</select><select id="fsource"><option value="">全部来源</option>{% for src,n in source_counts.items() %}<option value="{{src}}">{{src}}（{{n}}）</option>{% endfor %}</select><span id="fcount" class="small" style="align-self:center"></span></div>
 <div class="tablewrap"><table id="ftable"><thead><tr><th>因子</th><th>来源</th><th>家族</th><th>状态</th><th>审计</th><th>baseline</th><th>方向</th><th class="num">全样本IC（v2 / v1参考）</th><th class="num">t</th><th>备注</th></tr></thead><tbody>
@@ -114,7 +120,7 @@ def render() -> str:
 const q=document.getElementById('fq'), st=document.getElementById('fstatus'), sc=document.getElementById('fsource'), rows=[...document.querySelectorAll('#ftable tbody tr')], cnt=document.getElementById('fcount');
 function apply(){const v=(q.value||'').toLowerCase(),s=st.value,c=sc.value;let n=0;rows.forEach(r=>{const ok=(!v||r.dataset.search.includes(v))&&(!s||r.dataset.status===s)&&(!c||r.dataset.source===c);r.style.display=ok?'':'none';if(ok)n++;});cnt.textContent=n+' / '+rows.length+' 条';}
 q.addEventListener('input',apply);st.addEventListener('change',apply);sc.addEventListener('change',apply);apply();
-</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ic_audit=ic_audit, final_sel=final_sel, composite=composite, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
+</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ic_audit=ic_audit, final_sel=final_sel, composite=composite, v4=v4, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
     out = REPORTS / "factors.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "library"); return str(out)
 
 

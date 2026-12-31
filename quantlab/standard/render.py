@@ -31,6 +31,7 @@ def render() -> str:
     dq = _load("data_quality_gate.json") or {}
     demo = _load("risk_optimizer_demo.json") or {}
     wf = _load("walkforward_linear_riskopt_v1.json") or {}
+    v4 = _load("composite_enhance_v4.json") or {}
     fe = _load("factor_eval_example.json") or []
     fe2 = _load("factor_eval_ttmfix_example.json") or []
     inv = _load("stack_inventory.json") or {}
@@ -58,7 +59,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:7px 8px;b
 .chips span{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;font-size:11px;color:var(--mut)}ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}
 </style></head><body><div class="wrap">
 <div class="top"><div><h1>量化标准研究台</h1><div class="sub">Standard Research Console · canonical stack · 仅研究，不构成投资建议</div></div><div class="nav"><a href="dashboard.html">← 主仪表盘</a><a href="library.html">旧因子库</a><a class="on" href="standard.html">标准研究台</a></div></div>
-<div class="banner">审计状态：v3 因 <b>Alpha183 全样本前视</b>作废；v2 旧 +86.59% 因 <b>fullA_v1 TTM 前视</b>（Q1–Q3 用当年年报）作废。当前数据为 <b>fullA_v2</b>；新基线 v2 TTM-fixed OOS +47.89%/IR0.23，<b>不显著</b>；尚无已验证策略。2024–2026 已被反复观察，不可当干净 OOS。详见 docs/。</div>
+<div class="banner">审计状态：v3 因 <b>Alpha183 全样本前视</b>作废；v2 旧 +86.59% 因 <b>fullA_v1 TTM 前视</b>（Q1–Q3 用当年年报）作废。当前数据为 <b>fullA_v2</b>（2027-01-01 严格公告日重建）；尚无已验证策略。2024–2026 已被反复观察，不可当干净 OOS。2027-01-01 新增 <b>复合强化 v4</b> 分层重建（年度/季度），见下方第 5 节；它仍是<b>研究候选、不显著、不进白名单</b>。</div>
 <div class="grid">
 <div class="kpi"><div class="k">DATA VERSION</div><div class="v">fullA_v2</div><div class="s">TTM fixed · 2019–2026</div></div>
 <div class="kpi"><div class="k">数据质量门禁</div><div class="v {{ 'good' if dq.get('ok') else 'bad' }}">{{ 'PASS' if dq.get('ok') else 'FAIL' }}</div><div class="s">TTM / 覆盖断崖 / float_mcap</div></div>
@@ -99,15 +100,21 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:7px 8px;b
 </table><div class="small" style="margin-top:6px">SLSQP成功率 {{ '%.0f'|format((wf.solver_success_rate or 0)*100) }}%；EW top30 gross {{ '%.2f'|format((wf.ew_top30_gross.total_net_gross or 0)*100) }}%；换手 {{ '%.1f'|format((allr.avg_turnover or 0)*100) }}%；成本 {{ '%.2f'|format((allr.total_cost or 0)*100) }}%。</div></div></div>
 <div class="small" style="margin-top:8px">结论：流程跑通、优化器100%收敛，但 alpha 弱/风险代理/执行简化 → 策略失败；不构成有效策略，不能引用为业绩。</div></div>
 
-<div class="card"><h2>5 · 还缺什么（P0）</h2><ul>
+{% if v4 %}<div class="card"><h2>5 · 复合强化策略 v4：整体感知 · 层次感知 · 年度/季度变化 <span class="tag">研究候选 · 非白名单</span></h2>
+<div class="small"><b>L1</b> 市场状态（HS300趋势+全A breadth20）→ <b>L2</b> 五大家族各取最优因子、状态条件化、BH-FDR → <b>L3</b> top300 float_mcap 大盘代理池、top50、市值加权、单票≤5%、行业≤20% → <b>L4</b> 7.5/12.5bp+2×成本压力 → <b>L5</b> 2023验证/2024–2026后验/6变体 trial/区块重抽。G/H/C/D 数据缺口明确不编造信号。详见 <a href="../docs/复合强化策略_v4_系统重建.md">复合强化策略 v4</a>（<a href="composite_enhance_v4.json">JSON</a> · <a href="composite_enhance_v4_trades.csv">trades</a> · <a href="composite_enhance_v4_selections.csv">selections</a> · <a href="factors.html">因子页</a>）。</div>
+<table style="margin-top:8px"><tr><th>模式</th><th class="num">期数</th><th class="num">累计净</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">MDD</th><th class="num">相对HS300/期</th><th class="num">相对池/期</th><th class="num">重抽p HS</th><th class="num">2×成本累计</th></tr>
+{% for name,v in v4.variants.items() %}{% set a=v.get('all',{}) %}<tr><td><b>{{name}}</b></td><td class="num">{{a.get('periods','—')}}</td><td class="num">{{ '%.2f'|format((a.get('total') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((a.get('cagr') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format(a.get('sharpe') or 0) }}</td><td class="num">{{ '%.2f'|format((a.get('mdd') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((a.get('excess_hs_mean') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((a.get('excess_pool_mean') or 0)*100) }}%</td><td class="num">{{ '%.3f'|format(v.get('boot_p_excess_hs')) if v.get('boot_p_excess_hs') is not none else '—' }}</td><td class="num">{{ '%.2f'|format((v.get('cost_stress2_all',{}).get('total') or 0)*100) }}%</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px"><b>主候选 annual_update_quarterly/base：</b>2023Q1–2026Q4 累计 +32.52%、年化 7.29%、Sharpe 0.62、MDD −7.34%；同期 HS300 +2.95%、同池 top300 等权 +8.97%；相对 HS300 季均超额 +1.37%（t=0.83，block boot p=0.344），相对池 +1.01%（t=0.58）。<b>统计不显著、无干净 OOS、2024 贡献大、部分家族方向为负向训练结果；不进白名单。</b> enhanced 版 MDD −5.70%，但收益/显著性下降。旧 v1–v3 复合失败记录仅作审计保留。</div></div>{% endif %}
+
+<div class="card"><h2>6 · 还缺什么（P0）</h2><ul>
 <li><b>数据</b>：PIT历史行业、beta、退市/ST/停牌/涨跌停、股息/支付率、应计/资产增速/SUE、2019前历史；float_mcap为turn反推代理</li>
 <li><b>因子</b>：109用户因子逐个截断重算→白名单；注册表IC仍是v1旧值，需fullA_v2重算</li>
 <li><b>优化器</b>：SLSQP已100%成功，但未换cvxpy/skfolio/Riskfolio-Lib凸优化</li>
 <li><b>执行</b>：冲击/容量/涨跌停/停牌/T+1精确撮合、归因</li>
 <li><b>验证</b>：干净OOS（2027+或paper）；2024–2026已被污染；无trial registry/多重检验</li>
 <li><b>工程</b>：未真正接入开源栈（仅按结构仿写）；CI未配置</li></ul></div>
-<div class="small" style="margin-top:14px">生成时间 {{ now }} · <a href="wealth.html">财富结构与制度风险评价台</a> · <a href="data_freshness.json">数据新鲜度</a> · <a href="../docs/软件栈标准化_v1.md">软件栈标准</a> · <a href="../docs/量化库标准化_v1.md">因子库标准</a> · <a href="../docs/TTM前视审计_2026-12-24.md">TTM审计</a> · <a href="../docs/TCN_v3_audit_v1.md">v3审计</a> · <a href="data_quality_gate.json">data_quality_gate.json</a> · <a href="walkforward_linear_riskopt_v1.json">walkforward JSON</a></div>
-</div></body></html>""").render(reg=reg, wl=wl, dq=dq, demo=demo, wf=wf, fe=fe, fe2=fe2, inv=inv, factors=factors, val=val, post=post, allr=allr, opt=opt, init=init, topw=topw, trades=trades, now=datetime.now().strftime("%Y-%m-%d %H:%M"), _curve_svg=_curve_svg)
+<div class="small" style="margin-top:14px">生成时间 {{ now }} · <a href="wealth.html">财富结构与制度风险评价台</a> · <a href="data_freshness.json">数据新鲜度</a> · <a href="../docs/复合强化策略_v4_系统重建.md">复合强化策略 v4</a> · <a href="../docs/软件栈标准化_v1.md">软件栈标准</a> · <a href="../docs/量化库标准化_v1.md">因子库标准</a> · <a href="../docs/TTM前视审计_2026-12-24.md">TTM审计</a> · <a href="../docs/TCN_v3_audit_v1.md">v3审计</a> · <a href="data_quality_gate.json">data_quality_gate.json</a> · <a href="walkforward_linear_riskopt_v1.json">walkforward JSON</a></div>
+</div></body></html>""").render(reg=reg, wl=wl, dq=dq, demo=demo, wf=wf, v4=v4, fe=fe, fe2=fe2, inv=inv, factors=factors, val=val, post=post, allr=allr, opt=opt, init=init, topw=topw, trades=trades, now=datetime.now().strftime("%Y-%m-%d %H:%M"), _curve_svg=_curve_svg)
     out = REPORTS / "standard.html"; out.write_text(html, encoding="utf-8", newline="\n"); return str(out)
 
 
