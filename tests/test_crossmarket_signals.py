@@ -30,7 +30,7 @@ def market(folder):
 
 class SignalTests(unittest.TestCase):
     def test_no_knowledge_of_today_close_or_execution(self):
-        with TemporaryDirectory() as temp:
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
             m = market(temp)
             cols = slice(0, 4)
             times = np.array([360])
@@ -45,7 +45,7 @@ class SignalTests(unittest.TestCase):
             self.assertFalse(baseline.blocked.any())
 
     def test_ex_rights_and_missing_fill(self):
-        with TemporaryDirectory() as temp:
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
             m = market(temp)
             m.factor[320:] = 2.
             for name in ("close", "p1000", "p1010"):

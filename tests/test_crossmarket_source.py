@@ -27,7 +27,7 @@ class CrossSourceTests(unittest.TestCase):
         np.testing.assert_array_equal(estimated, [False, True, False])
 
     def test_snapshot_integrity_and_missing_state(self):
-        with TemporaryDirectory() as temp:
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
             days = pd.bdate_range("2024-01-01", periods=7)
             names = pd.Index(["SH600001", "SZ000001"])
             m = Market(temp, "w+", days, names)
@@ -46,7 +46,7 @@ class CrossSourceTests(unittest.TestCase):
                 restored.verify()
 
     def test_formation_does_not_exclude_unobserved_later_prices(self):
-        with TemporaryDirectory() as temp:
+        with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
             names = pd.Index([f"BJ{920000+i}" for i in range(40)])
             m = Market(temp, "w+", pd.bdate_range("2024-01-01", periods=2), names)
             m.p935[:] = m.p1010[:] = m.p1430[:] = 10.
