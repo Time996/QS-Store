@@ -380,15 +380,21 @@ def collect(
         industry = industry.merge(industry_returns, on=["ym", "industry"], how="left")
 
         daily = con.execute("""
+            WITH d10 AS (
+                SELECT *, row_number() OVER (PARTITION BY date ORDER BY prev_fm DESC, code) AS rk
+                FROM d WHERE pctChg IS NOT NULL AND prev_fm > 0
+            )
             SELECT date,
-                   count(*) FILTER (WHERE pctChg IS NOT NULL AND prev_fm > 0) AS n,
-                   sum(prev_fm * (pctChg / 100.0)) FILTER (WHERE pctChg IS NOT NULL AND prev_fm > 0)
-                     / nullif(sum(prev_fm) FILTER (WHERE pctChg IS NOT NULL AND prev_fm > 0), 0) AS cw,
-                   avg(pctChg / 100.0) FILTER (WHERE pctChg IS NOT NULL AND prev_fm > 0) AS ew,
-                   median(pctChg / 100.0) FILTER (WHERE pctChg IS NOT NULL AND prev_fm > 0) AS median_ret,
-                   avg(CASE WHEN pctChg > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE pctChg IS NOT NULL AND prev_fm > 0) AS up_ratio
-            FROM d GROUP BY 1 ORDER BY 1
+                   count(*) AS n,
+                   sum(prev_fm * (pctChg / 100.0)) / nullif(sum(prev_fm), 0) AS cw,
+                   avg(pctChg / 100.0) AS ew,
+                   median(pctChg / 100.0) AS median_ret,
+                   avg(CASE WHEN pctChg > 0 THEN 1.0 ELSE 0.0 END) AS up_ratio,
+                   sum(CASE WHEN rk <= 10 THEN prev_fm * (pctChg / 100.0) ELSE 0 END)
+                     / nullif(sum(prev_fm), 0) AS top10_contrib
+            FROM d10 GROUP BY 1 ORDER BY 1
         """).df()
+        daily["top10_share"] = daily["top10_contrib"] / daily["cw"].where(daily["cw"] != 0)
         stock_monthly = con.execute("""
             SELECT substr(date, 1, 7) AS ym, code, industry,
                    exp(sum(ln(1 + pctChg / 100.0))) - 1 AS ret,
