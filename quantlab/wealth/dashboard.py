@@ -249,7 +249,7 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
         r["outcome_label"] = outcome_labels.get(r.get("outcome"), r.get("outcome"))
 
     readiness = status.get("readiness", {}).get("inputs", [])
-    inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D")}
+    inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D", "F")}
     state_rows = [
         {"name": "市值集中度 HHI_mcap", "value": latest["hhi_mcap"], "pct": latest["hhi_mcap_pct36"],
          "state": latest["hhi_mcap_state"], "d1": latest["hhi_mcap_d1"], "d3": latest["hhi_mcap_d3"],
@@ -387,10 +387,28 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 <div class="small" style="margin-top:6px">当前输入：{{ status.macro_policy.inputs_ready }} 就绪；M2/ETF 申赎/持有人数据缺失。输入清单：{{ inputs_by_layer.D|map(attribute='key')|join('、') }}。QS-Store 未找到既有 M2 研究。<a href="../docs/财富分布评价层.md">→ 框架</a></div>
 </div></div>
 
+<div class="card"><h2>F · 交易基础设施与市场公平 <span class="tag purple">新层 · 制度/微观结构</span> <span class="tag amber">本地无消息/时延数据</span></h2>
+<div class="two"><div>
+<h3>把三层问题分开</h3>
+<ul class="small"><li><b>技术公平：</b>主机托管、增值行情、券商通道、网关卡位/风控处理时延是否给部分参与者相对机会优势？2026 年“搬出机房 + 广域网最低 2ms”压缩了微秒级地理优势，但 <b>2ms 是最低线路时延，不是所有参与者端到端时延相同</b>。</li><li><b>制度公平：</b>高频做市、连续竞价、批次拍卖等国际惯例，是否适合以个人投资者为主的市场？公平不等于所有人能力相同，而是市场组织者不人为赋予不对称制度优势。</li><li><b>市场使命：</b>交易所应同时追求交易效率、普通投资者成本与市场信任，而不是只追求速度/成交量。</li></ul>
+<h3>量化、HFT 与交易所服务不能混为一谈</h3>
+<div class="small">基本面量化/多因子/统计套利/算法拆单 ≠ 高频做市（提供流动性、赚价差） ≠ 时延套利（靠速度差抢跑/捕获陈旧报价） ≠ 虚假申报/操纵（违法）。BIS WP 955（英国股票、message data）估计：时延套利约占有效买卖价差 <b>33%</b>、价格冲击 <b>31%</b>；消除后流动性成本约降 <b>17%</b>，全球股票市场约 <b>50 亿美元/年</b>。这些是英国市场估计，<b>不能直接套用到 A 股</b>。</div>
+<h3>2026 改革观察（外部/媒体，未入库）</h3>
+<div class="small">2024-10-08《证券市场程序化交易管理规定（试行）》施行；2025-07-07 沪深北交易所实施细则生效；2026 年上半年推动客户托管服务器搬离交易所机房、取消单一客户专属交易网关，7 月底关闭原有局域网交易线路、统一切换广域网；8 月媒体报道广域网交易/行情线路双向时延不得低于 2ms、全链路时延普遍增加约 2ms。上述为公开报道与用户提供线索，本地无交易所通知原文/完成度审计，不能据此确认全部机构已完成改造或公平性已改善。</div>
+</div><div>
+<h3>F 层输入契约（{{ inputs_by_layer.F|length }} 项）</h3>
+<table><tr><th>输入</th><th>状态</th><th>缺失列</th></tr>
+{% for r in inputs_by_layer.F %}<tr><td title="{{ r.desc }}">{{ r.key }}</td><td class="{{ 'good' if r.status == 'ready' else 'warn' }}">{{ r.status }}</td><td class="small">{{ r.missing_columns|join(', ') or '—' }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">当前输入就绪 <b>{{ status.market_fairness.inputs_ready }}</b>；本地只有有限的十档/单股逐笔历史，缺全市场订单消息（含失败/撤单）、端到端路由时延、交易所接入/费用/托管、零售执行成本与改革事件数据，<b>不能计算时延套利占比，也不能把 BIS 结果当成 A 股结论</b>。</div>
+<h3>要证明“公平性改善”，至少看</h3>
+<ul class="small"><li><b>相对时延分布：</b>不同参与者/路线/订单类型的端到端 p50/p90/p99，而不只是 WAN 最低 2ms；</li><li><b>普通投资者成本：</b>零售/小单的有效价差、价格冲击、成交率是否下降；</li><li><b>市场质量：</b>深度、价差、波动、价格发现与做市供给是否未被破坏；</li><li><b>订单消息层：</b>时延套利占比、失败尝试/撤单/成交比、报价寿命；</li><li><b>因果识别：</b>改革公告/执行前后的事件研究、处理/控制组、前趋势与持续性、独立数据。</li></ul>
+<div class="links"><a href="../docs/交易公平与市场微观结构评价.md">→ 交易公平与微观结构备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">→ 文献依据</a></div>
+</div></div></div>
+
 <div class="card"><h2>参考架构与前沿文献 <span class="tag">方法依据</span></h2>
 <div class="three small">
 <div><b>系统架构</b><ul><li><a href="https://arxiv.org/abs/2009.11189">Qlib: An AI-oriented Quantitative Investment Platform</a>（Data/Model/Portfolio/Execution 分层；评价与执行分离）</li><li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/overview-of-the-global-investment-performance-standards">CFA Institute GIPS</a>：TWR 与管理业绩、MWR 与投资者体验并列</li></ul></div>
-<div><b>市场结构与制度风险</b><ul><li>Zaremba et al. (2021), <i>Herding for profits: Market breadth and the cross-section of global equity returns</i>, Economic Modelling</li><li>Hail &amp; Leuz (2006), <i>International differences in the cost of equity capital</i>, JAR</li><li>Jackson &amp; Roe (2009), <i>Public and private enforcement of securities laws</i>, JFE</li><li>Pástor &amp; Veronesi (2013), <i>Political uncertainty and risk premia</i>, JFE</li></ul></div>
+<div><b>市场结构与制度风险</b><ul><li>Zaremba et al. (2021), <i>Herding for profits: Market breadth and the cross-section of global equity returns</i>, Economic Modelling</li><li>Hail &amp; Leuz (2006), <i>International differences in the cost of equity capital</i>, JAR</li><li>Jackson &amp; Roe (2009), <i>Public and private enforcement of securities laws</i>, JFE</li><li>Pástor &amp; Veronesi (2013), <i>Political uncertainty and risk premia</i>, JFE</li><li>Aquilina, Budish &amp; O'Neill (2022), <i>Quantifying the High-Frequency Trading "Arms Race"</i>, QJE；Budish, Cramton &amp; Shim (2015), <i>Frequent Batch Auctions</i>, QJE</li></ul></div>
 <div><b>投资者与财富分布</b><ul><li>An, Lou &amp; Shi (2022), <i>Wealth redistribution in bubbles and crashes</i>, JME（中国账户数据）</li><li>Barber, Lee, Liu &amp; Odean (2009), <i>Just How Much Do Individual Investors Lose by Trading?</i>, RFS</li><li>Hou &amp; Robinson (2006), <i>Industry concentration and average stock returns</i>, JF；Moskowitz &amp; Grinblatt (1999), <i>Do Industries Explain Momentum?</i>, JF</li></ul></div>
 </div>
 <div class="small" style="margin-top:8px">完整引用、DOI、每篇文献对应的层与设计含义见 <a href="../docs/财富与制度风险_文献与架构参考.md">文献与架构参考</a>。</div>

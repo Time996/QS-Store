@@ -68,6 +68,32 @@ WEALTH_INPUTS = {
         "columns": ["date", "m2"],
         "unit": "CNY (or index level, documented)", "desc": "M2 / social financing and resident asset data",
     },
+    "order_messages": {
+        "layer": "F", "path": "data_lake/wealth/order_messages.parquet",
+        "columns": ["date", "time", "code", "event_type", "order_id", "participant_id", "price", "volume", "latency_ms"],
+        "unit": "time/timestamp; event_type includes new/cancel/trade and failed attempts",
+        "desc": "Order-level message data including failed attempts/cancels; required for latency-arbitrage measurement",
+    },
+    "route_latency": {
+        "layer": "F", "path": "data_lake/wealth/route_latency.parquet",
+        "columns": ["date", "participant", "route", "venue", "p50_ms", "p90_ms", "p99_ms", "n"],
+        "unit": "milliseconds", "desc": "End-to-end latency distribution by participant/route; not just WAN minimum",
+    },
+    "exchange_access": {
+        "layer": "F", "path": "data_lake/wealth/exchange_access.parquet",
+        "columns": ["date", "service", "participant", "fee_bps", "latency_floor_ms", "colocation"],
+        "unit": "bps / ms / bool", "desc": "Exchange colocation, exclusive gateways, value-added data and fees",
+    },
+    "retail_execution": {
+        "layer": "F", "path": "data_lake/wealth/retail_execution.parquet",
+        "columns": ["date", "code", "order_size", "effective_spread_bps", "price_impact_bps", "fill_rate"],
+        "unit": "bps / ratio", "desc": "Ordinary-investor execution costs, ideally by account size/order size",
+    },
+    "reform_events": {
+        "layer": "F", "path": "data_lake/wealth/reform_events.parquet",
+        "columns": ["date", "event_type", "source", "status", "description"],
+        "unit": "date / source / status", "desc": "2024-2026 program-trading and colocation/network reforms; distinguish official vs media",
+    },
 }
 
 
@@ -102,7 +128,7 @@ def data_readiness(root: Path = ROOT, inputs: dict | None = None) -> dict:
                     row["error"] = str(e)[:160]
         rows.append(row)
     by_layer = {}
-    for layer in ("B", "C", "D"):
+    for layer in ("B", "C", "D", "F"):
         part = [r for r in rows if r["layer"] == layer]
         ready = [r for r in part if r["status"] == "ready"]
         by_layer[layer] = {"ready": len(ready), "total": len(part),
@@ -135,6 +161,7 @@ def layer_status(root: Path = ROOT) -> dict:
     b_ready = readiness["by_layer"]["B"]["ready"]
     c_ready = readiness["by_layer"]["C"]["ready"]
     d_ready = readiness["by_layer"]["D"]["ready"]
+    f_ready = readiness["by_layer"]["F"]["ready"]
     return {
         "schema": "wealth_layer_status_v1",
         "asof": latest.get("date") if latest else None,
@@ -164,6 +191,15 @@ def layer_status(root: Path = ROOT) -> dict:
             "status": "design_only" if d_ready == 0 else ("partial" if readiness["by_layer"]["D"]["status"] != "ready" else "ready"),
             "layer": "D", "tools": [], "inputs_ready": f"{d_ready}/{readiness['by_layer']['D']['total']}",
             "alpha_status": "macro_event_policy_only",
+        },
+        "market_fairness": {
+            "status": "tools_ready_data_missing" if f_ready == 0 else ("partial" if readiness["by_layer"]["F"]["status"] != "ready" else "ready"),
+            "layer": "F",
+            "tools": ["fairness.quoted_spread_bps", "fairness.effective_spread_bps", "fairness.price_impact_bps",
+                      "fairness.cancel_to_trade_ratio", "fairness.latency_percentiles", "fairness.latency_gap_ms"],
+            "inputs_ready": f"{f_ready}/{readiness['by_layer']['F']['total']}",
+            "verdict": "2024–2026 程序化交易与 2026 主机托管/广域网调整已有规则/媒体报道；本地无消息级、端到端时延与零售执行数据，无法确认公平性已改善或时延套利占比下降。",
+            "alpha_status": "market_quality_policy_only",
         },
         "readiness": readiness,
         "governance": {

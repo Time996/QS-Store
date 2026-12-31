@@ -36,11 +36,22 @@ python -X utf8 -m quantlab.wealth
 | `etf_flows.parquet` | D | `date, code, shares, nav, flow` | 宽基 ETF 份额/流量；持有人结构另表 |
 | `m2.parquet` | D | `date, m2` | M2/社融/居民资产；需记录单位与口径 |
 
+### F 层：交易公平 / 微观结构
+
+| 文件 | 层 | 必需列 | 说明 |
+|---|---|---|---|
+| `order_messages.parquet` | F | `date, time, code, event_type, order_id, participant_id, price, volume, latency_ms` | 订单消息（含失败下单/撤单、成交）；时延套利测量必需；普通十档不够 |
+| `route_latency.parquet` | F | `date, participant, route, venue, p50_ms, p90_ms, p99_ms, n` | 端到端时延分布（按参与者/路线），不是只有 WAN 最低时延 |
+| `exchange_access.parquet` | F | `date, service, participant, fee_bps, latency_floor_ms, colocation` | 交易所托管、专线/专属网关、Level-2/增值行情、收费/返佣 |
+| `retail_execution.parquet` | F | `date, code, order_size, effective_spread_bps, price_impact_bps, fill_rate` | 普通投资者/按订单规模分层的执行成本 |
+| `reform_events.parquet` | F | `date, event_type, source, status, description` | 2024–2026 程序化交易、托管/网络改革；区分官方文件与媒体报道 |
+
 ## 强制口径
 
 - ERP：用全收益与同期无风险利率；`E/P − rf` 只是代理，不是纯 ERP；不能把股债利差叫“制度性风险溢价”。
 - 制度性风险：规则变化、实际执行、市场定价分开；A-H、中美匹配、事件研究、暴露公司定价是多维证据，单一指标不能定论。
 - 投资者收益：TWR 用于管理业绩，MWR/IRR 用于投资者真实现金流体验，两者并列；不得用个股收益中位数代替账户收益中位数。
+- 交易公平：区分量化、高频做市、时延套利与违法操纵；2ms 是线路最低时延，不是端到端相等；样本、来源、完成状态和反事实设计必须写清；BIS 英国估计不能直接当 A 股结论。
 - 所有外部数据必须记录来源、抓取日期、复权/汇率/单位、样本与偏差；未来修订数据不得用于历史 PIT 回测。
 
 完整设计见 `docs/财富分布评价层.md`、`docs/制度性风险溢价与股债利差.md`、`docs/财富与制度风险_文献与架构参考.md`。

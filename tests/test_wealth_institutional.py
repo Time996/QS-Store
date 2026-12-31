@@ -27,8 +27,9 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(st["market_structure"]["status"], "implemented")
             self.assertEqual(st["erp_institutional"]["status"], "tools_ready_data_missing")
             self.assertEqual(st["investor_returns"]["status"], "tools_ready_data_missing")
+            self.assertEqual(st["market_fairness"]["status"], "tools_ready_data_missing")
             self.assertFalse(st["governance"]["alpha_layer"])
-            self.assertEqual(len(st["readiness"]["inputs"]), 10)
+            self.assertEqual(len(st["readiness"]["inputs"]), 15)
 
     def test_ready_inputs_detected(self):
         with tempfile.TemporaryDirectory() as td:
