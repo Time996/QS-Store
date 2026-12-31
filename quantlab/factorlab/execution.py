@@ -273,17 +273,19 @@ def simulate_open(price: dict, panel: pd.DataFrame, factor: str,
 
 
 def _stats(nav: pd.Series, monthly: bool = False) -> dict:
-    x = nav.astype(float)
+    # A portfolio starts with one unit of capital before the first session.
+    # Prepend 1.0 so the first day's PnL and initial trading cost are included.
+    x = pd.concat([pd.Series([1.0]), nav.astype(float).reset_index(drop=True)], ignore_index=True)
     if len(x) < 2:
         return {}
     r = x.pct_change().dropna()
-    ann = (x.iloc[-1] / x.iloc[0]) ** (12.0 / len(r) if monthly else 252.0 / len(r)) - 1.0
+    ann = x.iloc[-1] ** (12.0 / len(r) if monthly else 252.0 / len(r)) - 1.0
     vol = r.std(ddof=1) * np.sqrt(12.0 if monthly else 252.0)
     sharpe = ((r.mean() - 0.015 / (12.0 if monthly else 252.0)) / r.std(ddof=1)
               * np.sqrt(12.0 if monthly else 252.0)) if r.std(ddof=1) > 0 else np.nan
     peak = x.cummax()
     return dict(periods=len(r), annual=float(ann), vol=float(vol), sharpe=float(sharpe),
-                mdd=float((x / peak - 1).min()), total=float(x.iloc[-1] / x.iloc[0] - 1))
+                mdd=float((x / peak - 1).min()), total=float(x.iloc[-1] - 1))
 
 
 def markdown(results: dict, bench: pd.DataFrame) -> str:
