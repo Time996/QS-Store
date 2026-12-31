@@ -124,6 +124,7 @@
 - **B 层**：`quantlab/wealth/erp.py` 提供 `E/P−rf`、E/P 价格/盈利精确桥接、已实现 ERP 工具；`quantlab/wealth/institutional.py` 提供 A-H 溢价工具；**当前缺 10Y 国债/全收益/PIT-TTM/A-H/执法数据，ERP 与制度风险溢价不报数值**；
 - **C 层**：`quantlab/wealth/investor.py` 提供 TWR、MWR（XIRR）、behavior gap、收益分布；**账户/申赎数据未入库，未报投资者收益中位数**；
 - **D 层**：M2、ETF/平准、居民资产属于独立宏观/政策层，等数据；
+- **F 层**：交易基础设施/公平性（托管、接入、增值行情、券商通道、零售执行成本、时延套利、制度使命）；工具 `quantlab/wealth/fairness.py` 与数据契约已接入，本地无消息级/时延数据，不报时延套利占比；
 - **治理/复跑**：`python -X utf8 -m quantlab.wealth`；`python -X utf8 -m quantlab.standard site` 会重建该页并纳入全局导航；`reports/wealth/layer_status.json` 记录输入契约与缺口；`reports/wealth/INDUSTRY_CONCENTRATION.md` 是 A 层完整报告；
 - **文献/架构参考**：`docs/财富与制度风险_文献与架构参考.md`（Qlib、GIPS、市场广度/集中度、法律制度与权益成本、A-H、财富再分配等）。
 
