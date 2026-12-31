@@ -274,6 +274,10 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
         "indicator_boot_sig": len(boot_sig),
         "high_6m_n": high_6m_n,
         "ic_sig_n": len(ic_sig_rows), "boot_sig_n": len(boot_sig_rows),
+        "ind_first_ym": str(monthly["ym"].iloc[0]) if len(monthly) else "—",
+        "ind_cov_min": float(pd.to_numeric(monthly["coverage"], errors="coerce").min()) if "coverage" in monthly else None,
+        "ind_cov_max": float(pd.to_numeric(monthly["coverage"], errors="coerce").max()) if "coverage" in monthly else None,
+        "ind_fallback_max": float(pd.to_numeric(monthly["fallback_share"], errors="coerce").max()) if "fallback_share" in monthly else None,
     }
     template = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>财富结构与制度风险评价台 · Wealth & Institutional Evaluation</title>
@@ -314,7 +318,8 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 </table>
 <div class="small" style="margin-top:6px">“翻转”：high 且 3 月变化为负=预警；再要求 1 月同向=确认。当前两者均为 high，但都不满足预警/确认条件。</div>
 <div style="margin-top:8px">{{ chart|safe }}</div>
-<div class="small">图：2019-04 至 2026-12 行业市值集中度（蓝）与 20 日成交集中度（黄虚线）。绝对 HHI 受上市数量/行业结构影响，比较用滚动分位。</div>
+<div class="small">图：{{ k.ind_first_ym }} 至 {{ k.latest_ym }} 行业市值集中度（蓝）与 20 日成交集中度（黄虚线）。绝对 HHI 受上市数量/行业结构影响，比较用滚动分位。</div>
+{% if k.ind_cov_min is not none %}<div class="small" style="margin-top:4px"><b>行业口径（2027-01-01 修复）：</b>静态最新行业近似——每只股票取最新可得的 PIT 行业（128 类），2 只无 PIT 行业的新代码用 Baostock/证监会快照补；历史分类变更不回溯。{{ k.n_months }} 个月映射覆盖率 {{ '%.1f'|format(k.ind_cov_min*100) }}%–{{ '%.1f'|format(k.ind_cov_max*100) }}%，证监会补充占比最高 {{ '%.2f'|format(k.ind_fallback_max*100) if k.ind_fallback_max is not none else '—' }}%；覆盖率 &lt;80% 或股票数 &lt;1,000 的月份会清空 HHI。2020 年早期不再因财报公告日缺失而只剩 1 只股票；早期 HHI 为近似值。</div>{% endif %}
 </div><div>
 <h3>最新行业权重（按自由流通市值）</h3>
 <table><tr><th>行业</th><th>市值份额</th><th>成交份额</th><th>当月收益</th><th>股票数</th></tr>
@@ -458,7 +463,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 
 <div class="card"><h2>吸收规则与治理</h2>
 <div class="chips"><span>A 层：策略评价 / 市场结构仪表盘</span><span>B 层：估值与风险补偿；待数据后计算</span><span>C 层：结果评价，不能由行情反推</span><span>D 层：宏观/政策事件研究</span><span>不进 alpha 因子库</span><span>不进生产白名单</span></div>
-<ul class="small"><li><b>已采用：</b>每个策略报告附 CW/EW/中位数/上涨占比/Top10 贡献、集中度状态/翻转、策略上下文切片。</li><li><b>暂不采用为信号：</b>集中度翻转/领先行业切换/ERP/制度风险溢价需要预注册、滞后、与 network 增量、独立留出；目前均未通过。</li><li><b>数据质量：</b>旧 <code>float_mcap.parquet</code> 仅覆盖 eligible_ic，2024-09-30 仅 2,133/5,037 只，制造过 HHI 0.0571 的假峰值；本层用日线重建到 0.0290，并保留覆盖审计。</li><li><b>不可冒充：</b>个股收益中位数 ≠ 投资者账户收益中位数；E/P−rf ≠ 纯 ERP；股债利差 ≠ 制度性风险溢价；制度规则发布 ≠ 制度信用形成。</li></ul>
+<ul class="small"><li><b>已采用：</b>每个策略报告附 CW/EW/中位数/上涨占比/Top10 贡献、集中度状态/翻转、策略上下文切片。</li><li><b>暂不采用为信号：</b>集中度翻转/领先行业切换/ERP/制度风险溢价需要预注册、滞后、与 network 增量、独立留出；目前均未通过。</li><li><b>数据质量：</b>旧 <code>float_mcap.parquet</code> 仅覆盖 eligible_ic，2024-09-30 仅 2,134/5,037 只，制造过 HHI 0.0571 的假峰值；本层用日线重建到 0.0290，并保留覆盖审计。行业改用静态最新行业近似，逐月覆盖见 <code>industry_coverage_month_end.csv</code>；2019-08～2020-03 仅 1 只股票的旧结果已废弃。</li><li><b>不可冒充：</b>个股收益中位数 ≠ 投资者账户收益中位数；E/P−rf ≠ 纯 ERP；股债利差 ≠ 制度性风险溢价；制度规则发布 ≠ 制度信用形成。</li></ul>
 <div class="links"><a href="wealth/INDUSTRY_CONCENTRATION.md">行业集中度与翻转</a><a href="../docs/财富分布评价层.md">四层设计与数据缺口</a><a href="../docs/制度性风险溢价与股债利差.md">制度性风险溢价备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">文献与架构参考</a><a href="wealth/layer_status.json">layer_status.json</a></div>
 </div>
 

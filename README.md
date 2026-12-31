@@ -119,7 +119,7 @@
 从“指数收益 ≠ 普通股票收益 ≠ 投资者实际收益 ≠ 风险补偿”出发，系统新增独立评价层（不进入因子注册/白名单、不改生产策略）：
 
 - **页面**：`wealth.html`（全局导航“财富结构”），展示市场广度、行业市值/成交集中度与“翻转”、领先行业切换、已有 L4 候选的市场结构切片、ERP/制度风险溢价、投资者 TWR/MWR、数据缺口；
-- **A 层**：`quantlab/wealth/industry.py` 用日线重建全市场自由流通市值，计算 CW/EW/中位数/上涨占比/Top10 贡献、行业 HHI/CR3、20 日成交 HHI、滚动状态/翻转、领先行业切换；
+- **A 层**：`quantlab/wealth/industry.py` 用日线重建全市场自由流通市值，计算 CW/EW/中位数/上涨占比/Top10 贡献、行业 HHI/CR3、20 日成交 HHI、滚动状态/翻转、领先行业切换；**2027-01-01 修复 2020 年数据问题**：行业字段改用静态最新行业近似（每只股票取最新可得 PIT 行业 128 类；2 只缺失用证监会快照补），不再依赖会随财报公告日缺失的 `fullA_v2.industry`，96 个月覆盖率 93.6%–100%，逐月覆盖审计与 `sample_ok` 门禁写入 `industry_coverage_month_end.csv`；
 - **指标评估**：`quantlab/wealth/indicator_eval.py` 把 13 个 PIT 因子中性 IC 与已有 L4 候选收益按集中度/广度状态切片，并把 HHI 等状态指标作为候选信号做 IC、BH 与 6 个月区块重抽；当前 HHI_mcap 的名义预测力未通过区块重抽，不能当择时信号；
 - **B 层**：`quantlab/wealth/erp.py` 提供 `E/P−rf`、E/P 价格/盈利精确桥接、已实现 ERP 工具；`quantlab/wealth/institutional.py` 提供 A-H 溢价工具；**当前缺 10Y 国债/全收益/PIT-TTM/A-H/执法数据，ERP 与制度风险溢价不报数值**；
 - **C 层**：`quantlab/wealth/investor.py` 提供 TWR、MWR（XIRR）、behavior gap、收益分布；**账户/申赎数据未入库，未报投资者收益中位数**；
@@ -135,6 +135,7 @@
 - **问题与修复**：旧页面曾停在 2026-12-22、数据湖停在 2026-12-21；根因是旧 `ingest_daily` 跳过已完成代码、缺少增量补数、页面截止日硬编码，且 4 个旧入口 Python 文件为 UTF-16 编码导致 `python -m quantlab` 无法运行。现已修复编码、新增全 A 增量抓取（checkpoint+去重+低并发顺序模式）、`quantlab.refresh` 全链路刷新与动态截止日；
 - **结果（2027-01-01）**：目标日 2026-12-31；旧平台/全市场/`daily_bars`/`fullA_v2`/`float_mcap`/财富面板/仪表盘主日期全部对齐；`daily_bars` 9,012,385 行 / 5,470 只 / 1,941 交易日，应有 5,470 只、缺失 0；强制全量复跑 18 步 errors=0、stale_keys=[]；仪表盘内嵌数据健康与多条件卡同步到 12-31（TCN 研究卡保留 AS OF 12-22 快照）；
 - **已知限制**：12-30 严格公告日（`notice_date+1`）修复后，Eastmoney 的“最新公告日期”对历史报告常为最新重述日，重建使 2019–2020 的 EP/ROE TTM 覆盖为空、`data_quality_gate.json` 报 coverage cliff；需补原始公告日才能恢复早期覆盖，不能用回填掩盖（详见 `docs/TTM前视审计_2026-12-24.md` §6）；
+- **A 层口径限制**：行业分类是静态最新近似（历史分类变更不回溯），2019 年映射覆盖率 93.6%，早期 HHI 绝对水平为近似值；覆盖率 <80% 或 <1,000 只的月份会自动清空 HHI，不再展示“单只股票的集中度”；
 - **入口**：`python -X utf8 -m quantlab.refresh status`（数据新鲜度）；`python -X utf8 -m quantlab.refresh run`（旧平台+全市场+数据湖+fullA_v2+财富页全量刷新）；
 - **自动任务**：`scripts/daily_refresh.ps1`、`scripts/register_daily_refresh.ps1`；已注册工作日 17:30 收盘任务 + 每日 08:30 补漏；幂等，已是最新日期则跳过；
 - **状态**：`reports/data_freshness.json` 记录目标日与各存储最新日；`logs/daily_refresh.log` 记录每一步；详见 `docs/数据补全与自动刷新.md`。

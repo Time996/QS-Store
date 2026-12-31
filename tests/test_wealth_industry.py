@@ -1,5 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
+import duckdb
 import numpy as np
 import pandas as pd
 
@@ -9,6 +12,7 @@ from quantlab.wealth.industry import (
     cr,
     forward_outcomes,
     hhi,
+    industry_map_sql,
     leadership_metrics,
 )
 
@@ -115,6 +119,46 @@ class LeadershipTests(unittest.TestCase):
         self.assertEqual(out.loc["2024-03", "top1_ret_industry"], "I2")
         self.assertTrue(np.isnan(out.loc["2024-01", "ret_rank_corr_1m"]))
         self.assertTrue(np.isfinite(out.loc["2024-03", "ret_rank_corr_1m"]))
+
+
+class IndustryMapTests(unittest.TestCase):
+    def test_latest_pit_industry_and_csrc_fallback(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            panel = root / "factor_panel.parquet"
+            snap = root / "industry_snapshot"
+            snap.mkdir()
+            pd.DataFrame([
+                {"code": "sh.600001", "date": "2020-01-02", "industry": "旧行业"},
+                {"code": "sh.600001", "date": "2026-12-31", "industry": "新行业"},
+                {"code": "sz.000002", "date": "2026-12-31", "industry": None},
+            ]).to_parquet(panel, index=False)
+            pd.DataFrame([
+                {"code": "sh.600001", "update_date": "2026-12-28", "industry": "银行"},
+                {"code": "sz.000002", "update_date": "2026-12-28", "industry": "C39计算机"},
+            ]).to_parquet(snap / "part.parquet", index=False)
+            con = duckdb.connect()
+            rows = con.execute(industry_map_sql(panel, snap)).fetchall()
+            con.close()
+            got = {r[0]: (r[1], r[2]) for r in rows}
+            self.assertEqual(got["sh.600001"], ("新行业", "sw_latest"))
+            self.assertEqual(got["sz.000002"], ("C39计算机", "csrc_fallback"))
+
+
+class ADataQualityTests(unittest.TestCase):
+    def test_early_2020_sample_is_not_single_stock(self):
+        root = Path(__file__).resolve().parents[1] / "reports" / "wealth"
+        monthly_path = root / "industry_concentration_monthly.csv"
+        cov_path = root / "industry_coverage_month_end.csv"
+        if not monthly_path.exists() or not cov_path.exists():
+            self.skipTest("A-layer outputs absent")
+        m = pd.read_csv(monthly_path)
+        cov = pd.read_csv(cov_path)
+        self.assertTrue((m["n_stock"] >= 1000).all(), "A-layer month fell below 1,000 stocks")
+        early = m[m["ym"].between("2019-08", "2020-03")]
+        self.assertGreaterEqual(early["n_stock"].min(), 3000)
+        self.assertGreaterEqual(cov["coverage"].min(), 0.90)
+        self.assertTrue(cov["sample_ok"].astype(bool).all())
 
 
 if __name__ == "__main__":

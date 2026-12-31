@@ -5,6 +5,14 @@ Definitions
 * Universe: ``factor_panel.eligible_base == 1``, non-missing industry, positive
   volume/turnover/close.  This is a market-wide tradable A-share universe, not
   the smaller IC universe.
+* Industry label: the A layer uses a time-invariant approximation per stock —
+  its latest known PIT industry (128 SW-like categories), falling back to the
+  Baostock/CSRC snapshot when no PIT industry exists.  ``fullA_v2.industry`` is
+  tied to financial-report availability; under strict disclosure dates it is
+  null for most 2019-2020 rows, which used to collapse the early A-layer
+  universe to one stock.  Historical classification changes are not replayed,
+  so early HHI levels are approximate; coverage and fallback share are written
+  to ``industry_coverage_month_end.csv`` and checked monthly.
 * Free-float market cap is rebuilt from daily bars as
   ``close * volume / (turn / 100)``.  The archived ``float_mcap.parquet`` is
   scoped to ``eligible_ic == 1``; on days with many limit-up stocks it covers
@@ -269,15 +277,39 @@ def leadership_metrics(industry: pd.DataFrame, min_stocks: int = MIN_STOCKS_PER_
     }, index=w.index)
 
 
+def industry_map_sql(panel: Path, snapshot: Path) -> str:
+    """Time-invariant industry map: latest PIT industry per code, CSRC fallback."""
+    snap_glob = (Path(snapshot) / "*.parquet").as_posix()
+    return f"""
+        WITH pit AS (
+            SELECT code, arg_max(trim(industry), date) AS industry
+            FROM read_parquet('{panel.as_posix()}')
+            WHERE industry IS NOT NULL AND trim(industry) <> ''
+            GROUP BY code
+        ), csrc AS (
+            SELECT code, arg_max(trim(industry), update_date) AS industry
+            FROM read_parquet('{snap_glob}')
+            WHERE industry IS NOT NULL AND trim(industry) <> ''
+            GROUP BY code
+        )
+        SELECT COALESCE(pit.code, csrc.code) AS code,
+               COALESCE(pit.industry, csrc.industry) AS industry,
+               CASE WHEN pit.industry IS NOT NULL THEN 'sw_latest' ELSE 'csrc_fallback' END AS industry_source
+        FROM pit FULL OUTER JOIN csrc ON pit.code = csrc.code
+        WHERE COALESCE(pit.industry, csrc.industry) IS NOT NULL
+    """
+
+
 def _sqlbase(panel: Path, bars: Path, start: str, end: str) -> str:
     return f"""
-        SELECT f.date, f.code, f.industry, f.pctChg, f.amount,
+        SELECT f.date, f.code, m.industry, m.industry_source, f.pctChg, f.amount,
                CASE WHEN b.turn > 0 AND b.volume > 0 AND b.close > 0
                     THEN b.close * b.volume / (b.turn / 100.0) END AS fm
         FROM read_parquet('{panel.as_posix()}') f
         JOIN read_parquet('{bars.as_posix()}') b ON f.date = b.date AND f.code = b.code
+        JOIN indmap m ON m.code = f.code
         WHERE f.eligible_base = 1
-          AND f.industry IS NOT NULL
+          AND m.industry IS NOT NULL AND trim(m.industry) <> ''
           AND f.date BETWEEN '{start}' AND '{end}'
     """
 
@@ -288,14 +320,37 @@ def collect(
     old_float: Path = FLOAT_MCAP,
     start: str = START,
     end: str = END,
+    industry_snapshot: Path | None = None,
 ) -> dict:
     """Build daily breadth, industry concentration and monthly state tables."""
     con = duckdb.connect()
     try:
         con.execute("PRAGMA threads=8")
+        snapshot = Path(industry_snapshot) if industry_snapshot is not None else CURATED / "industry_snapshot"
+        con.execute(f"CREATE TEMP TABLE indmap AS {industry_map_sql(panel, snapshot)}")
         con.execute(f"CREATE TEMP TABLE base AS {_sqlbase(panel, bars, start, end)}")
         con.execute("CREATE TEMP TABLE d AS SELECT *, lag(fm) OVER (PARTITION BY code ORDER BY date) AS prev_fm FROM base")
         con.execute("CREATE TEMP TABLE me AS SELECT substr(date, 1, 7) AS ym, max(date) AS d FROM base GROUP BY 1")
+        industry_coverage = con.execute(f"""
+            WITH univ AS (
+                SELECT substr(date, 1, 7) AS ym, count(*) AS universe_n
+                FROM read_parquet('{panel.as_posix()}') u
+                WHERE eligible_base = 1 AND date BETWEEN '{start}' AND '{end}'
+                  AND date IN (SELECT d FROM me)
+                GROUP BY 1
+            ), mapped AS (
+                SELECT substr(date, 1, 7) AS ym, count(*) AS mapped_n,
+                       count(*) FILTER (WHERE industry_source = 'csrc_fallback') AS fallback_n
+                FROM base WHERE date IN (SELECT d FROM me)
+                GROUP BY 1
+            )
+            SELECT u.ym, u.universe_n, coalesce(m.mapped_n, 0) AS mapped_n,
+                   coalesce(m.fallback_n, 0) AS fallback_n
+            FROM univ u LEFT JOIN mapped m USING (ym) ORDER BY u.ym
+        """).df()
+        industry_coverage["coverage"] = industry_coverage["mapped_n"] / industry_coverage["universe_n"].where(industry_coverage["universe_n"] > 0)
+        industry_coverage["fallback_share"] = industry_coverage["fallback_n"] / industry_coverage["mapped_n"].where(industry_coverage["mapped_n"] > 0)
+        industry_coverage["sample_ok"] = (industry_coverage["coverage"] >= 0.8) & (industry_coverage["mapped_n"] >= 1000)
 
         industry = con.execute("""
             WITH day AS (
@@ -366,6 +421,11 @@ def collect(
         m = concentration_monthly(industry)
         m["hhi_amt20"] = h20.reindex(m["date"]).to_numpy()
         m["top1_amt20_industry"] = top_amt20.reindex(m["date"]).to_numpy()
+        m = m.join(industry_coverage.set_index("ym"))
+        invalid = ~m["sample_ok"].fillna(False).astype(bool)
+        for col in ("hhi_mcap", "cr3_mcap", "top1_mcap", "hhi_amt20"):
+            if col in m:
+                m.loc[invalid, col] = np.nan
         m = add_concentration_state(m, "hhi_mcap")
         m = add_concentration_state(m, "hhi_amt20")
         m = m.join(leadership_metrics(industry))
@@ -411,6 +471,7 @@ def collect(
             "monthly_breadth": mb,
             "daily": daily,
             "coverage_audit": month_audit.reset_index(drop=True),
+            "industry_coverage": industry_coverage,
             "worst_coverage": worst_month,
         }
     finally:
@@ -425,6 +486,7 @@ def write_outputs(data: dict, out_dir: Path = OUT) -> None:
     data["monthly_breadth"].to_csv(out / "market_breadth_monthly.csv", index_label="ym", encoding="utf-8-sig")
     data["daily"].to_csv(out / "market_breadth_daily.csv", index=False, encoding="utf-8-sig")
     data["coverage_audit"].to_csv(out / "float_mcap_coverage_month_end.csv", index=False, encoding="utf-8-sig")
+    data["industry_coverage"].to_csv(out / "industry_coverage_month_end.csv", index=False, encoding="utf-8-sig")
 
 
 def main(argv: list[str] | None = None) -> int:
