@@ -28,9 +28,12 @@
 - 因此 **L4 仍未通过**，不进入 whitelist、不改生产；
 - 下一步必须先拿到同批 network 逐股评分、分钟容量缓存和未来留出数据；在此之前不继续开新因子。
 
+## 市场结构上下文（财富评价层）
+
+`value` / `book_yield` 的月度 L4 净值已接入 `quantlab/wealth/context.py`，按市值集中度状态（high/mid/low）生成描述性切片，输出 `reports/wealth/strategy_context.csv`、`strategy_context_summary.csv`；系统评价页 `reports/wealth.html` 展示同一张表。**这是评价层吸收，不是新回测结论**：样本小、状态区间重叠，不能据此声称“在高集中度期更有效”，也不改变上述 L4 未通过结论、不改白名单。
+
 ## 复跑
 
 ```bash
 python -X utf8 -m quantlab.factorlab.l4_review
 ```
-

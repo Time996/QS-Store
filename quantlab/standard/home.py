@@ -30,6 +30,9 @@ MODULES = [
         {"href": "reference_strategy.html", "title": "参考策略回测", "sub": "PIT 高增长高质量策略", "tag": "研究", "tone": "amber", "desc": "参考组合理念的规则化回测（85只事后赢家池，样本小，不可外推）。"},
         {"href": "realtime.html", "title": "实时监控", "sub": "收盘评分 + 盘中行情叠加", "tag": "live", "tone": "green", "desc": "最近收盘静态评分 + 免费行情轮询；不重算因子、不是交易信号。"},
     ]},
+    {"group": "财富与制度", "items": [
+        {"href": "wealth.html", "title": "财富结构与制度风险评价台", "sub": "A 市场广度/集中度/翻转 · B ERP/制度风险 · C 投资者收益 · D 宏观政策", "tag": "canonical evaluation", "tone": "purple", "desc": "指数≠普通股票≠投资者实际收益；评价层只做描述、监测与制度研究，不进 alpha 因子库、不改生产白名单。"},
+    ]},
 ]
 
 
@@ -65,14 +68,14 @@ def render() -> str:
 </div>
 {% for g in groups %}<div class="group">{{ g.group }}</div><div class="cards">{% for it in g['items'] %}<a class="card" href="{{ it.href }}"><div class="top"><h2>{{ it.title }}</h2><span class="tag {{ it.tone }}">{{ it.tag }}</span></div><div class="sub">{{ it.sub }}</div><p>{{ it.desc }}</p></a>{% endfor %}</div>{% endfor %}
 <div class="box"><h3>导航规则（统一信息架构）</h3><ul>
-<li><b>主导航</b>：首页 → 研究台 / 标准研究 / 因子库 / 全市场 / 参考组合 / 实时 / 日报；所有页面同一条，当前页高亮。</li>
+<li><b>主导航</b>：首页 → 研究台 / 标准研究 / 财富结构 / 因子库 / 全市场 / 参考组合 / 实时 / 日报；所有页面同一条，当前页高亮。</li>
 <li><b>研究台</b> = 原平台主终端；<b>标准研究</b> = 新 canonical 标准层（数据质量、因子评价、风险/优化、walk-forward、缺口）；<b>因子库</b> = 旧 219 因子只读库（legacy）。</li>
 <li><b>参考组合</b> 包含 参考组合决策台 + 参考策略回测 两个子页；参考策略页仍高亮“参考组合”。</li>
 <li>旧页面的顶部交叉链接 / 返回按钮已隐藏，避免重复冲突；各页内部标签（Tabs）保留。</li>
 </ul></div>
-<div class="links"><a href="standard.html">→ 标准研究台</a><a href="dashboard.html">→ 研究台</a><a href="full_market.html">→ 全市场</a><a href="realtime.html">→ 实时监控</a><a href="../docs/界面信息架构_v1.md">界面信息架构文档</a><a href="../docs/软件栈标准化_v1.md">软件栈标准</a><a href="data_quality_gate.json">数据质量 JSON</a></div>
+<div class="links"><a href="standard.html">→ 标准研究台</a><a href="wealth.html">→ 财富结构与制度风险</a><a href="dashboard.html">→ 研究台</a><a href="full_market.html">→ 全市场</a><a href="realtime.html">→ 实时监控</a><a href="../docs/界面信息架构_v1.md">界面信息架构文档</a><a href="../docs/软件栈标准化_v1.md">软件栈标准</a><a href="data_quality_gate.json">数据质量 JSON</a></div>
 <div class="footer">QUANTLAB · 本地研究原型 · 不构成投资建议 · 不连接券商、不自动下单 · 行情可能延迟 · 历史表现不代表未来<br>生成时间 {{ now }} · 数据版本 fullA_v2 · inventory {{ inv.get('file_count','—') }} 文件 / {{ inv.get('total_lines','—') }} 行</div></div></body></html>""").render(groups=MODULES, reg=reg, wl=wl, dq=dq, wf=wf, inv=inv, allr=allr, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
-    out = REPORTS / "index.html"; out.write_text(html, encoding="utf-8"); inject_file(out, "home"); return str(out)
+    out = REPORTS / "index.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "home"); return str(out)
 
 
 def main() -> int:

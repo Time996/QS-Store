@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>财富结构与制度风险评价台 · Wealth & Institutional Evaluation</title>
+<style>
+:root{--bg:#090d15;--card:#111827;--line:#243044;--tx:#e7ecf5;--mut:#8b95a7;--blue:#60a5fa;--amber:#fbbf24;--rose:#fb7185;--green:#34d399;--purple:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1320px;margin:0 auto;padding:26px 24px 60px}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+.kicker{font-size:11px;letter-spacing:.14em;color:var(--blue);font-weight:700}.hero h1{font-size:28px;margin:5px 0 4px;letter-spacing:-.01em}.sub{color:var(--mut);font-size:12px;margin-top:4px}.links{font-size:12px;display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.banner{border:1px solid rgba(251,113,133,.38);background:rgba(251,113,133,.065);border-radius:10px;padding:11px 14px;font-size:12px;color:#fecdd3;margin-bottom:16px}.banner b{color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 20px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}.kpi .k{font-size:10px;color:var(--mut);letter-spacing:.04em}.kpi .v{font-size:20px;font-weight:750;margin-top:2px}.kpi .s{font-size:10px;color:var(--mut);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card h3{font-size:13px;margin:14px 0 6px;color:#cbd5e1}
+.tag{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--mut);font-weight:400}.tag.blue{color:#93c5fd;border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}.tag.amber{color:#fcd34d;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.07)}.tag.purple{color:#c4b5fd;border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08)}.tag.green{color:#6ee7b7;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}tr:hover td{background:#172234}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.small{font-size:11px;color:var(--mut)}.good{color:var(--green)}.bad{color:var(--rose)}.warn{color:var(--amber)}.mut{color:var(--mut)}
+.formula{background:#0c1422;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:Consolas,monospace;font-size:12px;color:#cfe0ff;margin:6px 0}
+ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}.chips span{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;font-size:11px;color:var(--mut)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.footer{margin-top:22px;color:var(--mut);font-size:11px;line-height:1.8}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}.two,.three{grid-template-columns:1fr}}@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:22px}}
+</style></head><body class="ql-nav-on"><!--QL_NAV_START--><style id="ql-site-nav-css">
+#ql-site-nav{position:relative;z-index:2500;background:#0a0f19;border-bottom:1px solid #243044;color:#e7ecf5;font:13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+#ql-site-nav .ql-in{max-width:1440px;margin:0 auto;padding:9px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#ql-site-nav .ql-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#fff;flex:0 0 auto}
+#ql-site-nav .ql-mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#38bdf8,#818cf8);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#08111f}
+#ql-site-nav .ql-brand b{display:block;font-size:12px;letter-spacing:.08em}#ql-site-nav .ql-brand small{display:block;color:#8b95a7;font-size:9px;line-height:1.2}
+#ql-site-nav .ql-links{display:flex;align-items:center;gap:3px;flex:1;flex-wrap:wrap}
+#ql-site-nav .ql-item{color:#93a0b4;text-decoration:none;padding:5px 9px;border-radius:6px;font-size:12px;white-space:nowrap}
+#ql-site-nav .ql-item:hover{color:#fff;background:#162235;text-decoration:none}
+#ql-site-nav .ql-item.on{color:#fff;background:#1d304b;box-shadow:inset 0 -2px 0 #60a5fa}
+#ql-site-nav .ql-state{font-size:10px;color:#fbbf24;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.28);padding:3px 8px;border-radius:20px;white-space:nowrap}
+body.ql-nav-on .topbar-right,body.ql-nav-on .topbar-back,body.ql-nav-on > .nav,body.ql-nav-on .nav{display:none!important}
+@media(max-width:760px){#ql-site-nav .ql-in{padding:8px 12px;gap:8px}#ql-site-nav .ql-brand small{display:none}#ql-site-nav .ql-links{gap:0}#ql-site-nav .ql-item{padding:4px 6px;font-size:11px}#ql-site-nav .ql-state{display:none}}
+</style><nav id="ql-site-nav" aria-label="全站导航"><div class="ql-in"><a class="ql-brand" href="index.html" aria-label="返回首页"><span class="ql-mark">Q</span><span><b>QUANTLAB</b><small>系统量化研究平台</small></span></a><div class="ql-links"><a class="ql-item" href="index.html" data-nav="home">首页</a><a class="ql-item" href="dashboard.html" data-nav="dashboard">研究台</a><a class="ql-item" href="standard.html" data-nav="standard">标准研究</a><a class="ql-item on" href="wealth.html" data-nav="wealth">财富结构</a><a class="ql-item" href="factors.html" data-nav="library">因子库</a><a class="ql-item" href="full_market.html" data-nav="fullmarket">全市场</a><a class="ql-item" href="reference.html" data-nav="reference">参考组合</a><a class="ql-item" href="realtime.html" data-nav="realtime">实时</a><a class="ql-item" href="daily.html" data-nav="daily">日报</a></div><span class="ql-state">研究原型 · 当前无有效策略</span></div></nav><!--QL_NAV_END-->
+<div class="wrap">
+<div class="top"><div class="hero"><div class="kicker">WEALTH & INSTITUTIONAL LAYER · CANONICAL EVALUATION</div><h1>财富结构与制度风险评价台</h1>
+<div class="sub">A 市场结构/广度 · B 股权风险溢价/制度性风险溢价 · C 投资者实际收益 · D 宏观/政策 · 仅评价与监测，不是策略</div></div>
+<div class="links"><a href="standard.html">← 标准研究台</a><a href="wealth/INDUSTRY_CONCENTRATION.md">行业集中度与翻转报告</a><a href="../docs/财富分布评价层.md">四层框架</a><a href="../docs/制度性风险溢价与股债利差.md">制度性风险溢价备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">参考文献</a></div></div>
+<div class="banner"><b>边界：</b>这是评价层，不是 alpha 因子、不是交易信号、不进白名单、不改生产。数据截至 <b>2026-12-21</b>（本地行情至 2026-12-21，最后一个月为 12-01 至 12-21 的部分月）。93 个月末面板；<b>当前没有已验证策略</b>。</div>
+<div class="kpis">
+<div class="kpi"><div class="k">数据截至</div><div class="v">2026-12-21</div><div class="s">价格收益口径 · 不含分红</div></div>
+<div class="kpi"><div class="k">HHI_mcap</div><div class="v">0.0335</div><div class="s">0.944 分位 · high</div></div>
+<div class="kpi"><div class="k">HHI_amt20</div><div class="v">0.0380</div><div class="s">0.889 分位 · high</div></div>
+<div class="kpi"><div class="k">前三大行业</div><div class="v">23.7%</div><div class="s">银行Ⅱ 12.6%</div></div>
+<div class="kpi"><div class="k">2026 全A</div><div class="v">-11.1%</div><div class="s">CW · EW -9.2%</div></div>
+<div class="kpi"><div class="k">制度风险溢价</div><div class="v warn" style="font-size:16px">未确认下降</div><div class="s">ERP 未计算 · 数据缺失</div></div>
+</div>
+
+<div class="card"><h2>A · 市场结构：指数由谁贡献？ <span class="tag blue">已实现</span> <span class="tag">评价层</span></h2>
+<div class="two"><div>
+<table><tr><th>集中度</th><th>值</th><th>36月分位</th><th>状态</th><th>1月</th><th>3月</th><th>预警</th><th>确认</th></tr>
+<tr><td>市值集中度 HHI_mcap</td><td>0.0335</td><td>94.4%</td><td>high</td><td>-3.2%</td><td>+6.1%</td><td>否</td><td>否</td></tr><tr><td>成交集中度 HHI_amt20</td><td>0.0380</td><td>88.9%</td><td>high</td><td>+4.8%</td><td>+10.7%</td><td>否</td><td>否</td></tr>
+</table>
+<div class="small" style="margin-top:6px">“翻转”：high 且 3 月变化为负=预警；再要求 1 月同向=确认。当前两者均为 high，但都不满足预警/确认条件。</div>
+<div style="margin-top:8px"><svg viewBox="0 0 1000 230" width="100%" height="230" role="img" aria-label="行业集中度历史"><line x1="38" y1="192" x2="962" y2="192" stroke="#2a3140"/><line x1="38" y1="38" x2="38" y2="192" stroke="#2a3140"/><text x="4" y="196" fill="#8b95a7" font-size="10">0.015</text><text x="4" y="158" fill="#8b95a7" font-size="10">0.025</text><text x="4" y="119" fill="#8b95a7" font-size="10">0.035</text><text x="4" y="81" fill="#8b95a7" font-size="10">0.045</text><text x="4" y="42" fill="#8b95a7" font-size="10">0.055</text><text x="38" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2019</text><text x="128" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2020</text><text x="249" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2021</text><text x="369" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2022</text><text x="490" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2023</text><text x="610" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2024</text><text x="731" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2025</text><text x="852" y="222" fill="#8b95a7" font-size="10" text-anchor="middle">2026</text><polyline fill="none" stroke="#60a5fa" stroke-width="2" points="38.0,96.7 48.0,95.6 58.1,95.7 68.1,97.2 78.2,102.5 88.2,99.8 98.3,94.0 108.3,94.3 118.3,101.2 128.4,110.3 138.4,119.3 148.5,117.6 158.5,119.2 168.6,122.0 178.6,129.9 188.7,140.5 198.7,139.8 208.7,138.1 218.8,136.3 228.8,134.0 238.9,134.5 248.9,131.4 259.0,132.3 269.0,129.5 279.0,133.7 289.1,132.4 299.1,138.3 309.2,148.0 319.2,152.0 329.3,147.4 339.3,145.7 349.3,150.6 359.4,151.4 369.4,146.3 379.5,149.6 389.5,146.1 399.6,138.7 409.6,145.8 419.7,146.8 429.7,152.2 439.7,150.5 449.8,146.8 459.8,155.3 469.9,154.0 479.9,150.5 490.0,152.6 500.0,155.8 510.0,155.6 520.1,153.5 530.1,152.0 540.2,151.7 550.2,149.1 560.3,148.9 570.3,147.9 580.3,147.8 590.4,148.6 600.4,148.6 610.5,133.9 620.5,138.1 630.6,139.9 640.6,137.7 650.7,136.0 660.7,130.9 670.7,130.9 680.8,126.9 690.8,136.5 700.9,140.1 710.9,140.4 721.0,132.1 731.0,131.4 741.0,135.6 751.1,134.3 761.1,130.6 771.2,130.1 781.2,128.8 791.3,133.6 801.3,139.4 811.3,143.4 821.4,139.8 831.4,136.9 841.5,141.6 851.5,148.9 861.6,152.3 871.6,144.3 881.7,144.1 891.7,137.4 901.7,122.2 911.8,128.9 921.8,129.6 931.9,126.6 941.9,118.8 952.0,114.9 962.0,119.2"/><polyline fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 3" points="48.0,180.6 58.1,177.0 68.1,177.1 78.2,174.0 88.2,167.0 98.3,169.9 108.3,171.9 118.3,159.8 128.4,170.2 138.4,164.2 148.5,171.2 158.5,176.5 168.6,171.5 178.6,172.2 188.7,162.9 198.7,176.9 208.7,179.8 218.8,178.7 228.8,177.8 238.9,172.8 248.9,170.2 259.0,177.6 269.0,182.5 279.0,182.0 289.1,178.5 299.1,169.7 309.2,162.4 319.2,168.5 329.3,172.1 339.3,169.5 349.3,171.4 359.4,179.6 369.4,182.7 379.5,182.0 389.5,179.3 399.6,183.2 409.6,183.9 419.7,175.0 429.7,169.0 439.7,164.1 449.8,179.0 459.8,174.0 469.9,176.2 479.9,179.4 490.0,180.6 500.0,175.6 510.0,161.7 520.1,146.3 530.1,169.6 540.2,159.5 550.2,169.3 560.3,158.2 570.3,171.2 580.3,166.1 590.4,166.9 600.4,178.9 610.5,181.5 620.5,179.9 630.6,173.0 640.6,184.3 650.7,182.1 660.7,165.0 670.7,165.6 680.8,178.2 690.8,176.3 700.9,157.2 710.9,161.6 721.0,165.3 731.0,158.7 741.0,141.7 751.1,162.1 761.1,175.4 771.2,173.7 781.2,174.3 791.3,174.1 801.3,160.7 811.3,145.3 821.4,145.2 831.4,161.8 841.5,155.6 851.5,155.7 861.6,157.4 871.6,157.1 881.7,138.0 891.7,101.3 901.7,80.6 911.8,45.7 921.8,95.4 931.9,116.2 941.9,122.9 952.0,108.8 962.0,102.1"/><g font-size="11"><rect x="760" y="10" width="10" height="3" fill="#60a5fa"/><text x="775" y="16" fill="#e7ecf5">HHI_mcap</text><rect x="865" y="10" width="10" height="3" fill="#fbbf24"/><text x="880" y="16" fill="#e7ecf5">HHI_amt20</text></g></svg></div>
+<div class="small">图：2019-04 至 2026-12 行业市值集中度（蓝）与 20 日成交集中度（黄虚线）。绝对 HHI 受上市数量/行业结构影响，比较用滚动分位。</div>
+</div><div>
+<h3>最新行业权重（按自由流通市值）</h3>
+<table><tr><th>行业</th><th>市值份额</th><th>成交份额</th><th>当月收益</th><th>股票数</th></tr>
+<tr><td>银行Ⅱ</td><td>12.6%</td><td>2.0%</td><td>-3.2%</td><td>42</td></tr><tr><td>半导体</td><td>7.5%</td><td>12.0%</td><td>-5.7%</td><td>184</td></tr><tr><td>电力</td><td>3.7%</td><td>2.1%</td><td>-1.5%</td><td>109</td></tr><tr><td>炼化及贸易</td><td>3.3%</td><td>0.3%</td><td>-0.2%</td><td>28</td></tr><tr><td>白酒Ⅱ</td><td>3.1%</td><td>0.8%</td><td>+5.1%</td><td>19</td></tr><tr><td>证券Ⅱ</td><td>3.0%</td><td>0.9%</td><td>-3.5%</td><td>48</td></tr></table>
+<div class="small" style="margin-top:6px">成交额前三：半导体 12.0%、通信设备 5.3%、软件开发 4.3%。第一大市值行业：银行Ⅱ（12.6%）；第一大成交行业：半导体。</div>
+</div></div>
+<h3>2026 年月度广度：指数 ≠ 典型股票</h3>
+<table><tr><th>月份</th><th>CW 指数</th><th>EW 等权</th><th>个股中位数</th><th>上涨占比</th><th>Top10 贡献</th><th>Top10 贡献/CW</th><th>说明</th></tr>
+<tr><td>2026-05</td><td>-0.2%</td><td>-2.6%</td><td>-6.9%</td><td>28.5%</td><td>+0.03pp</td><td>-20.0%</td><td class="small"></td></tr><tr><td>2026-06</td><td>+1.1%</td><td>-3.9%</td><td>-10.3%</td><td>26.2%</td><td>-0.49pp</td><td>-46.4%</td><td class="small">指数涨、典型股票大跌</td></tr><tr><td>2026-07</td><td>-9.1%</td><td>-6.6%</td><td>-2.0%</td><td>46.1%</td><td>-0.02pp</td><td>0.2%</td><td class="small"></td></tr><tr><td>2026-08</td><td>+4.7%</td><td>+9.7%</td><td>+6.9%</td><td>76.7%</td><td>+0.10pp</td><td>2.1%</td><td class="small"></td></tr><tr><td>2026-09</td><td>-4.5%</td><td>-2.2%</td><td>-3.1%</td><td>31.5%</td><td>-0.40pp</td><td>8.9%</td><td class="small"></td></tr><tr><td>2026-10</td><td>-9.2%</td><td>-12.5%</td><td>-12.8%</td><td>12.3%</td><td>+0.40pp</td><td>-4.4%</td><td class="small">普跌，权重缓冲</td></tr><tr><td>2026-11</td><td>+2.2%</td><td>+0.3%</td><td>-2.3%</td><td>39.0%</td><td>-0.04pp</td><td>-1.7%</td><td class="small"></td></tr><tr><td>2026-12 *</td><td>-1.4%</td><td>+1.1%</td><td>+1.0%</td><td>57.3%</td><td>-0.58pp</td><td>40.6%</td><td class="small">部分月</td></tr></table>
+<div class="small" style="margin-top:6px">Top10 贡献/CW 可为负或 >100%：负值表示前十大权重与指数方向相反；>100% 表示其余股票在抵消指数。* 为 2026-12-21 前部分月。2026 年初至 12-21：CW -11.1%、EW -9.2%；月度中位数平均 -2.4%、上涨占比平均 44.9%。</div>
+<details><summary>翻转事件与领先行业切换（点击展开）</summary>
+<div class="small" style="margin-top:6px"><b>市值集中度</b>：watch_down 2024-04、2024-09、2025-03、2026-09；confirmed_down 2024-09；watch_up 2021-10、2021-11、2022-02、2023-01；confirmed_up 2021-10</div><div class="small" style="margin-top:6px"><b>成交集中度</b>：watch_down 2023-07、2023-11、2025-01、2025-12、2026-01、2026-03、2026-09、2026-10、2026-11；confirmed_down 2023-07、2023-11、2026-01、2026-09、2026-10；watch_up 无；confirmed_up 无</div>
+<div class="small" style="margin-top:6px">第一大市值行业变化 2 次（2026-06、2026-07）；前三大行业月均换手 7.5%；“上月末前十大行业中本月收益第一”的变化 86/93 个月；行业收益月排名相关均值 -0.022（负相关占比 49.5%）。领涨行业切换接近月度噪声，不是集中度翻转。</div>
+</details>
+<h3>已有 L4 候选的市场结构切片（描述性；不是新业绩结论）</h3>
+<table><tr><th>候选</th><th>HHI_mcap 状态</th><th>月数</th><th>月均收益</th><th>相对 EW</th><th>相对 CW</th><th>跑赢 EW 月份占比</th></tr>
+<tr><td>book_yield</td><td>high</td><td>22</td><td>+0.52%</td><td>+0.64%</td><td>+0.32%</td><td>45%</td></tr><tr><td>book_yield</td><td>low</td><td>21</td><td>+1.61%</td><td>-0.79%</td><td>+0.78%</td><td>33%</td></tr><tr><td>book_yield</td><td>mid</td><td>35</td><td>+0.69%</td><td>-0.21%</td><td>-0.03%</td><td>40%</td></tr><tr><td>value</td><td>high</td><td>22</td><td>+1.35%</td><td>+1.48%</td><td>+1.15%</td><td>50%</td></tr><tr><td>value</td><td>low</td><td>21</td><td>+1.56%</td><td>-0.84%</td><td>+0.72%</td><td>38%</td></tr><tr><td>value</td><td>mid</td><td>35</td><td>+0.54%</td><td>-0.35%</td><td>-0.17%</td><td>43%</td></tr></table>
+<div class="small" style="margin-top:6px">来自 `value` / `book_yield` 的次日开盘现金账本（L4）月度净值；样本小、区间重叠，且 L4 复核超额不显著（p=0.73/0.77），这里只做评价层如何吸收的示例，不能推断因果或升级候选。</div>
+<div class="links"><a href="wealth/INDUSTRY_CONCENTRATION.md">→ 完整报告</a><a href="wealth/industry_concentration_monthly.csv">→ 月度面板</a><a href="wealth/market_breadth_monthly.csv">→ 广度 CSV</a><a href="wealth/industry_monthly.csv">→ 行业 CSV</a><a href="wealth/strategy_context.csv">→ 策略上下文</a></div>
+</div>
+
+<div class="card"><h2>B · 股权风险溢价 / 制度性风险溢价 <span class="tag purple">设计 + 桥接工具</span> <span class="tag amber">数据缺口</span></h2>
+<div class="two"><div>
+<div class="formula">spread = E/P − rf<br>Δspread = Δ(E/P) − Δrf<br>E1/P1 − E0/P0 = (E1−E0)/P1 + E0×(1/P1−1/P0)</div>
+<div class="small">2026 外部观察（对话提供、未入库）：沪深300 股债利差 5.95%（2025 年末 5.33%），2017 年以来约 79.3% 分位；E/P +0.34pp、10Y −0.28pp、利差 +0.61pp（四舍五入后按表相加为 +0.62pp）。<b>不能把利差直接叫制度性风险溢价，也不能据此确认制度风险下降。</b></div>
+<h3>制度性风险溢价的证据位置</h3>
+<ul class="small"><li><b>de jure：</b>规则、执法、赔偿制度变化（已发生，但不足以单独判定）。</li><li><b>de facto：</b>立案、处罚、赔偿到账、诉讼周期、退市、审计处罚的持续改善。</li><li><b>priced：</b>隐含 ERP/资本成本、A-H 溢价、中美行业中性估值、暴露公司风险溢价的持续收窄。</li><li><b>验证：</b>6–12 个月持续、多个独立指标、事件研究、预注册、未来留出。</li></ul>
+<div class="small" style="margin-top:8px"><b>当前状态：</b>制度改革在推进；制度性风险溢价持续下降尚未获证实；2026 年股债利差走阔（外部观察，未入库）。</div>
+</div><div>
+<h3>当前判定</h3>
+<div class="banner" style="margin-bottom:10px">制度改革在推进；<b>尚未看到市场持续、广泛地下调制度性风险溢价</b>；2026 年股债利差走阔不构成“下降”的证据，也不足以单独归因于“制度风险上升”。</div>
+<h3>输入数据契约（6 项）</h3>
+<table><tr><th>输入</th><th>状态</th><th>缺失列</th></tr>
+<tr><td title="China 10Y government bond yield, month-end or daily">risk_free_10y</td><td class="warn">missing</td><td class="small">—</td></tr><tr><td title="Broad-market total-return series including dividends">equity_total_return</td><td class="warn">missing</td><td class="small">—</td></tr><tr><td title="PIT-safe aggregate TTM earnings and valuation inputs; use original announcement dates">csi300_earnings</td><td class="warn">missing</td><td class="small">—</td></tr><tr><td title="Same-company A-H pairs for institutional/segmentation proxy; controls still required">ah_pairs</td><td class="warn">missing</td><td class="small">—</td></tr><tr><td title="Industry-matched China-US valuation panel; not a clean institutional measure">cn_us_matched</td><td class="warn">missing</td><td class="small">—</td></tr><tr><td title="De facto enforcement, compensation, litigation, delisting events">enforcement_events</td><td class="warn">missing</td><td class="small">—</td></tr></table>
+<div class="small" style="margin-top:6px">10Y 国债、全收益指数、PIT 安全 TTM、A-H 配对、中美匹配估值、执法/赔偿数据均未入库；<b>ERP 数值不计算</b>。公式、识别策略与证伪标准见 <a href="../docs/制度性风险溢价与股债利差.md">备忘录</a>，已实现桥接函数见 <a href="../docs/财富分布评价层.md">四层框架</a>。</div>
+</div></div></div>
+
+<div class="two">
+<div class="card"><h2>C · 投资者实际收益 <span class="tag">工具就绪</span> <span class="tag amber">缺账户/申赎</span></h2>
+<div class="small">账户收益中位数、盈利账户占比和基金持有人 MWR 不能由行情反推。系统已提供：</div>
+<ul class="small"><li><b>TWR：</b>时间加权收益，衡量产品/管理；</li><li><b>MWR（XIRR）：</b>资金加权收益，衡量投资者真实体验；</li><li><b>behavior gap：</b>MWR − TWR；<b>收益分布：</b>均值/中位数/盈利占比/P10/P90。</li></ul>
+<div class="small" style="margin-top:6px">当前输入：0/2 就绪；账户与基金申赎数据未入库。输入清单：fund_flows、account_returns。工具见 <code>quantlab/wealth/investor.py</code>。</div>
+</div>
+<div class="card"><h2>D · 宏观 / 政策 <span class="tag">设计层</span> <span class="tag amber">数据缺失</span></h2>
+<div class="small">宽基 ETF/平准基金、M2、居民资产、持有人结构属于独立宏观/政策层。应分开报告：<b>指数稳定</b>、<b>市场交易功能</b>、<b>投资者财富改善</b>；不能用指数涨跌或单一 M2 增速代替。</div>
+<div class="small" style="margin-top:6px">当前输入：0/2 就绪；M2/ETF 申赎/持有人数据缺失。输入清单：etf_flows、m2。QS-Store 未找到既有 M2 研究。<a href="../docs/财富分布评价层.md">→ 框架</a></div>
+</div></div>
+
+<div class="card"><h2>参考架构与前沿文献 <span class="tag">方法依据</span></h2>
+<div class="three small">
+<div><b>系统架构</b><ul><li><a href="https://arxiv.org/abs/2009.11189">Qlib: An AI-oriented Quantitative Investment Platform</a>（Data/Model/Portfolio/Execution 分层；评价与执行分离）</li><li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/overview-of-the-global-investment-performance-standards">CFA Institute GIPS</a>：TWR 与管理业绩、MWR 与投资者体验并列</li></ul></div>
+<div><b>市场结构与制度风险</b><ul><li>Zaremba et al. (2021), <i>Herding for profits: Market breadth and the cross-section of global equity returns</i>, Economic Modelling</li><li>Hail &amp; Leuz (2006), <i>International differences in the cost of equity capital</i>, JAR</li><li>Jackson &amp; Roe (2009), <i>Public and private enforcement of securities laws</i>, JFE</li><li>Pástor &amp; Veronesi (2013), <i>Political uncertainty and risk premia</i>, JFE</li></ul></div>
+<div><b>投资者与财富分布</b><ul><li>An, Lou &amp; Shi (2022), <i>Wealth redistribution in bubbles and crashes</i>, JME（中国账户数据）</li><li>Barber, Lee, Liu &amp; Odean (2009), <i>Just How Much Do Individual Investors Lose by Trading?</i>, RFS</li><li>Hou &amp; Robinson (2006), <i>Industry concentration and average stock returns</i>, JF；Moskowitz &amp; Grinblatt (1999), <i>Do Industries Explain Momentum?</i>, JF</li></ul></div>
+</div>
+<div class="small" style="margin-top:8px">完整引用、DOI、每篇文献对应的层与设计含义见 <a href="../docs/财富与制度风险_文献与架构参考.md">文献与架构参考</a>。</div>
+</div>
+
+<div class="card"><h2>吸收规则与治理</h2>
+<div class="chips"><span>A 层：策略评价 / 市场结构仪表盘</span><span>B 层：估值与风险补偿；待数据后计算</span><span>C 层：结果评价，不能由行情反推</span><span>D 层：宏观/政策事件研究</span><span>不进 alpha 因子库</span><span>不进生产白名单</span></div>
+<ul class="small"><li><b>已采用：</b>每个策略报告附 CW/EW/中位数/上涨占比/Top10 贡献、集中度状态/翻转、策略上下文切片。</li><li><b>暂不采用为信号：</b>集中度翻转/领先行业切换/ERP/制度风险溢价需要预注册、滞后、与 network 增量、独立留出；目前均未通过。</li><li><b>数据质量：</b>旧 <code>float_mcap.parquet</code> 仅覆盖 eligible_ic，2024-09-30 仅 2,133/5,037 只，制造过 HHI 0.0571 的假峰值；本层用日线重建到 0.0290，并保留覆盖审计。</li><li><b>不可冒充：</b>个股收益中位数 ≠ 投资者账户收益中位数；E/P−rf ≠ 纯 ERP；股债利差 ≠ 制度性风险溢价；制度规则发布 ≠ 制度信用形成。</li></ul>
+<div class="links"><a href="wealth/INDUSTRY_CONCENTRATION.md">行业集中度与翻转</a><a href="../docs/财富分布评价层.md">四层设计与数据缺口</a><a href="../docs/制度性风险溢价与股债利差.md">制度性风险溢价备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">文献与架构参考</a><a href="wealth/layer_status.json">layer_status.json</a></div>
+</div>
+
+<div class="footer">生成时间 2027-01-01 03:16 · 研究原型，不构成投资建议 · 不连接券商、不自动下单 · 历史表现不代表未来<br>
+数据：fullA_v2 日线 + 全市场自由流通市值代理（volume/turn 反推）；价格收益，不含分红；2026-12 为部分月；外部 2026-12-31 股债利差未写入数据湖。</div>
+</div></body></html>

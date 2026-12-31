@@ -17,7 +17,7 @@ class NavigationTests(unittest.TestCase):
         self.assertTrue((REPORTS / "site_nav.js").exists())
 
     def test_every_page_has_one_global_nav(self):
-        for name in ["index.html", "dashboard.html", "standard.html", "factors.html", "library.html", "full_market.html",
+        for name in ["index.html", "dashboard.html", "standard.html", "wealth.html", "factors.html", "library.html", "full_market.html",
                      "reference.html", "reference_strategy.html", "realtime.html", "daily.html"]:
             txt = (REPORTS / name).read_text(encoding="utf-8")
             self.assertEqual(txt.count('id="ql-site-nav"'), 1, name)
@@ -28,7 +28,7 @@ class NavigationTests(unittest.TestCase):
 
     def test_index_links_all_modules(self):
         txt = (REPORTS / "index.html").read_text(encoding="utf-8")
-        for href in ["dashboard.html", "standard.html", "factors.html", "library.html", "full_market.html", "reference.html",
+        for href in ["dashboard.html", "standard.html", "wealth.html", "factors.html", "library.html", "full_market.html", "reference.html",
                      "reference_strategy.html", "realtime.html", "daily.html"]:
             self.assertIn(f'href="{href}"', txt)
 

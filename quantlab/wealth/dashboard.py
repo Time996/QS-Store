@@ -1,0 +1,359 @@
+"""Render reports/wealth.html and refresh the wealth evaluation layer.
+
+The page is an evaluation / market-structure dashboard, not a strategy page.
+It is intentionally placed under the canonical evaluation architecture (Qlib-
+style separation of data, alpha, portfolio/backtest and evaluation) and never
+feeds the alpha factor registry or production whitelist.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from jinja2 import Template
+
+from . import OUT, ROOT
+from .contracts import layer_status, write_status
+
+DASHBOARD = ROOT / "reports" / "wealth.html"
+
+
+def _flag(v) -> str:
+    return "是" if str(v).strip().lower() in ("true", "1", "yes") else "否"
+
+
+def _bool_series(s: pd.Series) -> pd.Series:
+    return s.map(lambda v: False if pd.isna(v) else str(v).strip().lower() in ("true", "1", "yes"))
+
+
+def _pct(v, digits=1) -> str:
+    if pd.isna(v):
+        return "—"
+    return f"{float(v) * 100:+.{digits}f}%"
+
+
+def _pct_abs(v, digits=1) -> str:
+    if pd.isna(v):
+        return "—"
+    return f"{float(v) * 100:.{digits}f}%"
+
+
+def _svg_hhi(monthly: pd.DataFrame) -> str:
+    d = monthly.copy()
+    d["ym"] = d["ym"].astype(str)
+    d = d.sort_values("ym")
+    vals = d[["hhi_mcap", "hhi_amt20"]].apply(pd.to_numeric, errors="coerce")
+    lo = float(np.nanmin(vals.to_numpy()))
+    hi = float(np.nanmax(vals.to_numpy()))
+    if not np.isfinite(lo) or not np.isfinite(hi) or hi <= lo:
+        return ""
+    lo -= 0.002
+    hi += 0.002
+    W, H, pad = 1000, 230, 38
+    n = len(d)
+
+    def pts(col):
+        out = []
+        for i, v in enumerate(vals[col]):
+            if not np.isfinite(v):
+                continue
+            x = pad + i * (W - 2 * pad) / max(1, n - 1)
+            y = H - pad - (v - lo) / (hi - lo) * (H - 2 * pad)
+            out.append(f"{x:.1f},{y:.1f}")
+        return " ".join(out)
+
+    ticks = "".join(
+        f'<text x="4" y="{H - pad - (v - lo) / (hi - lo) * (H - 2 * pad) + 4:.0f}" fill="#8b95a7" font-size="10">{v:.3f}</text>'
+        for v in np.linspace(lo, hi, 5)
+    )
+    xlabels = []
+    for i, ym in enumerate(d["ym"]):
+        if str(ym).endswith("-01") or i == 0:
+            x = pad + i * (W - 2 * pad) / max(1, n - 1)
+            xlabels.append(f'<text x="{x:.0f}" y="{H - 8}" fill="#8b95a7" font-size="10" text-anchor="middle">{str(ym)[:4]}</text>')
+    return (
+        f'<svg viewBox="0 0 {W} {H}" width="100%" height="230" role="img" aria-label="行业集中度历史">'
+        f'<line x1="{pad}" y1="{H - pad}" x2="{W - pad}" y2="{H - pad}" stroke="#2a3140"/>'
+        f'<line x1="{pad}" y1="{pad}" x2="{pad}" y2="{H - pad}" stroke="#2a3140"/>'
+        f'{ticks}{"".join(xlabels)}'
+        f'<polyline fill="none" stroke="#60a5fa" stroke-width="2" points="{pts("hhi_mcap")}"/>'
+        f'<polyline fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 3" points="{pts("hhi_amt20")}"/>'
+        f'<g font-size="11"><rect x="{W - 240}" y="10" width="10" height="3" fill="#60a5fa"/><text x="{W - 225}" y="16" fill="#e7ecf5">HHI_mcap</text>'
+        f'<rect x="{W - 135}" y="10" width="10" height="3" fill="#fbbf24"/><text x="{W - 120}" y="16" fill="#e7ecf5">HHI_amt20</text></g></svg>'
+    )
+
+
+def _load_frames(out_dir: Path = OUT):
+    monthly_path = out_dir / "industry_concentration_monthly.csv"
+    breadth_path = out_dir / "market_breadth_monthly.csv"
+    industry_path = out_dir / "industry_monthly.csv"
+    context_path = out_dir / "strategy_context_summary.csv"
+    if not monthly_path.exists():
+        raise FileNotFoundError(f"{monthly_path} missing; run python -m quantlab.wealth build first")
+    monthly = pd.read_csv(monthly_path, dtype={"ym": str, "date": str})
+    breadth = pd.read_csv(breadth_path, dtype={"ym": str}) if breadth_path.exists() else pd.DataFrame()
+    industry = pd.read_csv(industry_path, dtype={"ym": str}) if industry_path.exists() else pd.DataFrame()
+    context = pd.DataFrame()
+    if context_path.exists():
+        try:
+            context = pd.read_csv(context_path)
+        except pd.errors.EmptyDataError:
+            context = pd.DataFrame()
+    return monthly, breadth, industry, context
+
+
+def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataFrame, context: pd.DataFrame | None, status: dict) -> str:
+    """Pure render function; dataframes are supplied for testability."""
+    monthly = monthly.copy()
+    monthly["ym"] = monthly["ym"].astype(str)
+    monthly = monthly.sort_values("ym").reset_index(drop=True)
+    latest = monthly.iloc[-1]
+    prev = monthly.iloc[-2] if len(monthly) > 1 else latest
+    latest_ym = str(latest["ym"])
+
+    mb = breadth.copy()
+    if len(mb):
+        mb["ym"] = mb["ym"].astype(str)
+        mb = mb.sort_values("ym")
+    mb_2026 = mb[mb["ym"].str.startswith("2026")] if len(mb) else pd.DataFrame()
+    ytd_cw = float(np.prod(1 + mb_2026["ret_cw"].dropna()) - 1) if len(mb_2026) else float("nan")
+    ytd_ew = float(np.prod(1 + mb_2026["ret_ew"].dropna()) - 1) if len(mb_2026) else float("nan")
+    ytd_median = float(mb_2026["median_ret"].mean()) if len(mb_2026) else float("nan")
+    ytd_up = float(mb_2026["up_ratio"].mean()) if len(mb_2026) else float("nan")
+
+    top = industry[industry["ym"] == latest_ym].sort_values("w_mcap", ascending=False).head(6) if len(industry) else pd.DataFrame()
+    top_rows = top[["industry", "w_mcap", "w_amt", "ret", "n"]].to_dict("records") if len(top) else []
+    top_amt = industry[industry["ym"] == latest_ym].sort_values("w_amt", ascending=False).head(3) if len(industry) else pd.DataFrame()
+    top_amt_rows = top_amt[["industry", "w_amt", "ret"]].to_dict("records") if len(top_amt) else []
+
+    recent_ym = set(monthly["ym"].tail(8).tolist())
+    recent_breadth = mb[mb["ym"].isin(recent_ym)].copy() if len(mb) else pd.DataFrame()
+    if len(recent_breadth):
+        recent_breadth["partial"] = recent_breadth.get("partial", False).fillna(False).astype(bool)
+        recent_breadth = recent_breadth.sort_values("ym")
+    breadth_rows = recent_breadth.to_dict("records") if len(recent_breadth) else []
+
+    def events(col):
+        return monthly[_bool_series(monthly[col])]["ym"].tolist() if col in monthly.columns else []
+
+    event_data = []
+    for prefix, label in [("hhi_mcap", "市值集中度"), ("hhi_amt20", "成交集中度")]:
+        event_data.append({
+            "label": label,
+            "watch_down": events(f"{prefix}_watch_down"),
+            "confirmed_down": events(f"{prefix}_confirmed_down"),
+            "watch_up": events(f"{prefix}_watch_up"),
+            "confirmed_up": events(f"{prefix}_confirmed_up"),
+            "state": latest.get(f"{prefix}_state"),
+            "pct": latest.get(f"{prefix}_pct36"),
+            "d1": latest.get(f"{prefix}_d1"),
+            "d3": latest.get(f"{prefix}_d3"),
+        })
+
+    mcap_changed_mask = _bool_series(monthly["top1_mcap_changed"])
+    ret_changed_mask = _bool_series(monthly["top1_ret_changed"])
+    lead = {
+        "mcap_changed": int(mcap_changed_mask.sum()),
+        "mcap_changed_months": monthly[mcap_changed_mask]["ym"].tolist(),
+        "ret_changed": int(ret_changed_mask.sum()),
+        "rank_mean": float(pd.to_numeric(monthly["ret_rank_corr_1m"], errors="coerce").mean()),
+        "rank_neg": float((pd.to_numeric(monthly["ret_rank_corr_1m"], errors="coerce") < 0).mean()),
+        "turnover": float(pd.to_numeric(monthly["top3_mcap_turnover"], errors="coerce").mean()),
+    }
+
+    context_rows = []
+    if context is not None and len(context):
+        for r in context.to_dict("records"):
+            context_rows.append({
+                "factor": r.get("factor"), "state": r.get("state"), "n": r.get("n"),
+                "mean_ret": r.get("mean_ret"), "mean_excess_ew": r.get("mean_excess_ew"),
+                "mean_excess_cw": r.get("mean_excess_cw"), "hit_rate_vs_ew": r.get("hit_rate_vs_ew"),
+            })
+
+    readiness = status.get("readiness", {}).get("inputs", [])
+    inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D")}
+    state_rows = [
+        {"name": "市值集中度 HHI_mcap", "value": latest["hhi_mcap"], "pct": latest["hhi_mcap_pct36"],
+         "state": latest["hhi_mcap_state"], "d1": latest["hhi_mcap_d1"], "d3": latest["hhi_mcap_d3"],
+         "watch": latest["hhi_mcap_watch_down"], "confirmed": latest["hhi_mcap_confirmed_down"]},
+        {"name": "成交集中度 HHI_amt20", "value": latest["hhi_amt20"], "pct": latest["hhi_amt20_pct36"],
+         "state": latest["hhi_amt20_state"], "d1": latest["hhi_amt20_d1"], "d3": latest["hhi_amt20_d3"],
+         "watch": latest["hhi_amt20_watch_down"], "confirmed": latest["hhi_amt20_confirmed_down"]},
+    ]
+    kpi = {
+        "asof": str(latest.get("date", latest_ym)),
+        "hhi_mcap": latest["hhi_mcap"], "hhi_mcap_pct": latest["hhi_mcap_pct36"], "hhi_mcap_state": latest["hhi_mcap_state"],
+        "hhi_amt20": latest["hhi_amt20"], "hhi_amt20_pct": latest["hhi_amt20_pct36"], "hhi_amt20_state": latest["hhi_amt20_state"],
+        "top1_industry": latest.get("top1_industry"), "top1_mcap": latest.get("top1_mcap"), "cr3": latest.get("cr3_mcap"),
+        "ytd_cw": ytd_cw, "ytd_ew": ytd_ew, "ytd_median": ytd_median, "ytd_up": ytd_up,
+        "top_amt_industry": latest.get("top1_amt20_industry"),
+        "erp_status": status.get("erp_institutional", {}).get("status", "unknown"),
+        "n_months": len(monthly),
+    }
+    template = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>财富结构与制度风险评价台 · Wealth & Institutional Evaluation</title>
+<style>
+:root{--bg:#090d15;--card:#111827;--line:#243044;--tx:#e7ecf5;--mut:#8b95a7;--blue:#60a5fa;--amber:#fbbf24;--rose:#fb7185;--green:#34d399;--purple:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1320px;margin:0 auto;padding:26px 24px 60px}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+.kicker{font-size:11px;letter-spacing:.14em;color:var(--blue);font-weight:700}.hero h1{font-size:28px;margin:5px 0 4px;letter-spacing:-.01em}.sub{color:var(--mut);font-size:12px;margin-top:4px}.links{font-size:12px;display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.banner{border:1px solid rgba(251,113,133,.38);background:rgba(251,113,133,.065);border-radius:10px;padding:11px 14px;font-size:12px;color:#fecdd3;margin-bottom:16px}.banner b{color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 20px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px}.kpi .k{font-size:10px;color:var(--mut);letter-spacing:.04em}.kpi .v{font-size:20px;font-weight:750;margin-top:2px}.kpi .s{font-size:10px;color:var(--mut);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.card h3{font-size:13px;margin:14px 0 6px;color:#cbd5e1}
+.tag{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--mut);font-weight:400}.tag.blue{color:#93c5fd;border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}.tag.amber{color:#fcd34d;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.07)}.tag.purple{color:#c4b5fd;border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.08)}.tag.green{color:#6ee7b7;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}tr:hover td{background:#172234}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.small{font-size:11px;color:var(--mut)}.good{color:var(--green)}.bad{color:var(--rose)}.warn{color:var(--amber)}.mut{color:var(--mut)}
+.formula{background:#0c1422;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:Consolas,monospace;font-size:12px;color:#cfe0ff;margin:6px 0}
+ul{margin:6px 0 0 18px;padding:0}li{margin:3px 0}.chips span{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;font-size:11px;color:var(--mut)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.footer{margin-top:22px;color:var(--mut);font-size:11px;line-height:1.8}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(3,1fr)}.two,.three{grid-template-columns:1fr}}@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:22px}}
+</style></head><body>
+<div class="wrap">
+<div class="top"><div class="hero"><div class="kicker">WEALTH & INSTITUTIONAL LAYER · CANONICAL EVALUATION</div><h1>财富结构与制度风险评价台</h1>
+<div class="sub">A 市场结构/广度 · B 股权风险溢价/制度性风险溢价 · C 投资者实际收益 · D 宏观/政策 · 仅评价与监测，不是策略</div></div>
+<div class="links"><a href="standard.html">← 标准研究台</a><a href="wealth/INDUSTRY_CONCENTRATION.md">行业集中度与翻转报告</a><a href="../docs/财富分布评价层.md">四层框架</a><a href="../docs/制度性风险溢价与股债利差.md">制度性风险溢价备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">参考文献</a></div></div>
+<div class="banner"><b>边界：</b>这是评价层，不是 alpha 因子、不是交易信号、不进白名单、不改生产。数据截至 <b>{{ k.asof }}</b>（本地行情至 2026-12-21，最后一个月为 12-01 至 12-21 的部分月）。{{ n_months }} 个月末面板；<b>当前没有已验证策略</b>。</div>
+<div class="kpis">
+<div class="kpi"><div class="k">数据截至</div><div class="v">{{ k.asof }}</div><div class="s">价格收益口径 · 不含分红</div></div>
+<div class="kpi"><div class="k">HHI_mcap</div><div class="v">{{ '%.4f'|format(k.hhi_mcap) }}</div><div class="s">{{ '%.3f'|format(k.hhi_mcap_pct) }} 分位 · {{ k.hhi_mcap_state }}</div></div>
+<div class="kpi"><div class="k">HHI_amt20</div><div class="v">{{ '%.4f'|format(k.hhi_amt20) }}</div><div class="s">{{ '%.3f'|format(k.hhi_amt20_pct) }} 分位 · {{ k.hhi_amt20_state }}</div></div>
+<div class="kpi"><div class="k">前三大行业</div><div class="v">{{ '%.1f'|format(k.cr3*100) }}%</div><div class="s">{{ k.top1_industry }} {{ '%.1f'|format(k.top1_mcap*100) }}%</div></div>
+<div class="kpi"><div class="k">2026 全A</div><div class="v">{{ '%.1f'|format(k.ytd_cw*100) }}%</div><div class="s">CW · EW {{ '%.1f'|format(k.ytd_ew*100) }}%</div></div>
+<div class="kpi"><div class="k">制度风险溢价</div><div class="v warn" style="font-size:16px">未确认下降</div><div class="s">ERP 未计算 · 数据缺失</div></div>
+</div>
+
+<div class="card"><h2>A · 市场结构：指数由谁贡献？ <span class="tag blue">已实现</span> <span class="tag">评价层</span></h2>
+<div class="two"><div>
+<table><tr><th>集中度</th><th>值</th><th>36月分位</th><th>状态</th><th>1月</th><th>3月</th><th>预警</th><th>确认</th></tr>
+{% for r in state_rows %}<tr><td>{{ r.name }}</td><td>{{ '%.4f'|format(r.value) }}</td><td>{{ '%.1f'|format(r.pct*100) }}%</td><td>{{ r.state }}</td><td>{{ '%+.1f'|format(r.d1*100) }}%</td><td>{{ '%+.1f'|format(r.d3*100) }}%</td><td>{{ '是' if r.watch else '否' }}</td><td>{{ '是' if r.confirmed else '否' }}</td></tr>{% endfor %}
+</table>
+<div class="small" style="margin-top:6px">“翻转”：high 且 3 月变化为负=预警；再要求 1 月同向=确认。当前两者均为 high，但都不满足预警/确认条件。</div>
+<div style="margin-top:8px">{{ chart|safe }}</div>
+<div class="small">图：2019-04 至 2026-12 行业市值集中度（蓝）与 20 日成交集中度（黄虚线）。绝对 HHI 受上市数量/行业结构影响，比较用滚动分位。</div>
+</div><div>
+<h3>最新行业权重（按自由流通市值）</h3>
+<table><tr><th>行业</th><th>市值份额</th><th>成交份额</th><th>当月收益</th><th>股票数</th></tr>
+{% for r in top_rows %}<tr><td>{{ r.industry }}</td><td>{{ '%.1f'|format(r.w_mcap*100) }}%</td><td>{{ '%.1f'|format(r.w_amt*100) }}%</td><td>{{ '%+.1f'|format(r.ret*100) }}%</td><td>{{ r.n }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">成交额前三：{% for r in top_amt_rows %}{{ r.industry }} {{ '%.1f'|format(r.w_amt*100) }}%{% if not loop.last %}、{% endif %}{% endfor %}。第一大市值行业：{{ k.top1_industry }}（{{ '%.1f'|format(k.top1_mcap*100) }}%）；第一大成交行业：{{ k.top_amt_industry }}。</div>
+</div></div>
+<h3>2026 年月度广度：指数 ≠ 典型股票</h3>
+<table><tr><th>月份</th><th>CW 指数</th><th>EW 等权</th><th>个股中位数</th><th>上涨占比</th><th>Top10 贡献</th><th>Top10 贡献/CW</th><th>说明</th></tr>
+{% for r in breadth_rows %}<tr><td>{{ r.ym }}{% if r.partial %} *{% endif %}</td><td>{{ '%+.1f'|format(r.ret_cw*100) }}%</td><td>{{ '%+.1f'|format(r.ret_ew*100) }}%</td><td>{{ '%+.1f'|format(r.median_ret*100) }}%</td><td>{{ '%.1f'|format(r.up_ratio*100) }}%</td><td>{{ '%+.2f'|format(r.top10_contrib*100) }}pp</td><td>{{ '%.1f'|format(r.top10_share*100) if r.top10_share == r.top10_share else '—' }}%</td><td class="small">{% if r.ym == '2026-06' %}指数涨、典型股票大跌{% elif r.ym == '2026-10' %}普跌，权重缓冲{% elif r.partial %}部分月{% endif %}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">Top10 贡献/CW 可为负或 >100%：负值表示前十大权重与指数方向相反；>100% 表示其余股票在抵消指数。* 为 2026-12-21 前部分月。2026 年初至 12-21：CW {{ '%+.1f'|format(k.ytd_cw*100) }}%、EW {{ '%+.1f'|format(k.ytd_ew*100) }}%；月度中位数平均 {{ '%+.1f'|format(k.ytd_median*100) }}%、上涨占比平均 {{ '%.1f'|format(k.ytd_up*100) }}%。</div>
+<details><summary>翻转事件与领先行业切换（点击展开）</summary>
+{% for e in event_data %}<div class="small" style="margin-top:6px"><b>{{ e.label }}</b>：watch_down {{ e.watch_down|join('、') or '无' }}；confirmed_down {{ e.confirmed_down|join('、') or '无' }}；watch_up {{ e.watch_up|join('、') or '无' }}；confirmed_up {{ e.confirmed_up|join('、') or '无' }}</div>{% endfor %}
+<div class="small" style="margin-top:6px">第一大市值行业变化 {{ lead.mcap_changed }} 次（{{ lead.mcap_changed_months|join('、') or '无' }}）；前三大行业月均换手 {{ '%.1f'|format(lead.turnover*100) }}%；“上月末前十大行业中本月收益第一”的变化 {{ lead.ret_changed }}/{{ n_months }} 个月；行业收益月排名相关均值 {{ '%+.3f'|format(lead.rank_mean) }}（负相关占比 {{ '%.1f'|format(lead.rank_neg*100) }}%）。领涨行业切换接近月度噪声，不是集中度翻转。</div>
+</details>
+<h3>已有 L4 候选的市场结构切片（描述性；不是新业绩结论）</h3>
+<table><tr><th>候选</th><th>HHI_mcap 状态</th><th>月数</th><th>月均收益</th><th>相对 EW</th><th>相对 CW</th><th>跑赢 EW 月份占比</th></tr>
+{% for r in context_rows %}<tr><td>{{ r.factor }}</td><td>{{ r.state }}</td><td>{{ r.n }}</td><td>{{ '%+.2f'|format(r.mean_ret*100) }}%</td><td>{{ '%+.2f'|format(r.mean_excess_ew*100) }}%</td><td>{{ '%+.2f'|format(r.mean_excess_cw*100) }}%</td><td>{{ '%.0f'|format(r.hit_rate_vs_ew*100) }}%</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">来自 `value` / `book_yield` 的次日开盘现金账本（L4）月度净值；样本小、区间重叠，且 L4 复核超额不显著（p=0.73/0.77），这里只做评价层如何吸收的示例，不能推断因果或升级候选。{% if not context_rows %}当前没有可用的策略上下文文件。{% endif %}</div>
+<div class="links"><a href="wealth/INDUSTRY_CONCENTRATION.md">→ 完整报告</a><a href="wealth/industry_concentration_monthly.csv">→ 月度面板</a><a href="wealth/market_breadth_monthly.csv">→ 广度 CSV</a><a href="wealth/industry_monthly.csv">→ 行业 CSV</a><a href="wealth/strategy_context.csv">→ 策略上下文</a></div>
+</div>
+
+<div class="card"><h2>B · 股权风险溢价 / 制度性风险溢价 <span class="tag purple">设计 + 桥接工具</span> <span class="tag amber">数据缺口</span></h2>
+<div class="two"><div>
+<div class="formula">spread = E/P − rf<br>Δspread = Δ(E/P) − Δrf<br>E1/P1 − E0/P0 = (E1−E0)/P1 + E0×(1/P1−1/P0)</div>
+<div class="small">2026 外部观察（对话提供、未入库）：沪深300 股债利差 5.95%（2025 年末 5.33%），2017 年以来约 79.3% 分位；E/P +0.34pp、10Y −0.28pp、利差 +0.61pp（四舍五入后按表相加为 +0.62pp）。<b>不能把利差直接叫制度性风险溢价，也不能据此确认制度风险下降。</b></div>
+<h3>制度性风险溢价的证据位置</h3>
+<ul class="small"><li><b>de jure：</b>规则、执法、赔偿制度变化（已发生，但不足以单独判定）。</li><li><b>de facto：</b>立案、处罚、赔偿到账、诉讼周期、退市、审计处罚的持续改善。</li><li><b>priced：</b>隐含 ERP/资本成本、A-H 溢价、中美行业中性估值、暴露公司风险溢价的持续收窄。</li><li><b>验证：</b>6–12 个月持续、多个独立指标、事件研究、预注册、未来留出。</li></ul>
+{{ verdict_html|safe }}
+</div><div>
+<h3>当前判定</h3>
+<div class="banner" style="margin-bottom:10px">制度改革在推进；<b>尚未看到市场持续、广泛地下调制度性风险溢价</b>；2026 年股债利差走阔不构成“下降”的证据，也不足以单独归因于“制度风险上升”。</div>
+<h3>输入数据契约（{{ inputs_by_layer.B|length }} 项）</h3>
+<table><tr><th>输入</th><th>状态</th><th>缺失列</th></tr>
+{% for r in inputs_by_layer.B %}<tr><td title="{{ r.desc }}">{{ r.key }}</td><td class="{{ 'good' if r.status == 'ready' else 'warn' }}">{{ r.status }}</td><td class="small">{{ r.missing_columns|join(', ') or '—' }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">10Y 国债、全收益指数、PIT 安全 TTM、A-H 配对、中美匹配估值、执法/赔偿数据均未入库；<b>ERP 数值不计算</b>。公式、识别策略与证伪标准见 <a href="../docs/制度性风险溢价与股债利差.md">备忘录</a>，已实现桥接函数见 <a href="../docs/财富分布评价层.md">四层框架</a>。</div>
+</div></div></div>
+
+<div class="two">
+<div class="card"><h2>C · 投资者实际收益 <span class="tag">工具就绪</span> <span class="tag amber">缺账户/申赎</span></h2>
+<div class="small">账户收益中位数、盈利账户占比和基金持有人 MWR 不能由行情反推。系统已提供：</div>
+<ul class="small"><li><b>TWR：</b>时间加权收益，衡量产品/管理；</li><li><b>MWR（XIRR）：</b>资金加权收益，衡量投资者真实体验；</li><li><b>behavior gap：</b>MWR − TWR；<b>收益分布：</b>均值/中位数/盈利占比/P10/P90。</li></ul>
+<div class="small" style="margin-top:6px">当前输入：{{ status.investor_returns.inputs_ready }} 就绪；账户与基金申赎数据未入库。输入清单：{{ inputs_by_layer.C|map(attribute='key')|join('、') }}。工具见 <code>quantlab/wealth/investor.py</code>。</div>
+</div>
+<div class="card"><h2>D · 宏观 / 政策 <span class="tag">设计层</span> <span class="tag amber">数据缺失</span></h2>
+<div class="small">宽基 ETF/平准基金、M2、居民资产、持有人结构属于独立宏观/政策层。应分开报告：<b>指数稳定</b>、<b>市场交易功能</b>、<b>投资者财富改善</b>；不能用指数涨跌或单一 M2 增速代替。</div>
+<div class="small" style="margin-top:6px">当前输入：{{ status.macro_policy.inputs_ready }} 就绪；M2/ETF 申赎/持有人数据缺失。输入清单：{{ inputs_by_layer.D|map(attribute='key')|join('、') }}。QS-Store 未找到既有 M2 研究。<a href="../docs/财富分布评价层.md">→ 框架</a></div>
+</div></div>
+
+<div class="card"><h2>参考架构与前沿文献 <span class="tag">方法依据</span></h2>
+<div class="three small">
+<div><b>系统架构</b><ul><li><a href="https://arxiv.org/abs/2009.11189">Qlib: An AI-oriented Quantitative Investment Platform</a>（Data/Model/Portfolio/Execution 分层；评价与执行分离）</li><li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/overview-of-the-global-investment-performance-standards">CFA Institute GIPS</a>：TWR 与管理业绩、MWR 与投资者体验并列</li></ul></div>
+<div><b>市场结构与制度风险</b><ul><li>Zaremba et al. (2021), <i>Herding for profits: Market breadth and the cross-section of global equity returns</i>, Economic Modelling</li><li>Hail &amp; Leuz (2006), <i>International differences in the cost of equity capital</i>, JAR</li><li>Jackson &amp; Roe (2009), <i>Public and private enforcement of securities laws</i>, JFE</li><li>Pástor &amp; Veronesi (2013), <i>Political uncertainty and risk premia</i>, JFE</li></ul></div>
+<div><b>投资者与财富分布</b><ul><li>An, Lou &amp; Shi (2022), <i>Wealth redistribution in bubbles and crashes</i>, JME（中国账户数据）</li><li>Barber, Lee, Liu &amp; Odean (2009), <i>Just How Much Do Individual Investors Lose by Trading?</i>, RFS</li><li>Hou &amp; Robinson (2006), <i>Industry concentration and average stock returns</i>, JF；Moskowitz &amp; Grinblatt (1999), <i>Do Industries Explain Momentum?</i>, JF</li></ul></div>
+</div>
+<div class="small" style="margin-top:8px">完整引用、DOI、每篇文献对应的层与设计含义见 <a href="../docs/财富与制度风险_文献与架构参考.md">文献与架构参考</a>。</div>
+</div>
+
+<div class="card"><h2>吸收规则与治理</h2>
+<div class="chips"><span>A 层：策略评价 / 市场结构仪表盘</span><span>B 层：估值与风险补偿；待数据后计算</span><span>C 层：结果评价，不能由行情反推</span><span>D 层：宏观/政策事件研究</span><span>不进 alpha 因子库</span><span>不进生产白名单</span></div>
+<ul class="small"><li><b>已采用：</b>每个策略报告附 CW/EW/中位数/上涨占比/Top10 贡献、集中度状态/翻转、策略上下文切片。</li><li><b>暂不采用为信号：</b>集中度翻转/领先行业切换/ERP/制度风险溢价需要预注册、滞后、与 network 增量、独立留出；目前均未通过。</li><li><b>数据质量：</b>旧 <code>float_mcap.parquet</code> 仅覆盖 eligible_ic，2024-09-30 仅 2,133/5,037 只，制造过 HHI 0.0571 的假峰值；本层用日线重建到 0.0290，并保留覆盖审计。</li><li><b>不可冒充：</b>个股收益中位数 ≠ 投资者账户收益中位数；E/P−rf ≠ 纯 ERP；股债利差 ≠ 制度性风险溢价；制度规则发布 ≠ 制度信用形成。</li></ul>
+<div class="links"><a href="wealth/INDUSTRY_CONCENTRATION.md">行业集中度与翻转</a><a href="../docs/财富分布评价层.md">四层设计与数据缺口</a><a href="../docs/制度性风险溢价与股债利差.md">制度性风险溢价备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">文献与架构参考</a><a href="wealth/layer_status.json">layer_status.json</a></div>
+</div>
+
+<div class="footer">生成时间 {{ now }} · 研究原型，不构成投资建议 · 不连接券商、不自动下单 · 历史表现不代表未来<br>
+数据：fullA_v2 日线 + 全市场自由流通市值代理（volume/turn 反推）；价格收益，不含分红；2026-12 为部分月；外部 2026-12-31 股债利差未写入数据湖。</div>
+</div></body></html>"""
+    verdict_html = f'<div class="small" style="margin-top:8px"><b>当前状态：</b>{status.get("erp_institutional", {}).get("verdict", "")}</div>'
+    html = Template(template).render(
+        k=kpi, state_rows=state_rows, chart=_svg_hhi(monthly), top_rows=top_rows, top_amt_rows=top_amt_rows,
+        breadth_rows=breadth_rows, event_data=event_data, lead=lead, context_rows=context_rows, n_months=len(monthly),
+        verdict_html=verdict_html, inputs_by_layer=inputs_by_layer, status=status,
+        now=datetime.now().strftime("%Y-%m-%d %H:%M"),
+    )
+    return html
+
+
+def render(out_dir: Path = OUT, dashboard_path: Path = DASHBOARD) -> str:
+    monthly, breadth, industry, context = _load_frames(out_dir)
+    status_path = out_dir / "layer_status.json"
+    status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else layer_status(ROOT)
+    html = render_page(monthly, breadth, industry, context, status)
+    out = Path(dashboard_path)
+    out.write_text(html, encoding="utf-8", newline="\n")
+    return str(out)
+
+
+def refresh() -> Path:
+    """Rebuild A-layer data, strategy context, readiness status and the page."""
+    from .context import build_strategy_context
+    from .industry import collect, write_outputs
+    data = collect()
+    write_outputs(data)
+    build_strategy_context()
+    write_status(ROOT)
+    p = render()
+    try:
+        from ..standard.navigation import inject_file
+        inject_file(Path(p), "wealth")
+    except Exception:
+        pass
+    return Path(p)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Build and render the wealth / institutional dashboard")
+    parser.add_argument("--render-only", action="store_true", help="use existing CSV/JSON, do not recompute")
+    args = parser.parse_args(argv)
+    if args.render_only:
+        p = render()
+        try:
+            from ..standard.navigation import inject_file
+            inject_file(Path(p), "wealth")
+        except Exception:
+            pass
+    else:
+        p = refresh()
+    print("saved", p)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

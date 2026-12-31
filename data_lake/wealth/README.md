@@ -1,0 +1,46 @@
+# data_lake/wealth — 财富/制度风险层输入契约
+
+这是评价层的外部输入目录；**不放入任何用合成值、拍脑袋估值或未来修订值冒充的序列**。文件放好后运行：
+
+```powershell
+python -X utf8 -m quantlab.wealth status
+python -X utf8 -m quantlab.wealth
+```
+
+`quantlab/wealth/contracts.py` 会逐项检查存在性与列名，结果写入 `reports/wealth/layer_status.json`，并在 `reports/wealth.html` 的 B/C/D 区展示。数据文件（parquet）被 `.gitignore` 忽略；只保留本 README。
+
+## 期望文件与字段
+
+### B 层：ERP / 制度性风险溢价
+
+| 文件 | 层 | 必需列 | 说明 |
+|---|---|---|---|
+| `cn10y.parquet` | B | `date, yield_10y` | 中国 10Y 国债收益率；小数（0.025=2.5%）；月末或日频 |
+| `equity_total_return.parquet` | B | `date, index, total_return` | 宽基全收益指数（含分红）；小数简单收益 |
+| `csi300_earnings.parquet` | B | `date, earnings_ttm, market_cap, payout, growth_expectation` | PIT 安全 TTM 盈利/估值输入；必须用原始首次公告日，不能用修订后财报回溯 |
+| `ah_pairs.parquet` | B | `date, code, industry, a_price, h_price, cny_per_hkd, a_shares, h_shares` | 同一公司 A/H 配对；A 价 CNY、H 价 HKD、汇率 CNY/HKD |
+| `cn_us_matched.parquet` | B | `date, industry, country, pe, pb, roe, growth` | 行业匹配的中美估值面板；控制增长/ROE/会计/无风险利率 |
+| `enforcement_events.parquet` | B | `date, code, event_type, amount, status` | 实际执法、处罚、赔偿、诉讼、退市等 de facto 数据 |
+
+### C 层：投资者实际收益
+
+| 文件 | 层 | 必需列 | 说明 |
+|---|---|---|---|
+| `fund_flows.parquet` | C | `date, fund, contribution, nav` | 基金/ETF 申赎与份额净值；contribution 负=投资者投入 |
+| `account_returns.parquet` | C | `date, account_id, return` | 匿名账户收益分布；账户收益中位数/盈利占比不可由行情反推 |
+
+### D 层：宏观 / 政策
+
+| 文件 | 层 | 必需列 | 说明 |
+|---|---|---|---|
+| `etf_flows.parquet` | D | `date, code, shares, nav, flow` | 宽基 ETF 份额/流量；持有人结构另表 |
+| `m2.parquet` | D | `date, m2` | M2/社融/居民资产；需记录单位与口径 |
+
+## 强制口径
+
+- ERP：用全收益与同期无风险利率；`E/P − rf` 只是代理，不是纯 ERP；不能把股债利差叫“制度性风险溢价”。
+- 制度性风险：规则变化、实际执行、市场定价分开；A-H、中美匹配、事件研究、暴露公司定价是多维证据，单一指标不能定论。
+- 投资者收益：TWR 用于管理业绩，MWR/IRR 用于投资者真实现金流体验，两者并列；不得用个股收益中位数代替账户收益中位数。
+- 所有外部数据必须记录来源、抓取日期、复权/汇率/单位、样本与偏差；未来修订数据不得用于历史 PIT 回测。
+
+完整设计见 `docs/财富分布评价层.md`、`docs/制度性风险溢价与股债利差.md`、`docs/财富与制度风险_文献与架构参考.md`。
