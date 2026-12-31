@@ -209,6 +209,9 @@ def layer_status(root: Path = ROOT) -> dict:
                     "hhi_mcap_pct36": float(r.get("hhi_mcap_pct36")),
                     "hhi_amt20": float(r.get("hhi_amt20")), "hhi_amt20_state": str(r.get("hhi_amt20_state")),
                     "hhi_amt20_pct36": float(r.get("hhi_amt20_pct36")),
+                    "industry_coverage": float(r.get("coverage")) if pd.notna(r.get("coverage")) else None,
+                    "industry_fallback_share": float(r.get("fallback_share")) if pd.notna(r.get("fallback_share")) else None,
+                    "sample_ok": bool(r.get("sample_ok")) if pd.notna(r.get("sample_ok")) else None,
                 }
         except Exception:
             latest = None
@@ -228,6 +231,8 @@ def layer_status(root: Path = ROOT) -> dict:
                       "context.attach_context", "indicator_eval.build_indicator_eval"],
             "report": "reports/wealth/INDUSTRY_CONCENTRATION.md", "dashboard": "wealth.html",
             "latest": latest,
+            "industry_method": "static_latest_industry_approx",
+            "industry_note": "每只股票取最新可得 PIT 行业（128 类），缺失用 Baostock/证监会快照补；历史分类变更不回溯。逐月覆盖率/补充占比/sample_ok 见 reports/wealth/industry_coverage_month_end.csv。",
         },
         "erp_institutional": {
             "status": "tools_ready_data_missing" if b_ready == 0 else ("partial" if readiness["by_layer"]["B"]["status"] != "ready" else "ready"),

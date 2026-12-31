@@ -19,13 +19,18 @@
     "latest": {
       "ym": "2026-12",
       "date": "2026-12-31",
-      "hhi_mcap": 0.0346940794484897,
+      "hhi_mcap": 0.0346876148814191,
       "hhi_mcap_state": "high",
       "hhi_mcap_pct36": 1.0,
-      "hhi_amt20": 0.0354131563636264,
+      "hhi_amt20": 0.0353636831091167,
       "hhi_amt20_state": "high",
-      "hhi_amt20_pct36": 0.8611111111111112
-    }
+      "hhi_amt20_pct36": 0.8611111111111112,
+      "industry_coverage": 0.9998083924123397,
+      "industry_fallback_share": 0.000383288616328,
+      "sample_ok": true
+    },
+    "industry_method": "static_latest_industry_approx",
+    "industry_note": "每只股票取最新可得 PIT 行业（128 类），缺失用 Baostock/证监会快照补；历史分类变更不回溯。逐月覆盖率/补充占比/sample_ok 见 reports/wealth/industry_coverage_month_end.csv。"
   },
   "erp_institutional": {
     "status": "tools_ready_data_missing",
