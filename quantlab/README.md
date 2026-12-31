@@ -6,7 +6,7 @@
 | standard | `quantlab/standard/` | **canonical** | factor registry/eval, inventory, verify, CLI |
 | risk / portfolio / execution | `quantlab/risk/`, `portfolio/`, `execution/` | **canonical layer** | Barra-lite; constrained optimizer; costs/capacity |
 | evaluation / walkforward | `quantlab/evaluation/`, `quantlab/walkforward/` | **canonical layer** | DSR/NW/drawdown; expanding+embargo splits |
-| wealth / institutional | `quantlab/wealth/` | **canonical evaluation layer** | market breadth/concentration/flip, conditional factor/strategy evaluation, indicator self-evaluation, ERP bridge, investor MWR/TWR, trading fairness/microstructure, capital liquidity/patient capital, data contracts, dashboard; **not alpha** |
+| wealth / institutional | `quantlab/wealth/` | **canonical evaluation layer** | market breadth/concentration/flip, conditional factor/strategy evaluation, indicator self-evaluation, ERP bridge, investor MWR/TWR, trading fairness/microstructure, capital liquidity/patient capital, equity supply/"four forces", data contracts, dashboard; **not alpha** |
 | alpha / pipeline | `quantlab/alpha/linear.py`, `quantlab/pipeline/walkforward_linear.py` | **canonical layer** | Qlib-style Ridge alpha→risk→optimizer→cost walk-forward replay |
 | data | `quantlab/data_lake.py`, `db.py`, `fetch_*.py`, `providers/` | legacy platform | PIT lake and providers |
 | factors | `quantlab/scoring.py`, `classic_factors.py`, `alpha101.py`, `alpha158.py`, `library.py`, `user_alpha_factors.py` | legacy platform | old 219-factor library; do not shadow `library.py` |
@@ -24,6 +24,8 @@ python -X utf8 -m quantlab.standard factor-eval --factor ep_ttm --neutralize ind
 python -X utf8 -m quantlab.standard site     # 重建 首页+标准研究台，并统一全站全局导航
 python -X utf8 -m quantlab.wealth            # 重建财富结构/制度风险评价台与 A 层数据
 python -X utf8 -m quantlab.standard wealth   # 同上（标准入口）
+python -X utf8 -m quantlab.refresh status    # 数据新鲜度检查
+python -X utf8 -m quantlab.refresh run       # 收盘后补数 + 重建全链路
 ```
 
 Standards: `docs/软件栈标准化_v1.md`, `docs/量化库标准化_v1.md`, `docs/正规量化框架_v1.md`.

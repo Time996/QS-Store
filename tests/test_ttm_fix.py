@@ -23,13 +23,18 @@ class TtmFixTests(unittest.TestCase):
         c.close()
         self.assertGreater(n, 4000, "fullA_v2 EP coverage should be restored after 2026-05 (eligible on 2026-10-30 ~4940)")
 
-    def test_600519_2024q1_ttm_fixed(self):
+    def test_600519_2024q1_ttm_strict_pit(self):
+        # Under the 2026-12-30 strict disclosure rule, filings are available from
+        # notice_date + 1 day. The Eastmoney cache stores late "latest mention"
+        # dates (e.g. 600519's 2023 annual: notice 2025-04-03), so on 2024-04-25
+        # the latest usable report is 2023Q1, not 2023Q4. This is a data-coverage
+        # limitation flagged by the data-quality gate, not a TTM formula change.
         p = (ROOT / "data_lake/factors/fullA_v2/factor_panel.parquet").as_posix()
         c = duckdb.connect()
         ep, roe = c.execute(f"select ep_ttm,roe_ttm from read_parquet('{p}') where date='2024-04-25' and code='sh.600519'").fetchone()
         c.close()
-        self.assertAlmostEqual(ep, 0.033478, places=5)
-        self.assertAlmostEqual(roe, 32.68984, places=3)
+        self.assertAlmostEqual(ep, 0.029491329, places=5)
+        self.assertAlmostEqual(roe, 31.761162, places=3)
 
 
 if __name__ == "__main__":

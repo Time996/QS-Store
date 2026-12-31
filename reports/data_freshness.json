@@ -1,0 +1,25 @@
+{
+  "schema": "data_freshness_v1",
+  "generated_at": "2027-01-01T04:32:49+08:00",
+  "expected_date": "2026-12-31",
+  "expected_source": "argument",
+  "local": {
+    "legacy_prices": "2026-12-31",
+    "legacy_index": "2026-12-31",
+    "legacy_fullmarket": "2026-12-31",
+    "data_lake_daily": "2026-12-31",
+    "fullA_v2": "2026-12-31",
+    "wealth_panel": "2026-12-31",
+    "dashboard_report": "2026-12-31"
+  },
+  "stale": {
+    "legacy_prices": false,
+    "legacy_index": false,
+    "legacy_fullmarket": false,
+    "data_lake_daily": false,
+    "fullA_v2": false,
+    "wealth_panel": false,
+    "dashboard_report": false
+  },
+  "stale_keys": []
+}

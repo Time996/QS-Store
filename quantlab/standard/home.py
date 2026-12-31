@@ -42,6 +42,7 @@ def render() -> str:
     dq = _load("data_quality_gate.json") or {}
     wf = _load("walkforward_linear_riskopt_v1.json") or {}
     inv = _load("stack_inventory.json") or {}
+    fresh = _load("data_freshness.json") or {}
     allr = wf.get("all_2023_2026", {})
     html = Template("""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QUANTLAB · 系统量化研究平台</title>
 <style>
@@ -73,8 +74,8 @@ def render() -> str:
 <li><b>参考组合</b> 包含 参考组合决策台 + 参考策略回测 两个子页；参考策略页仍高亮“参考组合”。</li>
 <li>旧页面的顶部交叉链接 / 返回按钮已隐藏，避免重复冲突；各页内部标签（Tabs）保留。</li>
 </ul></div>
-<div class="links"><a href="standard.html">→ 标准研究台</a><a href="wealth.html">→ 财富结构与制度风险</a><a href="dashboard.html">→ 研究台</a><a href="full_market.html">→ 全市场</a><a href="realtime.html">→ 实时监控</a><a href="../docs/界面信息架构_v1.md">界面信息架构文档</a><a href="../docs/软件栈标准化_v1.md">软件栈标准</a><a href="data_quality_gate.json">数据质量 JSON</a></div>
-<div class="footer">QUANTLAB · 本地研究原型 · 不构成投资建议 · 不连接券商、不自动下单 · 行情可能延迟 · 历史表现不代表未来<br>生成时间 {{ now }} · 数据版本 fullA_v2 · inventory {{ inv.get('file_count','—') }} 文件 / {{ inv.get('total_lines','—') }} 行</div></div></body></html>""").render(groups=MODULES, reg=reg, wl=wl, dq=dq, wf=wf, inv=inv, allr=allr, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
+<div class="links"><a href="standard.html">→ 标准研究台</a><a href="wealth.html">→ 财富结构与制度风险</a><a href="dashboard.html">→ 研究台</a><a href="full_market.html">→ 全市场</a><a href="realtime.html">→ 实时监控</a><a href="data_freshness.json">数据新鲜度</a><a href="../docs/界面信息架构_v1.md">界面信息架构文档</a><a href="../docs/软件栈标准化_v1.md">软件栈标准</a><a href="data_quality_gate.json">数据质量 JSON</a></div>
+<div class="footer">QUANTLAB · 本地研究原型 · 不构成投资建议 · 不连接券商、不自动下单 · 行情可能延迟 · 历史表现不代表未来<br>生成时间 {{ now }} · 数据版本 fullA_v2 · 最新数据目标 {{ fresh.get('expected_date','—') }} · 过期项 {{ fresh.get('stale_keys', [])|join(', ') or '无' }} · inventory {{ inv.get('file_count','—') }} 文件 / {{ inv.get('total_lines','—') }} 行</div></div></body></html>""").render(groups=MODULES, reg=reg, wl=wl, dq=dq, wf=wf, inv=inv, allr=allr, fresh=fresh, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
     out = REPORTS / "index.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "home"); return str(out)
 
 

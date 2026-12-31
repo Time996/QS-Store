@@ -28,7 +28,7 @@ body.ql-nav-on .topbar-right,body.ql-nav-on .topbar-back,body.ql-nav-on > .nav,b
 <div class="banner">审计状态：v3 因 <b>Alpha183 全样本前视</b>作废；v2 旧 +86.59% 因 <b>fullA_v1 TTM 前视</b>（Q1–Q3 用当年年报）作废。当前数据为 <b>fullA_v2</b>；新基线 v2 TTM-fixed OOS +47.89%/IR0.23，<b>不显著</b>；尚无已验证策略。2024–2026 已被反复观察，不可当干净 OOS。详见 docs/。</div>
 <div class="grid">
 <div class="kpi"><div class="k">DATA VERSION</div><div class="v">fullA_v2</div><div class="s">TTM fixed · 2019–2026</div></div>
-<div class="kpi"><div class="k">数据质量门禁</div><div class="v good">PASS</div><div class="s">TTM / 覆盖断崖 / float_mcap</div></div>
+<div class="kpi"><div class="k">数据质量门禁</div><div class="v bad">FAIL</div><div class="s">TTM / 覆盖断崖 / float_mcap</div></div>
 <div class="kpi"><div class="k">因子注册表</div><div class="v">917</div><div class="s">banned 1 · whitelist 0</div></div>
 <div class="kpi"><div class="k">全栈 inventory</div><div class="v">107</div><div class="s">24807 lines</div></div>
 <div class="kpi"><div class="k">Walk-forward</div><div class="v bad">-26.89%</div><div class="s">2023–2026 · 求解成功 100%</div></div>
@@ -37,9 +37,9 @@ body.ql-nav-on .topbar-right,body.ql-nav-on .topbar-back,body.ql-nav-on > .nav,b
 
 <div class="card"><h2>1 · 数据质量门禁 <span class="tag">fullA_v2</span></h2>
 <div class="two"><div><table><tr><th>因子覆盖</th><th>median</th><th>min</th><th>min/median</th><th>状态</th></tr>
-<tr><td>ep_ttm</td><td>88314</td><td>49498</td><td>0.560</td><td class="good">OK</td></tr><tr><td>roe_ttm</td><td>88195</td><td>49443</td><td>0.561</td><td class="good">OK</td></tr><tr><td>bp</td><td>88616</td><td>49670</td><td>0.560</td><td class="good">OK</td></tr>
+<tr><td>ep_ttm</td><td>83130</td><td>0</td><td>0.000</td><td class="bad">CLIFF</td></tr><tr><td>roe_ttm</td><td>82734</td><td>0</td><td>0.000</td><td class="bad">CLIFF</td></tr><tr><td>bp</td><td>86362</td><td>46075</td><td>0.533</td><td class="good">OK</td></tr>
 </table><div class="small" style="margin-top:8px">fullA_v1 TTM：Q1–Q3 用当年年报（未来）→ 覆盖断崖；fullA_v2 已用上年年报修复。</div></div>
-<div><div class="small">flags</div><div class="good">['无']</div><div class="small" style="margin-top:8px">float_mcap：8045646 行（volume/turn反推）</div></div></div></div>
+<div><div class="small">flags</div><div class="bad">['ep_ttm coverage cliff: min/median=0.00', 'roe_ttm coverage cliff: min/median=0.00']</div><div class="small" style="margin-top:8px">float_mcap：8117019 行（volume/turn反推）</div></div></div></div>
 
 <div class="card"><h2>2 · 规范因子评价（fullA_v2，全样本，非OOS） <span class="tag">factor_eval</span></h2>
 <table><tr><th>因子</th><th>期数</th><th>IC均值</th><th>ICIR</th><th>NW t</th><th>多空均值</th><th>多空t</th><th>top decile换手</th></tr>
@@ -73,5 +73,5 @@ body.ql-nav-on .topbar-right,body.ql-nav-on .topbar-back,body.ql-nav-on > .nav,b
 <li><b>执行</b>：冲击/容量/涨跌停/停牌/T+1精确撮合、归因</li>
 <li><b>验证</b>：干净OOS（2027+或paper）；2024–2026已被污染；无trial registry/多重检验</li>
 <li><b>工程</b>：未真正接入开源栈（仅按结构仿写）；CI未配置</li></ul></div>
-<div class="small" style="margin-top:14px">生成时间 2027-01-01 03:16 · <a href="wealth.html">财富结构与制度风险评价台</a> · <a href="../docs/软件栈标准化_v1.md">软件栈标准</a> · <a href="../docs/量化库标准化_v1.md">因子库标准</a> · <a href="../docs/TTM前视审计_2026-12-24.md">TTM审计</a> · <a href="../docs/TCN_v3_audit_v1.md">v3审计</a> · <a href="data_quality_gate.json">data_quality_gate.json</a> · <a href="walkforward_linear_riskopt_v1.json">walkforward JSON</a></div>
+<div class="small" style="margin-top:14px">生成时间 2027-01-01 04:32 · <a href="wealth.html">财富结构与制度风险评价台</a> · <a href="data_freshness.json">数据新鲜度</a> · <a href="../docs/软件栈标准化_v1.md">软件栈标准</a> · <a href="../docs/量化库标准化_v1.md">因子库标准</a> · <a href="../docs/TTM前视审计_2026-12-24.md">TTM审计</a> · <a href="../docs/TCN_v3_audit_v1.md">v3审计</a> · <a href="data_quality_gate.json">data_quality_gate.json</a> · <a href="walkforward_linear_riskopt_v1.json">walkforward JSON</a></div>
 </div></body></html>

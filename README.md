@@ -126,8 +126,18 @@
 - **D 层**：M2、ETF/平准、居民资产属于独立宏观/政策层，等数据；
 - **F 层**：交易基础设施/公平性（托管、接入、增值行情、券商通道、零售执行成本、时延套利、制度使命）；工具 `quantlab/wealth/fairness.py` 与数据契约已接入，本地无消息级/时延数据，不报时延套利占比；
 - **G 层**：货币流动性 vs 资本流动性/耐心资本（险资/养老金等长期持仓、净买入、分红+回购−股权融资、久期/考核/偿付能力）；工具 `quantlab/wealth/capital.py` 与契约已接入，本地缺险资分项/净买入/分红融资/M2，不报资本流动性数值；
+- **H 层**：市场供给与“四大力量”（IPO、减持、增发/再融资、解禁、做空/退市分开）；工具 `quantlab/wealth/supply.py` 与契约已接入，本地缺发行/减持/再融资/解禁/反向机制数据，不把“尚未大规模”当永久支撑；
 - **治理/复跑**：`python -X utf8 -m quantlab.wealth`；`python -X utf8 -m quantlab.standard site` 会重建该页并纳入全局导航；`reports/wealth/layer_status.json` 记录输入契约与缺口；`reports/wealth/INDUSTRY_CONCENTRATION.md` 是 A 层完整报告；
 - **文献/架构参考**：`docs/财富与制度风险_文献与架构参考.md`（Qlib、GIPS、市场广度/集中度、法律制度与权益成本、A-H、财富再分配等）。
+
+### 数据新鲜度与自动补数
+
+- **问题与修复**：旧页面曾停在 2026-12-22、数据湖停在 2026-12-21；根因是旧 `ingest_daily` 跳过已完成代码、缺少增量补数、页面截止日硬编码，且 4 个旧入口 Python 文件为 UTF-16 编码导致 `python -m quantlab` 无法运行。现已修复编码、新增全 A 增量抓取（checkpoint+去重+低并发顺序模式）、`quantlab.refresh` 全链路刷新与动态截止日；
+- **结果（2027-01-01）**：目标日 2026-12-31；旧平台/全市场/`daily_bars`/`fullA_v2`/`float_mcap`/财富面板/仪表盘主日期全部对齐；`daily_bars` 9,012,385 行 / 5,470 只 / 1,941 交易日，应有 5,470 只、缺失 0；强制全量复跑 18 步 errors=0、stale_keys=[]；仪表盘内嵌数据健康与多条件卡同步到 12-31（TCN 研究卡保留 AS OF 12-22 快照）；
+- **已知限制**：12-30 严格公告日（`notice_date+1`）修复后，Eastmoney 的“最新公告日期”对历史报告常为最新重述日，重建使 2019–2020 的 EP/ROE TTM 覆盖为空、`data_quality_gate.json` 报 coverage cliff；需补原始公告日才能恢复早期覆盖，不能用回填掩盖（详见 `docs/TTM前视审计_2026-12-24.md` §6）；
+- **入口**：`python -X utf8 -m quantlab.refresh status`（数据新鲜度）；`python -X utf8 -m quantlab.refresh run`（旧平台+全市场+数据湖+fullA_v2+财富页全量刷新）；
+- **自动任务**：`scripts/daily_refresh.ps1`、`scripts/register_daily_refresh.ps1`；已注册工作日 17:30 收盘任务 + 每日 08:30 补漏；幂等，已是最新日期则跳过；
+- **状态**：`reports/data_freshness.json` 记录目标日与各存储最新日；`logs/daily_refresh.log` 记录每一步；详见 `docs/数据补全与自动刷新.md`。
 
 ## 目录结构
 

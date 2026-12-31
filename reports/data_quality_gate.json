@@ -1,36 +1,44 @@
 {
   "schema": "data_quality_gate_v1",
   "panel": "fullA_v2",
+  "as_of": "2026-12-31",
   "ttm_status": "fixed",
   "months": 96,
   "checks": {
     "ep_ttm": {
-      "median": 88313.5,
-      "min": 49498.0,
-      "min_ratio": 0.5605,
-      "last": 73521.0,
-      "ok": true
+      "median": 83130.0,
+      "min": 0.0,
+      "min_ratio": 0.0,
+      "last": 112705.0,
+      "ok": false
     },
     "roe_ttm": {
-      "median": 88195.0,
-      "min": 49443.0,
-      "min_ratio": 0.5606,
-      "last": 73285.0,
-      "ok": true
+      "median": 82734.0,
+      "min": 0.0,
+      "min_ratio": 0.0,
+      "last": 112344.0,
+      "ok": false
     },
     "bp": {
-      "median": 88615.5,
-      "min": 49670.0,
-      "min_ratio": 0.5605,
-      "last": 73535.0,
+      "median": 86362.5,
+      "min": 46075.0,
+      "min_ratio": 0.5335,
+      "last": 112727.0,
       "ok": true
     },
     "float_mcap": {
-      "rows": 8045646,
-      "nonnull": 8045646,
+      "rows": 8117019,
+      "nonnull": 8117019,
       "ok": true
     }
   },
-  "flags": [],
-  "ok": true
+  "flags": [
+    "ep_ttm coverage cliff: min/median=0.00",
+    "roe_ttm coverage cliff: min/median=0.00"
+  ],
+  "notes": [
+    "ep_ttm/roe_ttm coverage is judged from 2020-07 onward. Since the 2026-12-30 PIT fix, filings are available from their notice date + 1 day; the Eastmoney cache often stores restatement dates for 2019-2020 reports, so those early TTM values are now missing by design.",
+    "A coverage flag here is a research-data limitation to disclose, not a fetch failure; do not backdate restated financials to restore coverage."
+  ],
+  "ok": false
 }

@@ -96,7 +96,8 @@ def main() -> int:
     basic = pd.concat([pd.read_parquet(p) for p in (lake / "curated" / "stock_basic").glob("*.parquet")], ignore_index=True)
     basic["ipo"] = pd.to_datetime(basic["ipo_date"], errors="coerce")
     basic["od"] = pd.to_datetime(basic["out_date"], errors="coerce")
-    exp = basic[(basic["ipo"] <= pd.Timestamp("2026-12-21")) & ((basic["od"].isna()) | (basic["od"] >= pd.Timestamp("2019-01-01")))]
+    max_date = str(counts[3])
+    exp = basic[(basic["ipo"] <= pd.Timestamp(max_date)) & ((basic["od"].isna()) | (basic["od"] >= pd.Timestamp("2019-01-01")))]
     got = set(con.execute("SELECT DISTINCT code FROM b").df().code)
     miss = exp[~exp.code.isin(got)][["code", "name", "out_date"]].to_dict(orient="records")
     payload = {
@@ -115,12 +116,13 @@ def main() -> int:
         },
     }
     write_json(lake / "meta" / "daily_qa.json", payload)
-    report = lake / "QA_2026-12-22.md"
+    report = lake / f"QA_{max_date}.md"
     lines = [
-        "# 全A日线数据质量报告（2019-01-02 ~ 2026-12-21）", "",
+        f"# 全A日线数据质量报告（{payload['min_date']} ~ {payload['max_date']}）", "",
         f"- 生成：{payload['generated_at']}",
         f"- 行数：**{payload['rows']:,}**；股票：**{payload['codes']:,}**；交易日：**{payload['days']}**；日期：{payload['min_date']} ~ {payload['max_date']}",
-        f"- 应有股票池：{payload['expected_codes']:,}；缺失：**{payload['missing_codes']}**（全部为退市股，Sina不提供历史，待Baostock解封/其他源补）",
+        f"- 应有股票池：{payload['expected_codes']:,}；缺失：**{payload['missing_codes']}**"
+        + ("（全部为退市股，Sina不提供历史，待Baostock解封/其他源补）" if payload["missing_codes"] else ""),
         f"- 重复主键：{payload['duplicates']}；quality：`{json.dumps(qa, ensure_ascii=False)}`", "",
         "## 来源", "", "| source | rows | codes |", "|---|---:|---:|",
     ]
@@ -132,9 +134,13 @@ def main() -> int:
     lines += ["", "## 可投/IC研究池（eligible_ic）", "", "| year | eligible rows | eligible codes | pct of rows |", "|---|---:|---:|---:|"]
     for r in per_year_elig.to_dict(orient="records"):
         lines.append(f"| {r['year']} | {r['eligible_rows']:,} | {r['eligible_codes']:,} | {r['pct']}% |")
-    lines += ["", "## 缺失的45只退市股", "", "| code | name | out_date |", "|---|---|---|"]
-    for r in miss:
-        lines.append(f"| {r['code']} | {r['name']} | {r['out_date']} |")
+    lines += ["", f"## 缺失的退市股（{len(miss)}只）", ""]
+    if miss:
+        lines += ["| code | name | out_date |", "|---|---|---|"]
+        for r in miss:
+            lines.append(f"| {r['code']} | {r['name']} | {r['out_date']} |")
+    else:
+        lines.append("无。")
     lines += ["", "> eligible_ic 只是研究池初筛口径，不含次日可买性检查（次日涨跌停/停牌需在回测中另加）。Sina 行 isST 为当前名称近似，非真实历史ST；不能把全A结果当作无偏产品级回测。"]
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(json.dumps({k: payload[k] for k in ("rows", "codes", "days", "expected_codes", "missing_codes", "duplicates", "quality")}, ensure_ascii=False, indent=2))

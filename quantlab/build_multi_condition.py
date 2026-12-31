@@ -92,7 +92,7 @@ def main() -> int:
         "factor_order": factors,
         "factor_labels": {"bp": "BP", "ep_ttm": "EP_TTM", "roe_ttm": "ROE", "range_20": "低波/振幅", "gap_open_20": "高开", "rev_accel": "营收加速", "profit_accel": "净利加速", "max_ret_20": "MAX", "limit_up_20": "涨停", "trend_align": "趋势排列", "ma60_gap": "MA60偏离"},
         "advice": "当前：趋势向下+防守风格（银行/红利相对强）+深回撤/超卖，但广度未冰点、量能未放量 → 多条件底部未触发。不要追趋势、不要左侧抄底；防守仓以价值/质量/低波为主，规避MAX/涨停；待广度≤20%≤15%+放量或底部信号确认再恢复风险预算。",
-        "caveats": ["底部条件统计为2019–2026 HS300，3–29个独立段；未计成本、未做OOS/多重检验；不能单独择时。", "当前市场值：HS300为2026-12-22；全A广度/成交额/BP为2026-12-21（全A日线最新）；风格为ETF pct_chg 60日。", "条件IC为探索性：83个月，280个检验未校正；near_high仅9个月。", "所有内容为研究记录，不构成投资建议。"],
+        "caveats": ["底部条件统计为2019–2026 HS300，3–29个独立段；未计成本、未做OOS/多重检验；不能单独择时。", f"当前市场值：HS300为{cur['date']}；全A广度/成交额/BP为{cur['breadth_date']}（全A日线前一日/最新）；风格为ETF pct_chg 60日。", "条件IC为探索性：83个月，280个检验未校正；near_high仅9个月。", "所有内容为研究记录，不构成投资建议。"],
     }
     (rd / "multi_condition.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print("saved", rd / "multi_condition.json", "triggered", [r["label"] for r in rows if r["triggered"]])

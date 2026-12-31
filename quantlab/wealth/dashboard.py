@@ -249,7 +249,7 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
         r["outcome_label"] = outcome_labels.get(r.get("outcome"), r.get("outcome"))
 
     readiness = status.get("readiness", {}).get("inputs", [])
-    inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D", "F", "G")}
+    inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D", "F", "G", "H")}
     state_rows = [
         {"name": "市值集中度 HHI_mcap", "value": latest["hhi_mcap"], "pct": latest["hhi_mcap_pct36"],
          "state": latest["hhi_mcap_state"], "d1": latest["hhi_mcap_d1"], "d3": latest["hhi_mcap_d3"],
@@ -267,6 +267,8 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
         "top_amt_industry": latest.get("top1_amt20_industry"),
         "erp_status": status.get("erp_institutional", {}).get("status", "unknown"),
         "n_months": len(monthly),
+        "latest_ym": latest_ym,
+        "partial": bool(str(latest.get("partial", "")).strip().lower() in ("true", "1", "yes")),
         "indicator_tests": len(indicator_ic) if indicator_ic is not None else 0,
         "indicator_bh_sig": len(ic_sig),
         "indicator_boot_sig": len(boot_sig),
@@ -295,7 +297,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 <div class="top"><div class="hero"><div class="kicker">WEALTH & INSTITUTIONAL LAYER · CANONICAL EVALUATION</div><h1>财富结构与制度风险评价台</h1>
 <div class="sub">A 市场结构/广度 · B 股权风险溢价/制度性风险溢价 · C 投资者实际收益 · D 宏观/政策 · 仅评价与监测，不是策略</div></div>
 <div class="links"><a href="standard.html">← 标准研究台</a><a href="wealth/INDUSTRY_CONCENTRATION.md">行业集中度与翻转报告</a><a href="../docs/财富分布评价层.md">四层框架</a><a href="../docs/制度性风险溢价与股债利差.md">制度性风险溢价备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">参考文献</a></div></div>
-<div class="banner"><b>边界：</b>这是评价层，不是 alpha 因子、不是交易信号、不进白名单、不改生产。数据截至 <b>{{ k.asof }}</b>（本地行情至 2026-12-21，最后一个月为 12-01 至 12-21 的部分月）。{{ n_months }} 个月末面板；<b>当前没有已验证策略</b>。</div>
+<div class="banner"><b>边界：</b>这是评价层，不是 alpha 因子、不是交易信号、不进白名单、不改生产。数据截至 <b>{{ k.asof }}</b>（最新月末 {{ k.latest_ym }}{% if k.partial %} 为部分月{% else %} 为完整月{% endif %}；由数据湖清单动态读取）。{{ n_months }} 个月末面板；<b>当前没有已验证策略</b>。</div>
 <div class="kpis">
 <div class="kpi"><div class="k">数据截至</div><div class="v">{{ k.asof }}</div><div class="s">价格收益口径 · 不含分红</div></div>
 <div class="kpi"><div class="k">HHI_mcap</div><div class="v">{{ '%.4f'|format(k.hhi_mcap) }}</div><div class="s">{{ '%.3f'|format(k.hhi_mcap_pct) }} 分位 · {{ k.hhi_mcap_state }}</div></div>
@@ -322,7 +324,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 <h3>2026 年月度广度：指数 ≠ 典型股票</h3>
 <table><tr><th>月份</th><th>CW 指数</th><th>EW 等权</th><th>个股中位数</th><th>上涨占比</th><th>Top10 贡献</th><th>Top10 贡献/CW</th><th>说明</th></tr>
 {% for r in breadth_rows %}<tr><td>{{ r.ym }}{% if r.partial %} *{% endif %}</td><td>{{ '%+.1f'|format(r.ret_cw*100) }}%</td><td>{{ '%+.1f'|format(r.ret_ew*100) }}%</td><td>{{ '%+.1f'|format(r.median_ret*100) }}%</td><td>{{ '%.1f'|format(r.up_ratio*100) }}%</td><td>{{ '%+.2f'|format(r.top10_contrib*100) }}pp</td><td>{{ '%.1f'|format(r.top10_share*100) if r.top10_share == r.top10_share else '—' }}%</td><td class="small">{% if r.ym == '2026-06' %}指数涨、典型股票大跌{% elif r.ym == '2026-10' %}普跌，权重缓冲{% elif r.partial %}部分月{% endif %}</td></tr>{% endfor %}</table>
-<div class="small" style="margin-top:6px">Top10 贡献/CW 可为负或 >100%：负值表示前十大权重与指数方向相反；>100% 表示其余股票在抵消指数。* 为 2026-12-21 前部分月。2026 年初至 12-21：CW {{ '%+.1f'|format(k.ytd_cw*100) }}%、EW {{ '%+.1f'|format(k.ytd_ew*100) }}%；月度中位数平均 {{ '%+.1f'|format(k.ytd_median*100) }}%、上涨占比平均 {{ '%.1f'|format(k.ytd_up*100) }}%。</div>
+<div class="small" style="margin-top:6px">Top10 贡献/CW 可为负或 >100%：负值表示前十大权重与指数方向相反；>100% 表示其余股票在抵消指数。{% if k.partial %}* 为 {{ k.latest_ym }} 部分月（截至 {{ k.asof }}）。{% else %}{{ k.latest_ym }} 为完整月（截至 {{ k.asof }}）。{% endif %}2026 年初至 {{ k.asof[5:] }}：CW {{ '%+.1f'|format(k.ytd_cw*100) }}%、EW {{ '%+.1f'|format(k.ytd_ew*100) }}%；月度中位数平均 {{ '%+.1f'|format(k.ytd_median*100) }}%、上涨占比平均 {{ '%.1f'|format(k.ytd_up*100) }}%。</div>
 <details><summary>翻转事件与领先行业切换（点击展开）</summary>
 {% for e in event_data %}<div class="small" style="margin-top:6px"><b>{{ e.label }}</b>：watch_down {{ e.watch_down|join('、') or '无' }}；confirmed_down {{ e.confirmed_down|join('、') or '无' }}；watch_up {{ e.watch_up|join('、') or '无' }}；confirmed_up {{ e.confirmed_up|join('、') or '无' }}</div>{% endfor %}
 <div class="small" style="margin-top:6px">第一大市值行业变化 {{ lead.mcap_changed }} 次（{{ lead.mcap_changed_months|join('、') or '无' }}）；前三大行业月均换手 {{ '%.1f'|format(lead.turnover*100) }}%；“上月末前十大行业中本月收益第一”的变化 {{ lead.ret_changed }}/{{ n_months }} 个月；行业收益月排名相关均值 {{ '%+.3f'|format(lead.rank_mean) }}（负相关占比 {{ '%.1f'|format(lead.rank_neg*100) }}%）。领涨行业切换接近月度噪声，不是集中度翻转。</div>
@@ -427,6 +429,24 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 <div class="links"><a href="../docs/货币流动性与资本流动性_G层.md">→ 资本流动性/耐心资本备忘录</a><a href="../docs/财富分布评价层.md">→ A–G 评价框架</a></div>
 </div></div></div>
 
+<div class="card"><h2>H · 市场供给与“四大力量”：IPO、减持、增发/再融资、反向机制 <span class="tag purple">新层 · 供给/政策</span> <span class="tag amber">H层0/6 · 外部观察未入库</span></h2>
+<div class="two"><div>
+<h3>李大霄的“四大力量”框架（观点，不是系统数据）</h3>
+<div class="small">按 2026-01-15 公开报道，他所说的四股力量是 <b>IPO、减持、增发、反向机制</b>（“反向机制”被媒体解读为可能指做空或退市机制），并判断“现在还没有大规模推进”“现在是救市救起来的市场”。这是一个<b>供给端/政策状态</b>的观察框架，不能直接当成永久看多依据，也不能把“尚未大规模”误读为“没有供给”。</div>
+<div class="banner" style="margin-top:8px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06);color:#fde68a"><b>2026 全年外部观察（媒体/Wind/Choice，未入库）：</b>IPO 约 144–145 家、募资约 2,373–2,381 亿元，数量同比约 +24%、募资同比约 +80%；重要股东<b>净减持</b>约 3,315 亿元（同比约 −12%）；现金分红+回购约 2.70 万亿元、融资约 1.04 万亿元，媒体口径“净回报”约 1.3 万亿元。再融资/定增的不同口径有分歧，需统一口径。结论：<b>IPO 已在加速，“尚未大规模”不是全年静态事实</b>；净减持回落、分红回购扩大对净供给有缓冲，但不能替代对企业回报和制度信用的判断。</div>
+<h3>“反向机制”不能混为一谈</h3>
+<ul class="small"><li><b>做空/融券/转融通：</b>价格发现与对冲工具，可能增加下行压力，也可能改善定价；需要看余额、成交占比、制度限制与顺周期放大。</li><li><b>退市/出清：</b>长期提升市场质量，但短期影响壳价值/小票；不是单纯的“供给扩张”。</li><li>两者都属于“反向机制”的候选解释，必须分开数据化；不能用一句“反向机制没推进”覆盖。</li></ul>
+</div><div>
+<h3>H 层输入契约（{{ inputs_by_layer.H|length }} 项）</h3>
+<table><tr><th>输入</th><th>状态</th><th>缺失列</th></tr>
+{% for r in inputs_by_layer.H %}<tr><td title="{{ r.desc }}">{{ r.key }}</td><td class="{{ 'good' if r.status == 'ready' else 'warn' }}">{{ r.status }}</td><td class="small">{{ r.missing_columns|join(', ') or '—' }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">当前输入就绪 <b>{{ status.supply_balance.inputs_ready }}</b>；本地缺 IPO/减持/再融资/解禁/反向机制/供给政策数据，<b>不计算净供给、未计算供给压力</b>。工具：净权益供给（IPO+再融资+净减持−回购）、净供给/自由流通市值、解禁潜在供给/自由流通市值、融券余额/自由流通市值。</div>
+<h3>净供给与长期资本的平衡</h3>
+<div class="formula">净权益供给 = IPO + 再融资/增发 + 净减持 − 回购<br>净供给/自由流通市值；解禁潜在供给/自由流通市值；做空余额/自由流通市值</div>
+<ul class="small"><li><b>不能只看“未开放”：</b>被压制的 IPO/减持/再融资/解禁是<b>潜在未来供给</b>，政策节奏变化会改变供需；把“尚未大规模”当永久看多，是把政策状态当结构性事实。</li><li><b>也不能只看净供给：</b>发行/再融资若投向高回报项目、做空改善定价，未必是坏事；关键看发行质量、定价、资金用途、投资者回报与制度执行。</li><li><b>与 G 层配合：</b>净供给要靠长期资本净买入吸收；若长期资金是余额增长而非净买入、企业净现金回报差，供给释放更容易形成压力。</li><li><b>与 A/C/F 层配合：</b>看指数/普通股票收益、账户收益、零售成本，避免“指数被供给政策托住但投资者没赚到”。</li></ul>
+<div class="links"><a href="../docs/市场供给与四大力量_H层.md">→ 市场供给/四大力量备忘录</a><a href="../docs/货币流动性与资本流动性_G层.md">→ G层资本流动性</a></div>
+</div></div></div>
+
 <div class="card"><h2>参考架构与前沿文献 <span class="tag">方法依据</span></h2>
 <div class="three small">
 <div><b>系统架构</b><ul><li><a href="https://arxiv.org/abs/2009.11189">Qlib: An AI-oriented Quantitative Investment Platform</a>（Data/Model/Portfolio/Execution 分层；评价与执行分离）</li><li><a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/overview-of-the-global-investment-performance-standards">CFA Institute GIPS</a>：TWR 与管理业绩、MWR 与投资者体验并列</li></ul></div>
@@ -443,7 +463,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 </div>
 
 <div class="footer">生成时间 {{ now }} · 研究原型，不构成投资建议 · 不连接券商、不自动下单 · 历史表现不代表未来<br>
-数据：fullA_v2 日线 + 全市场自由流通市值代理（volume/turn 反推）；价格收益，不含分红；2026-12 为部分月；外部 2026-12-31 股债利差未写入数据湖。</div>
+数据：fullA_v2 日线 + 全市场自由流通市值代理（volume/turn 反推）；价格收益，不含分红；最新月末 {{ k.latest_ym }}{% if k.partial %} 为部分月{% else %} 为完整月{% endif %}；外部观察数据未写入数据湖。</div>
 </div></body></html>"""
     verdict_html = f'<div class="small" style="margin-top:8px"><b>当前状态：</b>{status.get("erp_institutional", {}).get("verdict", "")}</div>'
     html = Template(template).render(

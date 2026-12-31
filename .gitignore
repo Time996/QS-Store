@@ -36,6 +36,7 @@ venv/
 *.log
 reports/_preview*
 reports/rt_snapshot.json
+reports/refresh_status.json
 reports/pdf_pages/
 
 # Secrets & local credentials
