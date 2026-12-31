@@ -10,7 +10,9 @@
       "industry.amount_hhi20",
       "industry.add_concentration_state",
       "industry.leadership_metrics",
-      "industry.breadth_metrics"
+      "industry.breadth_metrics",
+      "context.attach_context",
+      "indicator_eval.build_indicator_eval"
     ],
     "report": "reports/wealth/INDUSTRY_CONCENTRATION.md",
     "dashboard": "wealth.html",

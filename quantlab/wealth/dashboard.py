@@ -104,10 +104,42 @@ def _load_frames(out_dir: Path = OUT):
             context = pd.read_csv(context_path)
         except pd.errors.EmptyDataError:
             context = pd.DataFrame()
-    return monthly, breadth, industry, context
+    factor_state = pd.read_csv(out_dir / "factor_ic_by_state.csv") if (out_dir / "factor_ic_by_state.csv").exists() else pd.DataFrame()
+    strategy_state = pd.read_csv(out_dir / "strategy_by_state.csv") if (out_dir / "strategy_by_state.csv").exists() else pd.DataFrame()
+    indicator_ic = pd.read_csv(out_dir / "state_indicator_ic.csv") if (out_dir / "state_indicator_ic.csv").exists() else pd.DataFrame()
+    return monthly, breadth, industry, context, factor_state, strategy_state, indicator_ic
 
 
-def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataFrame, context: pd.DataFrame | None, status: dict) -> str:
+def _factor_table(factor_state: pd.DataFrame, dim: str) -> list[dict]:
+    """Pivot factor IC into high/mid/low rows for the dashboard."""
+    if factor_state is None or not len(factor_state):
+        return []
+    d = factor_state[factor_state["state_dim"] == dim]
+    if not len(d):
+        return []
+    pref = ["value", "book_yield", "earnings_yield", "quality", "growth", "quality_growth", "all",
+            "cash_quality", "gross_margin", "net_margin", "roe", "revenue_yoy", "net_profit_yoy"]
+    ic = d.pivot_table(index="factor", columns="state", values="mean_ic_neutral")
+    n = d.pivot_table(index="factor", columns="state", values="n")
+    order = [f for f in pref if f in ic.index] + [f for f in ic.index if f not in pref]
+    rows = []
+    for f in order:
+        rows.append({
+            "factor": f,
+            "ic_high": ic.loc[f, "high"] if "high" in ic.columns else float("nan"),
+            "ic_mid": ic.loc[f, "mid"] if "mid" in ic.columns else float("nan"),
+            "ic_low": ic.loc[f, "low"] if "low" in ic.columns else float("nan"),
+            "n_high": int(n.loc[f, "high"]) if "high" in n.columns else 0,
+            "n_mid": int(n.loc[f, "mid"]) if "mid" in n.columns else 0,
+            "n_low": int(n.loc[f, "low"]) if "low" in n.columns else 0,
+            "high_low": (ic.loc[f, "high"] - ic.loc[f, "low"]) if {"high", "low"} <= set(ic.columns) else float("nan"),
+        })
+    return rows
+
+
+def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataFrame, context: pd.DataFrame | None, status: dict,
+                factor_state: pd.DataFrame | None = None, strategy_state: pd.DataFrame | None = None,
+                indicator_ic: pd.DataFrame | None = None) -> str:
     """Pure render function; dataframes are supplied for testability."""
     monthly = monthly.copy()
     monthly["ym"] = monthly["ym"].astype(str)
@@ -175,6 +207,47 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
                 "mean_excess_cw": r.get("mean_excess_cw"), "hit_rate_vs_ew": r.get("hit_rate_vs_ew"),
             })
 
+    factor_rows = _factor_table(factor_state, "hhi_mcap_state") if factor_state is not None else []
+    factor_rows_amt = _factor_table(factor_state, "hhi_amt20_state") if factor_state is not None else []
+    strategy_state_rows = []
+    if strategy_state is not None and len(strategy_state):
+        dims = {"hhi_amt20_state": "成交集中度", "breadth_state": "广度(EW>CW)"}
+        for r in strategy_state.to_dict("records"):
+            if r.get("state_dim") not in dims:
+                continue
+            strategy_state_rows.append({
+                "factor": r.get("factor"), "dim": dims[r["state_dim"]], "state": r.get("state"),
+                "n": r.get("n"), "mean_ret": r.get("mean_ret"), "mean_excess_ew": r.get("mean_excess_ew"),
+                "hit_rate_vs_ew": r.get("hit_rate_vs_ew"),
+            })
+    indicator_rows = []
+    indicator_all = []
+    ic_sig_rows = []
+    boot_sig_rows = []
+    if indicator_ic is not None and len(indicator_ic):
+        all_ic = indicator_ic.copy()
+        ic_sig = all_ic[all_ic["p_bh"] < 0.05] if "p_bh" in all_ic else pd.DataFrame()
+        boot_sig = all_ic[all_ic["boot_p_block6"] < 0.05] if "boot_p_block6" in all_ic else pd.DataFrame()
+        ic_sig_rows = ic_sig.to_dict("records")
+        boot_sig_rows = boot_sig.to_dict("records")
+        focus = all_ic[all_ic["indicator"] == "hhi_mcap"]
+        indicator_rows = focus.to_dict("records")
+        indicator_all = all_ic.sort_values(["indicator", "outcome"]).to_dict("records")
+    else:
+        ic_sig = pd.DataFrame()
+        boot_sig = pd.DataFrame()
+    high_6m_n = int(((monthly["hhi_mcap_state"] == "high") & monthly["fwd6m_cw"].notna()).sum()) if "fwd6m_cw" in monthly else 0
+    outcome_labels = {
+        "fwd1m_cw": "未来1月CW", "fwd1m_ew": "未来1月EW", "fwd1m_ew_minus_cw": "未来1月 EW−CW", "fwd1m_upratio": "未来1月上涨占比",
+        "fwd3m_cw": "未来3月CW", "fwd3m_ew": "未来3月EW", "fwd3m_ew_minus_cw": "未来3月 EW−CW", "fwd3m_upratio": "未来3月上涨占比",
+        "fwd6m_cw": "未来6月CW", "fwd6m_ew": "未来6月EW", "fwd6m_ew_minus_cw": "未来6月 EW−CW", "fwd6m_upratio": "未来6月上涨占比",
+    }
+    ind_labels = {"hhi_mcap": "HHI_mcap", "hhi_amt20": "HHI_amt20", "hhi_mcap_d1": "HHI_mcap 1月变化",
+                  "hhi_mcap_d3": "HHI_mcap 3月变化", "hhi_amt20_d1": "HHI_amt20 1月变化", "hhi_amt20_d3": "HHI_amt20 3月变化"}
+    for r in indicator_rows:
+        r["indicator_label"] = ind_labels.get(r.get("indicator"), r.get("indicator"))
+        r["outcome_label"] = outcome_labels.get(r.get("outcome"), r.get("outcome"))
+
     readiness = status.get("readiness", {}).get("inputs", [])
     inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D")}
     state_rows = [
@@ -194,6 +267,11 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
         "top_amt_industry": latest.get("top1_amt20_industry"),
         "erp_status": status.get("erp_institutional", {}).get("status", "unknown"),
         "n_months": len(monthly),
+        "indicator_tests": len(indicator_ic) if indicator_ic is not None else 0,
+        "indicator_bh_sig": len(ic_sig),
+        "indicator_boot_sig": len(boot_sig),
+        "high_6m_n": high_6m_n,
+        "ic_sig_n": len(ic_sig_rows), "boot_sig_n": len(boot_sig_rows),
     }
     template = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>财富结构与制度风险评价台 · Wealth & Institutional Evaluation</title>
@@ -256,6 +334,32 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 <div class="links"><a href="wealth/INDUSTRY_CONCENTRATION.md">→ 完整报告</a><a href="wealth/industry_concentration_monthly.csv">→ 月度面板</a><a href="wealth/market_breadth_monthly.csv">→ 广度 CSV</a><a href="wealth/industry_monthly.csv">→ 行业 CSV</a><a href="wealth/strategy_context.csv">→ 策略上下文</a></div>
 </div>
 
+<div class="card"><h2>E · 作为指标评估手段：分布、条件表现与指标自评 <span class="tag purple">评估方法</span></h2>
+<div class="small">财富/制度层不仅是指标展示，也是评估策略与因子的维度：<b>① 收益分布/广度</b>（谁贡献了收益）、<b>② 条件表现</b>（在什么市场结构下有效）、<b>③ 指标自身有效性</b>（作为候选状态指标有无稳定预测力）。这不是新增 alpha；若要把状态指标用于择时，仍须通过滞后、预注册、增量、成本与独立留出。</div>
+<h3>1) 因子 IC 按市值集中度状态切片（行业/规模中性 IC）</h3>
+<table><tr><th>因子</th><th>n H/M/L</th><th>IC high</th><th>IC mid</th><th>IC low</th><th>high−low</th></tr>
+{% for r in factor_rows %}<tr><td>{{ r.factor }}</td><td>{{ r.n_high }}/{{ r.n_mid }}/{{ r.n_low }}</td><td>{{ '%+.3f'|format(r.ic_high) }}</td><td>{{ '%+.3f'|format(r.ic_mid) }}</td><td>{{ '%+.3f'|format(r.ic_low) }}</td><td>{{ '%+.3f'|format(r.high_low) }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:5px">13 个 PIT 因子的 `ic_neutral`（`reports/factorlab/pit_monthly.csv`）按月末市值集中度状态分组；n 为 high/mid/low 的月份数。数值是条件描述，不是经过多重检验或独立留出的因子有效性结论。</div>
+<details><summary>按成交集中度 HHI_amt20 的因子 IC 切片（展开）</summary>
+<table><tr><th>因子</th><th>n H/M/L</th><th>IC high</th><th>IC mid</th><th>IC low</th><th>high−low</th></tr>
+{% for r in factor_rows_amt %}<tr><td>{{ r.factor }}</td><td>{{ r.n_high }}/{{ r.n_mid }}/{{ r.n_low }}</td><td>{{ '%+.3f'|format(r.ic_high) }}</td><td>{{ '%+.3f'|format(r.ic_mid) }}</td><td>{{ '%+.3f'|format(r.ic_low) }}</td><td>{{ '%+.3f'|format(r.high_low) }}</td></tr>{% endfor %}</table>
+</details>
+<h3>2) 已有 L4 候选按成交集中度 / 广度状态切片</h3>
+<table><tr><th>候选</th><th>状态维度</th><th>状态</th><th>月数</th><th>月均收益</th><th>相对 EW</th><th>跑赢 EW 月份占比</th></tr>
+{% for r in strategy_state_rows %}<tr><td>{{ r.factor }}</td><td>{{ r.dim }}</td><td>{{ r.state }}</td><td>{{ r.n }}</td><td>{{ '%+.2f'|format(r.mean_ret*100) }}%</td><td>{{ '%+.2f'|format(r.mean_excess_ew*100) }}%</td><td>{{ '%.0f'|format(r.hit_rate_vs_ew*100) }}%</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:5px">HHI_mcap 切片见上方 A 区。仍为小样本、重叠区间与事后切片；`value`/`book_yield` L4 复核仍未通过，这里不改变结论。</div>
+<h3>3) 财富状态指标自身作为候选信号的自评</h3>
+<div class="banner" style="border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.06);color:#fde68a">共 {{ kpi.indicator_tests }} 组「指标 × 未来市场结果」检验（6 指标 × 12 结果，含 1/3/6 月 CW、EW、EW−CW、上涨占比）：<b>名义 BH q&lt;0.05 的有 {{ kpi.ic_sig_n }} 组</b>，<b>6 个月区块重抽 p&lt;0.05 的有 {{ kpi.boot_sig_n }} 组</b>。{{ high_6m_n }} 个 high-HHI 月份有完整未来 6 月标签（主要集中在 2024–2025）。名义显著主要来自 HHI_mcap 与未来收益/上涨占比，但重叠窗口与阶段集中下，区块重抽并不支持“稳定择时信号”。</div>
+<table><tr><th>指标</th><th>未来结果</th><th>n</th><th>Spearman ρ</th><th>名义 p</th><th>BH q</th><th>区块重抽 p</th></tr>
+{% for r in indicator_rows %}<tr><td>{{ r.indicator_label }}</td><td>{{ r.outcome_label }}</td><td>{{ r.n }}</td><td>{{ '%+.3f'|format(r.spearman_ic) }}</td><td>{{ '%.3f'|format(r.p_value) }}</td><td>{{ '%.3f'|format(r.p_bh) }}</td><td>{{ '%.3f'|format(r.boot_p_block6) }}</td></tr>{% endfor %}</table>
+<details><summary>全部 6 个指标 × 12 个未来结果的完整表（展开）</summary>
+<table><tr><th>指标</th><th>未来结果</th><th>n</th><th>ρ</th><th>名义 p</th><th>BH q</th><th>区块重抽 p</th></tr>
+{% for r in indicator_all %}<tr><td>{{ r.indicator }}</td><td>{{ r.outcome }}</td><td>{{ r.n }}</td><td>{{ '%+.3f'|format(r.spearman_ic) }}</td><td>{{ '%.3f'|format(r.p_value) }}</td><td>{{ '%.3f'|format(r.p_bh) }}</td><td>{{ '%.3f'|format(r.boot_p_block6) }}</td></tr>{% endfor %}</table>
+</details>
+<div class="small" style="margin-top:5px"><b>结论：</b>财富层可以作为“因子/策略评估手段”，但评估结果本身也必须接受样本、依赖结构和多重检验的约束。这里发现的 HHI_mcap 名义预测力，是一个需要继续验证的候选线索，不是已通过的择时信号；更不是“指数上涨=投资者赚钱”的证据。</div>
+<div class="links"><a href="wealth/factor_ic_by_state.csv">→ 因子 IC 条件切片</a><a href="wealth/strategy_by_state.csv">→ 策略状态切片</a><a href="wealth/state_indicator_ic.csv">→ 指标自评 CSV</a><a href="../docs/财富分布评价层.md">→ 方法论</a></div>
+</div>
+
 <div class="card"><h2>B · 股权风险溢价 / 制度性风险溢价 <span class="tag purple">设计 + 桥接工具</span> <span class="tag amber">数据缺口</span></h2>
 <div class="two"><div>
 <div class="formula">spread = E/P − rf<br>Δspread = Δ(E/P) − Δrf<br>E1/P1 − E0/P0 = (E1−E0)/P1 + E0×(1/P1−1/P0)</div>
@@ -303,7 +407,9 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 </div></body></html>"""
     verdict_html = f'<div class="small" style="margin-top:8px"><b>当前状态：</b>{status.get("erp_institutional", {}).get("verdict", "")}</div>'
     html = Template(template).render(
-        k=kpi, state_rows=state_rows, chart=_svg_hhi(monthly), top_rows=top_rows, top_amt_rows=top_amt_rows,
+        k=kpi, kpi=kpi, state_rows=state_rows, chart=_svg_hhi(monthly), top_rows=top_rows, top_amt_rows=top_amt_rows,
+        factor_rows=factor_rows, factor_rows_amt=factor_rows_amt, strategy_state_rows=strategy_state_rows,
+        indicator_rows=indicator_rows, indicator_all=indicator_all, high_6m_n=high_6m_n,
         breadth_rows=breadth_rows, event_data=event_data, lead=lead, context_rows=context_rows, n_months=len(monthly),
         verdict_html=verdict_html, inputs_by_layer=inputs_by_layer, status=status,
         now=datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -312,10 +418,10 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 
 
 def render(out_dir: Path = OUT, dashboard_path: Path = DASHBOARD) -> str:
-    monthly, breadth, industry, context = _load_frames(out_dir)
+    monthly, breadth, industry, context, factor_state, strategy_state, indicator_ic = _load_frames(out_dir)
     status_path = out_dir / "layer_status.json"
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else layer_status(ROOT)
-    html = render_page(monthly, breadth, industry, context, status)
+    html = render_page(monthly, breadth, industry, context, status, factor_state, strategy_state, indicator_ic)
     out = Path(dashboard_path)
     out.write_text(html, encoding="utf-8", newline="\n")
     return str(out)
@@ -325,9 +431,11 @@ def refresh() -> Path:
     """Rebuild A-layer data, strategy context, readiness status and the page."""
     from .context import build_strategy_context
     from .industry import collect, write_outputs
+    from .indicator_eval import build_indicator_eval
     data = collect()
     write_outputs(data)
     build_strategy_context()
+    build_indicator_eval()
     write_status(ROOT)
     p = render()
     try:
