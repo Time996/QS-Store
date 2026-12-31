@@ -1,0 +1,8 @@
+﻿metric,value,note
+fundamental_rows,154217,fundamentals_pit
+notice_gt_effective_pct,86.5,notice_date晚于effective_date
+notice_eq_effective_pct,13.5,相等
+median_late_days,362,晚于effective的中位天数
+fullA_v2_effective_rule,"min(notice,legal_deadline)",manifest notes: values may include restatements
+ttm_screen_apparent_pass,"bp,ocf_yield,all_ttm",不得采用：待PIT重算
+ttm_screen_verdict,REJECTED_PENDING_PIT_REBUILD,不要进入候选/whitelist
