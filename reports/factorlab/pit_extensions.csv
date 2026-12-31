@@ -1,0 +1,12 @@
+﻿section,factor,ic_neutral,high_adj,high_adj_p,high_adj_p_bh_all23,screen_pass_all23,note
+industry_relative,book_yield_ind,0.054,0.39,0.006,0.149,False,"5因子族内BH0.032；全23族未过；L4开盘净年化13.7%,Sharpe0.63,MDD-27.5%,累计+126.7%"
+industry_relative,value_ind,0.056,0.284,0.078,0.319,False,未过
+industry_relative,value_quality_ind,0.041,0.236,0.12,0.319,False,未过
+revisions,profit_accel,0.0,-0.053,0.681,0.681,False,未过
+revisions,revenue_accel,-0.004,-0.099,0.681,0.681,False,未过
+revisions,margin_chg,0.007,-0.006,0.958,0.958,False,未过
+revisions,roe_chg,0.005,-0.066,0.681,0.681,False,未过
+revisions,revision,-0.0,-0.092,0.257,0.422,False,未过
+combo,value_quality,0.041,0.214,0.16,0.681,False,未过
+pead,net_profit_yoy_event,,0.476,,,False,"事件142,691；20日高组+0.476pp；spread0.454pp,t0.89;high t1.48;不显著"
+pead,eps_surprise_event,,0.236,,,False,"事件127,087；spread0.678pp,t1.66;不显著"
