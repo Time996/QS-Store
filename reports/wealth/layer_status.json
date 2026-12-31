@@ -1,0 +1,244 @@
+{
+  "schema": "wealth_layer_status_v1",
+  "asof": "2026-12-21",
+  "market_structure": {
+    "status": "implemented",
+    "layer": "A",
+    "tools": [
+      "industry.collect",
+      "industry.concentration_monthly",
+      "industry.amount_hhi20",
+      "industry.add_concentration_state",
+      "industry.leadership_metrics",
+      "industry.breadth_metrics"
+    ],
+    "report": "reports/wealth/INDUSTRY_CONCENTRATION.md",
+    "dashboard": "wealth.html",
+    "latest": {
+      "ym": "2026-12",
+      "date": "2026-12-21",
+      "hhi_mcap": 0.0335316473167431,
+      "hhi_mcap_state": "high",
+      "hhi_mcap_pct36": 0.9444444444444444,
+      "hhi_amt20": 0.0379761565028753,
+      "hhi_amt20_state": "high",
+      "hhi_amt20_pct36": 0.8888888888888888
+    }
+  },
+  "erp_institutional": {
+    "status": "tools_ready_data_missing",
+    "layer": "B",
+    "tools": [
+      "erp.stock_bond_spread",
+      "erp.spread_bridge",
+      "erp.ey_bridge",
+      "institutional.a_h_premium"
+    ],
+    "inputs_ready": "0/6",
+    "verdict": "制度改革在推进；制度性风险溢价持续下降尚未获证实；2026 年股债利差走阔（外部观察，未入库）。",
+    "alpha_status": "valuation_or_regime_candidate_only_after_gates"
+  },
+  "investor_returns": {
+    "status": "tools_ready_data_missing",
+    "layer": "C",
+    "tools": [
+      "investor.money_weighted_return",
+      "investor.time_weighted_return",
+      "investor.behavior_gap",
+      "investor.return_distribution"
+    ],
+    "inputs_ready": "0/2",
+    "alpha_status": "outcome_evaluation_only"
+  },
+  "macro_policy": {
+    "status": "design_only",
+    "layer": "D",
+    "tools": [],
+    "inputs_ready": "0/2",
+    "alpha_status": "macro_event_policy_only"
+  },
+  "readiness": {
+    "schema": "wealth_inputs_v1",
+    "root": "E:\\变现\\系统量化研究平台",
+    "inputs": [
+      {
+        "key": "risk_free_10y",
+        "layer": "B",
+        "path": "data_lake/wealth/cn10y.parquet",
+        "desc": "China 10Y government bond yield, month-end or daily",
+        "required": [
+          "date",
+          "yield_10y"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "equity_total_return",
+        "layer": "B",
+        "path": "data_lake/wealth/equity_total_return.parquet",
+        "desc": "Broad-market total-return series including dividends",
+        "required": [
+          "date",
+          "index",
+          "total_return"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "csi300_earnings",
+        "layer": "B",
+        "path": "data_lake/wealth/csi300_earnings.parquet",
+        "desc": "PIT-safe aggregate TTM earnings and valuation inputs; use original announcement dates",
+        "required": [
+          "date",
+          "earnings_ttm",
+          "market_cap",
+          "payout",
+          "growth_expectation"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "ah_pairs",
+        "layer": "B",
+        "path": "data_lake/wealth/ah_pairs.parquet",
+        "desc": "Same-company A-H pairs for institutional/segmentation proxy; controls still required",
+        "required": [
+          "date",
+          "code",
+          "industry",
+          "a_price",
+          "h_price",
+          "cny_per_hkd",
+          "a_shares",
+          "h_shares"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "cn_us_matched",
+        "layer": "B",
+        "path": "data_lake/wealth/cn_us_matched.parquet",
+        "desc": "Industry-matched China-US valuation panel; not a clean institutional measure",
+        "required": [
+          "date",
+          "industry",
+          "country",
+          "pe",
+          "pb",
+          "roe",
+          "growth"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "enforcement_events",
+        "layer": "B",
+        "path": "data_lake/wealth/enforcement_events.parquet",
+        "desc": "De facto enforcement, compensation, litigation, delisting events",
+        "required": [
+          "date",
+          "code",
+          "event_type",
+          "amount",
+          "status"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "fund_flows",
+        "layer": "C",
+        "path": "data_lake/wealth/fund_flows.parquet",
+        "desc": "Fund/ETF investor cash flows for MWR versus TWR",
+        "required": [
+          "date",
+          "fund",
+          "contribution",
+          "nav"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "account_returns",
+        "layer": "C",
+        "path": "data_lake/wealth/account_returns.parquet",
+        "desc": "Account-level return distribution (median, profit ratio); not inferable from prices",
+        "required": [
+          "date",
+          "account_id",
+          "return"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "etf_flows",
+        "layer": "D",
+        "path": "data_lake/wealth/etf_flows.parquet",
+        "desc": "Broad-based ETF shares, flows and holders for policy/event analysis",
+        "required": [
+          "date",
+          "code",
+          "shares",
+          "nav",
+          "flow"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "m2",
+        "layer": "D",
+        "path": "data_lake/wealth/m2.parquet",
+        "desc": "M2 / social financing and resident asset data",
+        "required": [
+          "date",
+          "m2"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      }
+    ],
+    "by_layer": {
+      "B": {
+        "ready": 0,
+        "total": 6,
+        "status": "missing"
+      },
+      "C": {
+        "ready": 0,
+        "total": 2,
+        "status": "missing"
+      },
+      "D": {
+        "ready": 0,
+        "total": 2,
+        "status": "missing"
+      }
+    },
+    "ready": false
+  },
+  "governance": {
+    "alpha_layer": false,
+    "factor_whitelist_allowed": false,
+    "production_changed": false,
+    "whitelist_note": "财富/制度风险层只做评价、监测与制度研究；不进入 alpha 候选或生产白名单。"
+  }
+}

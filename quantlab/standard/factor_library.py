@@ -115,7 +115,7 @@ const q=document.getElementById('fq'), st=document.getElementById('fstatus'), sc
 function apply(){const v=(q.value||'').toLowerCase(),s=st.value,c=sc.value;let n=0;rows.forEach(r=>{const ok=(!v||r.dataset.search.includes(v))&&(!s||r.dataset.status===s)&&(!c||r.dataset.source===c);r.style.display=ok?'':'none';if(ok)n++;});cnt.textContent=n+' / '+rows.length+' 条';}
 q.addEventListener('input',apply);st.addEventListener('change',apply);sc.addEventListener('change',apply);apply();
 </script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ic_audit=ic_audit, final_sel=final_sel, composite=composite, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
-    out = REPORTS / "factors.html"; out.write_text(html, encoding="utf-8"); inject_file(out, "library"); return str(out)
+    out = REPORTS / "factors.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "library"); return str(out)
 
 
 def main() -> int:

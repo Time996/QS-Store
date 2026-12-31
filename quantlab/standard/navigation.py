@@ -4,6 +4,7 @@ Pages:
   home       index.html          entry / module gateway
   dashboard  dashboard.html      core research terminal (legacy platform, audited)
   standard   standard.html       canonical standard research console
+  wealth     wealth.html         wealth / market-structure / institutional-risk evaluation
   library    library.html        old 219-factor library (legacy read-only)
   fullmarket full_market.html    full-market scan
   reference  reference.html      reference portfolios (+ reference_strategy.html)
@@ -22,13 +23,15 @@ NAV = [
     {"id": "home", "label": "首页", "href": "index.html"},
     {"id": "dashboard", "label": "研究台", "href": "dashboard.html"},
     {"id": "standard", "label": "标准研究", "href": "standard.html"},
+    {"id": "wealth", "label": "财富结构", "href": "wealth.html"},
     {"id": "library", "label": "因子库", "href": "factors.html"},
     {"id": "fullmarket", "label": "全市场", "href": "full_market.html"},
     {"id": "reference", "label": "参考组合", "href": "reference.html"},
     {"id": "realtime", "label": "实时", "href": "realtime.html"},
     {"id": "daily", "label": "日报", "href": "daily.html"},
 ]
-ACTIVE = {"index.html": "home", "dashboard.html": "dashboard", "standard.html": "standard", "factors.html": "library", "library.html": "library",
+ACTIVE = {"index.html": "home", "dashboard.html": "dashboard", "standard.html": "standard", "wealth.html": "wealth",
+          "factors.html": "library", "library.html": "library",
           "full_market.html": "fullmarket", "reference.html": "reference", "reference_strategy.html": "reference",
           "realtime.html": "realtime", "daily.html": "daily"}
 
@@ -84,7 +87,7 @@ def inject_html(html: str, active: str = "") -> str:
 
 def inject_file(path: Path, active: str | None = None) -> None:
     path = Path(path); html = path.read_text(encoding="utf-8"); active = active if active is not None else ACTIVE.get(path.name, "")
-    path.write_text(inject_html(html, active), encoding="utf-8")
+    path.write_text(inject_html(html, active), encoding="utf-8", newline="\n")
 
 
 def write_site_nav_js(out_dir: Path = REPORTS) -> Path:
@@ -102,7 +105,7 @@ def write_site_nav_js(out_dir: Path = REPORTS) -> Path:
         "document.body.insertAdjacentHTML('afterbegin',html);document.body.classList.add('ql-nav-on');"
         "})();"
     )
-    p = out_dir / "site_nav.js"; p.write_text(js, encoding="utf-8"); return p
+    p = out_dir / "site_nav.js"; p.write_text(js, encoding="utf-8", newline="\n"); return p
 
 
 def normalize_reports(out_dir: Path = REPORTS) -> list[str]:

@@ -222,5 +222,8 @@ ERP 回答的是“承担权益风险获得了多少补偿”，不是“市场�
 - `reports/wealth/market_breadth_monthly.csv`：月度 CW/EW/中位数/上涨占比/Top10 贡献。
 - `reports/wealth/market_breadth_daily.csv`：日度 CW/EW/中位数/上涨占比。
 - `reports/wealth/float_mcap_coverage_month_end.csv`：旧市值覆盖审计。
+- `reports/wealth/strategy_context.csv` / `strategy_context_summary.csv`：已有 L4 候选按 HHI 状态切片的描述性上下文（非新业绩结论）。
+- `reports/wealth/layer_status.json`：四层输入契约与缺口状态；`data_lake/wealth/README.md` 是外部输入字段契约。
+- `reports/wealth.html`：系统评价页（全局导航“财富结构”）；`docs/财富与制度风险_文献与架构参考.md` 列出架构与文献依据。
 
 设计说明见 `docs/财富分布评价层.md`（含 ERP、投资者实际收益、M2/平准基金的定位与数据缺口）。**本层不改生产白名单、不新增 alpha 候选。**

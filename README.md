@@ -111,8 +111,20 @@
 | 因子库与策略库（v0.2.0） | `library build` · `library.py`、`alpha158.py`、`classic_factors.py`、`alpha101.py` | 统一只读候选注册表：**219 因子/9 族/22 文献/5 策略**（23 内置 F101–F123 + Qlib Alpha158 158 个 Q158 + 文献经典 16 个 LIT + Alpha101 22 个 WQ）；权重口径、核心 IC、公式/方向、参考 PIT 角色；输出 `library.html` 等 **10 个报告**；Alpha158/经典/Alpha101 仅做 IC 诊断、**未进入任何评分权重/回测** |
 | 单股 CNN 实验（v0.2.0） | `cnn` / `cnn-intraday` / `cnn-5min` · `cnn_stock.py`、`cnn_intraday.py`、`cnn_5min.py` | 沃尔核材 002130 独立研究文件夹 `002130/`（**59 文件**）：**日线版**（60日×38特征、15,297参数、3seed）；**60分钟修订**（`intraday/`，28特征×24根、9,041参数、3seed，仅1,023根）；**5分钟长历史最终版**（`intraday/5min/`，Baostock **2020-01-02~2026-12-21、81,072根/1,689交易日**、36特征×36根、15,105参数、5seed、cuDNN确定性）；严格时序切分/块IC/对照/成本后简单策略；**均仅可行性实验，不写 `reports/`、不改评分/策略；最终版弱信号、高回撤、不能交易** |
 | 数据健康 | `health.py` · `status` | `build` 生成六项检查（含“最近一次主同步批次”，按 `as_of` 截断）与各标的行情新鲜度（写入 `data_health`）；`status` 打印表计数、同步摘要与最新评分概况 |
-| 报告 | `build` / `fullmarket build` / `live --once` / `reference build` / `library build` · `reporting.py`、`excel_report.py`、`fullmarket_report.py`、`realtime.py`、`reference.py`、`reference_adjustment.py`、`reference_strategy.py`、`library.py`、`alpha158.py`、`classic_factors.py`、`alpha101.py` | 核心 13 + 全市场 6 + 实时 2 + 参考相关 15（决策台 5 + 调仓分析 4 + 策略 6）+ 因子/策略库 10，共 **46 个正式报告**（`002130/` 独立实验 59 个文件=日线21+intraday38 不计入；另 `data/realtime/history.jsonl` 为实时聚合历史） |
+| 报告 | `build` / `fullmarket build` / `live --once` / `reference build` / `library build` · `reporting.py`、`excel_report.py`、`fullmarket_report.py`、`realtime.py`、`reference.py`、`reference_adjustment.py`、`reference_strategy.py`、`library.py`、`alpha158.py`、`classic_factors.py`、`alpha101.py` | 核心 13 + 全市场 6 + 实时 2 + 参考相关 15（决策台 5 + 调仓分析 4 + 策略 6）+ 因子/策略库 10，共 **46 个正式报告**（`002130/` 独立实验 59 个文件=日线21+intraday38 不计入；另 `data/realtime/history.jsonl` 为实时聚合历史）；另有 canonical 评价页 `wealth.html`（财富结构与制度风险）1 个 |
 | 本地浏览 | `serve` / `live` | `serve` 为纯静态服务（无 `/api/live`，实时页仅显示离线快照）；`live` 同时服务整个 `reports/` 与 `/api/live`，默认 `http://127.0.0.1:8767/realtime.html`；核心/全市场/实时与参考组合页 topbar 互有“全市场扫描 / 实时监控 / 参考组合”入口 |
+
+### 财富结构与制度风险评价层（canonical evaluation，不是 alpha）
+
+从“指数收益 ≠ 普通股票收益 ≠ 投资者实际收益 ≠ 风险补偿”出发，系统新增独立评价层（不进入因子注册/白名单、不改生产策略）：
+
+- **页面**：`wealth.html`（全局导航“财富结构”），展示市场广度、行业市值/成交集中度与“翻转”、领先行业切换、已有 L4 候选的市场结构切片、ERP/制度风险溢价、投资者 TWR/MWR、数据缺口；
+- **A 层**：`quantlab/wealth/industry.py` 用日线重建全市场自由流通市值，计算 CW/EW/中位数/上涨占比/Top10 贡献、行业 HHI/CR3、20 日成交 HHI、滚动状态/翻转、领先行业切换；
+- **B 层**：`quantlab/wealth/erp.py` 提供 `E/P−rf`、E/P 价格/盈利精确桥接、已实现 ERP 工具；`quantlab/wealth/institutional.py` 提供 A-H 溢价工具；**当前缺 10Y 国债/全收益/PIT-TTM/A-H/执法数据，ERP 与制度风险溢价不报数值**；
+- **C 层**：`quantlab/wealth/investor.py` 提供 TWR、MWR（XIRR）、behavior gap、收益分布；**账户/申赎数据未入库，未报投资者收益中位数**；
+- **D 层**：M2、ETF/平准、居民资产属于独立宏观/政策层，等数据；
+- **治理/复跑**：`python -X utf8 -m quantlab.wealth`；`python -X utf8 -m quantlab.standard site` 会重建该页并纳入全局导航；`reports/wealth/layer_status.json` 记录输入契约与缺口；`reports/wealth/INDUSTRY_CONCENTRATION.md` 是 A 层完整报告；
+- **文献/架构参考**：`docs/财富与制度风险_文献与架构参考.md`（Qlib、GIPS、市场广度/集中度、法律制度与权益成本、A-H、财富再分配等）。
 
 ## 目录结构
 

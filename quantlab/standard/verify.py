@@ -27,12 +27,21 @@ def verify_stack() -> dict:
             __import__(mod); checks[f"import:{mod}"] = True
         except Exception as e:
             checks[f"import:{mod}"] = f"FAIL: {e}"
+    # The wealth layer is an evaluation/regime overlay, never an alpha source.
+    for mod in ("quantlab.wealth.industry", "quantlab.wealth.erp", "quantlab.wealth.investor",
+                "quantlab.wealth.institutional", "quantlab.wealth.contracts", "quantlab.wealth.dashboard"):
+        try:
+            __import__(mod); checks[f"import:{mod}"] = True
+        except Exception as e:
+            checks[f"import:{mod}"] = f"FAIL: {e}"
     reg = json.loads((ROOT / "data_lake/factors/FACTOR_REGISTRY.json").read_text(encoding="utf-8"))
     wl = json.loads((ROOT / "data_lake/factors/factor_whitelist.json").read_text(encoding="utf-8"))
     checks["registry_count"] = reg["factor_count"] >= 900
     checks["alpha183_banned"] = any(f["id"] == "Alpha183" and f["status"] == "banned" for f in reg["factors"])
     checks["whitelist_empty"] = wl["active"] == []
     checks["all_new_research_false"] = all(f["allowed_in_new_research"] is False for f in reg["factors"])
+    wealth_like = [f["id"] for f in reg["factors"] if any(k in str(f.get("id", "")).lower() for k in ("hhi", "wealth", "breadth", "institutional", "concentration", "erp_", "mwr"))]
+    checks["wealth_not_in_factor_registry"] = not wealth_like
     # canonical code must not import legacy deep research
     bad = []
     for p in (ROOT / "quantlab" / "standard").glob("*.py"):

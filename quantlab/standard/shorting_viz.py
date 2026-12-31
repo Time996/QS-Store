@@ -94,7 +94,7 @@ def render() -> str:
 <div class="card"><h2>6 · 要驳斥“打爆空头是伪命题”需要什么</h2><div class="small"><b>不是</b>证明融券绝对余额大；而是证明：控制减持/估值/流动性后，<b>融券流量/余额仍预测负收益</b>；<b>2024转融券暂停/2015限制</b>等自然实验DiD；<b>日内融券卖出→订单失衡/价格</b>；<b>减持 vs 融券 horse race</b>。<br><br><b>@西门无股</b>讲的是“融券吸血”的情绪；<b>@新全球资产配置</b>讲因子多空/空头端/成本更系统；<b>@丹书铁券</b>的反方（融券体量小、产业资本/估值才是主因）至少事实前提有一半对。<br><br>数据源：上交所/深交所两融与转融通、IF/IC/IM持仓/基差、ETF期权、减持公告、估值/财报；场外互换无公开数据。</div></div>
 <div class="footer">数据：reports/factor_long_short_v1.json、multi_asset_trend_v1.json、factor_composite_v3.json；历史研究回测，不构成投资建议。生成 {{ now }}</div>
 </div></body></html>""").render(tcards=tcards, chart_ls=chart_ls, bsvg=bsvg, ssvg=ssvg, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
-    out = REPORTS / "shorting_structure.html"; out.write_text(html, encoding="utf-8"); inject_file(out, "standard"); return str(out)
+    out = REPORTS / "shorting_structure.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "standard"); return str(out)
 
 
 def main() -> int:
