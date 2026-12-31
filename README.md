@@ -120,6 +120,7 @@
 
 - **页面**：`wealth.html`（全局导航“财富结构”），展示市场广度、行业市值/成交集中度与“翻转”、领先行业切换、已有 L4 候选的市场结构切片、ERP/制度风险溢价、投资者 TWR/MWR、数据缺口；
 - **A 层**：`quantlab/wealth/industry.py` 用日线重建全市场自由流通市值，计算 CW/EW/中位数/上涨占比/Top10 贡献、行业 HHI/CR3、20 日成交 HHI、滚动状态/翻转、领先行业切换；
+- **指标评估**：`quantlab/wealth/indicator_eval.py` 把 13 个 PIT 因子中性 IC 与已有 L4 候选收益按集中度/广度状态切片，并把 HHI 等状态指标作为候选信号做 IC、BH 与 6 个月区块重抽；当前 HHI_mcap 的名义预测力未通过区块重抽，不能当择时信号；
 - **B 层**：`quantlab/wealth/erp.py` 提供 `E/P−rf`、E/P 价格/盈利精确桥接、已实现 ERP 工具；`quantlab/wealth/institutional.py` 提供 A-H 溢价工具；**当前缺 10Y 国债/全收益/PIT-TTM/A-H/执法数据，ERP 与制度风险溢价不报数值**；
 - **C 层**：`quantlab/wealth/investor.py` 提供 TWR、MWR（XIRR）、behavior gap、收益分布；**账户/申赎数据未入库，未报投资者收益中位数**；
 - **D 层**：M2、ETF/平准、居民资产属于独立宏观/政策层，等数据；

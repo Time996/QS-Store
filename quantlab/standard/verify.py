@@ -29,7 +29,8 @@ def verify_stack() -> dict:
             checks[f"import:{mod}"] = f"FAIL: {e}"
     # The wealth layer is an evaluation/regime overlay, never an alpha source.
     for mod in ("quantlab.wealth.industry", "quantlab.wealth.erp", "quantlab.wealth.investor",
-                "quantlab.wealth.institutional", "quantlab.wealth.contracts", "quantlab.wealth.dashboard"):
+                "quantlab.wealth.institutional", "quantlab.wealth.contracts", "quantlab.wealth.dashboard",
+                "quantlab.wealth.context", "quantlab.wealth.indicator_eval"):
         try:
             __import__(mod); checks[f"import:{mod}"] = True
         except Exception as e:

@@ -141,7 +141,8 @@ def layer_status(root: Path = ROOT) -> dict:
         "market_structure": {
             "status": "implemented", "layer": "A",
             "tools": ["industry.collect", "industry.concentration_monthly", "industry.amount_hhi20",
-                      "industry.add_concentration_state", "industry.leadership_metrics", "industry.breadth_metrics"],
+                      "industry.add_concentration_state", "industry.leadership_metrics", "industry.breadth_metrics",
+                      "context.attach_context", "indicator_eval.build_indicator_eval"],
             "report": "reports/wealth/INDUSTRY_CONCENTRATION.md", "dashboard": "wealth.html",
             "latest": latest,
         },
