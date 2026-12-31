@@ -74,6 +74,19 @@
     "verdict": "2024–2026 程序化交易与 2026 主机托管/广域网调整已有规则/媒体报道；本地无消息级、端到端时延与零售执行数据，无法确认公平性已改善或时延套利占比下降。",
     "alpha_status": "market_quality_policy_only"
   },
+  "capital_liquidity": {
+    "status": "tools_ready_data_missing",
+    "layer": "G",
+    "tools": [
+      "capital.long_term_equity_share",
+      "capital.net_buy_to_m2_increment",
+      "capital.net_cash_return",
+      "capital.implied_net_buy"
+    ],
+    "inputs_ready": "0/4",
+    "verdict": "货币流动性≠资本流动性。保险资金余额/占比只是存量线索：余额增长含价格变动，不等于净买入；长期资金≠耐心资本，需看净买入、负债久期、考核周期、会计与偿付能力。不能用 M2 或险资余额直接推出估值中枢上移。",
+    "alpha_status": "macro_capital_structure_only"
+  },
   "readiness": {
     "schema": "wealth_inputs_v1",
     "root": "E:\\变现\\系统量化研究平台",
@@ -320,6 +333,75 @@
         "exists": false,
         "status": "missing",
         "missing_columns": []
+      },
+      {
+        "key": "insurance_balance_sheet",
+        "layer": "G",
+        "path": "data_lake/wealth/insurance_balance_sheet.parquet",
+        "desc": "Insurance funds allocation; balance changes include price/accounting, not net buying",
+        "required": [
+          "date",
+          "total_assets",
+          "stock_balance",
+          "equity_fund_balance",
+          "bond_balance",
+          "long_term_equity",
+          "bank_deposit",
+          "other"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "long_term_capital_flows",
+        "layer": "G",
+        "path": "data_lake/wealth/long_term_capital_flows.parquet",
+        "desc": "Long-term institutions: stock, net purchase and patience quality inputs",
+        "required": [
+          "date",
+          "institution_type",
+          "equity_holding",
+          "net_purchase",
+          "liability_duration_years",
+          "assessment_period_years",
+          "turnover"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "corporate_payout",
+        "layer": "G",
+        "path": "data_lake/wealth/corporate_payout.parquet",
+        "desc": "Cash dividends, buybacks, equity issuance and total market cap for net cash return",
+        "required": [
+          "date",
+          "dividends",
+          "buybacks",
+          "equity_issuance",
+          "total_market_cap"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
+      },
+      {
+        "key": "capital_policy_events",
+        "layer": "G",
+        "path": "data_lake/wealth/capital_policy_events.parquet",
+        "desc": "30% new-premium policy, long-term assessment, solvency/accounting changes; distinguish aim vs implementation",
+        "required": [
+          "date",
+          "policy_type",
+          "source",
+          "status",
+          "description"
+        ],
+        "exists": false,
+        "status": "missing",
+        "missing_columns": []
       }
     ],
     "by_layer": {
@@ -341,6 +423,11 @@
       "F": {
         "ready": 0,
         "total": 5,
+        "status": "missing"
+      },
+      "G": {
+        "ready": 0,
+        "total": 4,
         "status": "missing"
       }
     },

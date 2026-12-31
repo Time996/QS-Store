@@ -249,7 +249,7 @@ def render_page(monthly: pd.DataFrame, breadth: pd.DataFrame, industry: pd.DataF
         r["outcome_label"] = outcome_labels.get(r.get("outcome"), r.get("outcome"))
 
     readiness = status.get("readiness", {}).get("inputs", [])
-    inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D", "F")}
+    inputs_by_layer = {layer: [r for r in readiness if r.get("layer") == layer] for layer in ("B", "C", "D", "F", "G")}
     state_rows = [
         {"name": "市值集中度 HHI_mcap", "value": latest["hhi_mcap"], "pct": latest["hhi_mcap_pct36"],
          "state": latest["hhi_mcap_state"], "d1": latest["hhi_mcap_d1"], "d3": latest["hhi_mcap_d3"],
@@ -403,6 +403,28 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12px}.f
 <h3>要证明“公平性改善”，至少看</h3>
 <ul class="small"><li><b>相对时延分布：</b>不同参与者/路线/订单类型的端到端 p50/p90/p99，而不只是 WAN 最低 2ms；</li><li><b>普通投资者成本：</b>零售/小单的有效价差、价格冲击、成交率是否下降；</li><li><b>市场质量：</b>深度、价差、波动、价格发现与做市供给是否未被破坏；</li><li><b>订单消息层：</b>时延套利占比、失败尝试/撤单/成交比、报价寿命；</li><li><b>因果识别：</b>改革公告/执行前后的事件研究、处理/控制组、前趋势与持续性、独立数据。</li></ul>
 <div class="links"><a href="../docs/交易公平与市场微观结构评价.md">→ 交易公平与微观结构备忘录</a><a href="../docs/财富与制度风险_文献与架构参考.md">→ 文献依据</a></div>
+</div></div></div>
+
+<div class="card"><h2>G · 货币流动性 vs 资本流动性 / 耐心资本 <span class="tag purple">新层 · 宏观资本结构</span> <span class="tag amber">G层0/4 · 外部观察未入库</span></h2>
+<div class="two"><div>
+<h3>不是同一个东西</h3>
+<table><tr><th></th><th>货币流动性</th><th>长期资本 / 耐心资本</th></tr>
+<tr><td>来源</td><td>存款、信贷、短期融资</td><td>保险、养老金、社保/年金、长期权益资金</td></tr>
+<tr><td>目标</td><td>支付、融资、周转</td><td>长期风险承担与回报</td></tr>
+<tr><td>期限/风险</td><td>偏短、风险承受有限</td><td>数年至数十年、可承担权益波动</td></tr>
+<tr><td>观察</td><td>M1/M2、银行间利率</td><td>长期机构权益持仓/流通市值、长期净买入/M2增量、净现金回报</td></tr></table>
+<div class="banner" style="margin-top:8px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06);color:#fde68a"><b>核心：</b>M2 大 ≠ 愿意长期承担权益风险的钱多；保险余额增长含价格/会计重估，<b>≠净买入</b>；长期资金<b>≠ patient capital</b>；缺企业回报与制度信用时，单推长期资金入市可能只是让长期资金承担原本不该承担的风险。</div>
+<h3>外部观察（2026Q3，媒体/监管披露转载，未入库）</h3>
+<ul class="small"><li>险资股票投资余额 <b>4.25 万亿</b>、股票+证券投资基金 <b>6.54 万亿</b>；股票占资金运用余额 <b>10.56%</b>（分母约 40.22 万亿，人身险+财产险合计口径）；若用更宽的 41.64 万亿口径，4.25/41.64≈10.21%——<b>分子分母口径先对齐</b>。</li><li>股票+基金余额较 2025Q4 的 5.70 万亿增加 <b>8342 亿</b>（股票约 +5123 亿、基金约 +3219 亿）；报道明确提示<b>余额增长不完全等于净买入</b>，含资产价格变化。</li><li>2025-01-23 政策：<b>力争</b>大型国有保险公司自 2025 年起每年新增保费的 <b>30%</b> 投资 A 股，并实施三年以上长周期考核；是“力争/大型国有”而非所有险企的硬性全覆盖。</li><li>若用本地全 A 自由流通市值代理（2026-09-30 约 96.0 万亿）作对照：4.25/96≈<b>4.4%</b>、6.54/96≈<b>6.8%</b>；分母为全 A 自由流通代理、保险口径可能含非 A 股，<b>只能作粗略参照，不是官方比率</b>。</li></ul>
+<div class="small">公开报道另称 A 股有 2 亿多股票投资者、8 亿多基金持有人（2026-11 吴清）；用户提到的“7 亿基金投资人”及“2003 年”需按最新口径/上下文校对（公开资料有 2023 年林义相访谈；7 亿与 8 亿应区分统计时点/口径）。</div>
+</div><div>
+<h3>G 层输入契约（{{ inputs_by_layer.G|length }} 项；M2 复用 D 层）</h3>
+<table><tr><th>输入</th><th>状态</th><th>缺失列</th></tr>
+{% for r in inputs_by_layer.G %}<tr><td title="{{ r.desc }}">{{ r.key }}</td><td class="{{ 'good' if r.status == 'ready' else 'warn' }}">{{ r.status }}</td><td class="small">{{ r.missing_columns|join(', ') or '—' }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px">当前输入就绪 <b>{{ status.capital_liquidity.inputs_ready }}</b>；缺险资分项/口径、长期资金净买入与负债久期/考核/换手、公司分红/回购/股权融资、政策落实事件；M2 本身也未入库。工具：长期权益占比、净买入/M2增量、净现金回报、余额→隐含净买入（价格剔除）。</div>
+<h3>如何量化“资本流动性”</h3>
+<ul class="small"><li><b>存量：</b>长期机构权益持仓 / A 股自由流通市值；同时看直接股票 vs 股票+基金、是否含 H 股/未上市股权。</li><li><b>增量：</b>长期资金年度<b>净买入</b> / M2 年度增量；不能用余额变化代替；分母为负/波动大时需谨慎。</li><li><b>净现金回报：</b>（年度现金分红 + 回购 − 股权融资）/ 股票总市值；这是企业向投资者返还的净现金。</li><li><b>耐心质量：</b>负债久期、考核周期、会计计量（FVTPL/FVOCI）、偿付能力/风险资本、换手与持仓期限、投资授权；不是单看规模。</li><li><b>证据升级条件：</b>净买入持续、久期/考核匹配、净现金回报改善、制度信用改善、估值/ERP 与投资者收益同步验证；不能只凭余额或指数。</li></ul>
+<div class="links"><a href="../docs/货币流动性与资本流动性_G层.md">→ 资本流动性/耐心资本备忘录</a><a href="../docs/财富分布评价层.md">→ A–G 评价框架</a></div>
 </div></div></div>
 
 <div class="card"><h2>参考架构与前沿文献 <span class="tag">方法依据</span></h2>
