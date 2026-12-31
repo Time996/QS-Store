@@ -94,6 +94,29 @@ WEALTH_INPUTS = {
         "columns": ["date", "event_type", "source", "status", "description"],
         "unit": "date / source / status", "desc": "2024-2026 program-trading and colocation/network reforms; distinguish official vs media",
     },
+    "insurance_balance_sheet": {
+        "layer": "G", "path": "data_lake/wealth/insurance_balance_sheet.parquet",
+        "columns": ["date", "total_assets", "stock_balance", "equity_fund_balance", "bond_balance",
+                    "long_term_equity", "bank_deposit", "other"],
+        "unit": "CNY; document statistical scope (life+property vs broader)",
+        "desc": "Insurance funds allocation; balance changes include price/accounting, not net buying",
+    },
+    "long_term_capital_flows": {
+        "layer": "G", "path": "data_lake/wealth/long_term_capital_flows.parquet",
+        "columns": ["date", "institution_type", "equity_holding", "net_purchase", "liability_duration_years",
+                    "assessment_period_years", "turnover"],
+        "unit": "CNY / years / ratio", "desc": "Long-term institutions: stock, net purchase and patience quality inputs",
+    },
+    "corporate_payout": {
+        "layer": "G", "path": "data_lake/wealth/corporate_payout.parquet",
+        "columns": ["date", "dividends", "buybacks", "equity_issuance", "total_market_cap"],
+        "unit": "CNY", "desc": "Cash dividends, buybacks, equity issuance and total market cap for net cash return",
+    },
+    "capital_policy_events": {
+        "layer": "G", "path": "data_lake/wealth/capital_policy_events.parquet",
+        "columns": ["date", "policy_type", "source", "status", "description"],
+        "unit": "date / source / status", "desc": "30% new-premium policy, long-term assessment, solvency/accounting changes; distinguish aim vs implementation",
+    },
 }
 
 
@@ -128,7 +151,7 @@ def data_readiness(root: Path = ROOT, inputs: dict | None = None) -> dict:
                     row["error"] = str(e)[:160]
         rows.append(row)
     by_layer = {}
-    for layer in ("B", "C", "D", "F"):
+    for layer in ("B", "C", "D", "F", "G"):
         part = [r for r in rows if r["layer"] == layer]
         ready = [r for r in part if r["status"] == "ready"]
         by_layer[layer] = {"ready": len(ready), "total": len(part),
@@ -162,6 +185,7 @@ def layer_status(root: Path = ROOT) -> dict:
     c_ready = readiness["by_layer"]["C"]["ready"]
     d_ready = readiness["by_layer"]["D"]["ready"]
     f_ready = readiness["by_layer"]["F"]["ready"]
+    g_ready = readiness["by_layer"]["G"]["ready"]
     return {
         "schema": "wealth_layer_status_v1",
         "asof": latest.get("date") if latest else None,
@@ -200,6 +224,15 @@ def layer_status(root: Path = ROOT) -> dict:
             "inputs_ready": f"{f_ready}/{readiness['by_layer']['F']['total']}",
             "verdict": "2024–2026 程序化交易与 2026 主机托管/广域网调整已有规则/媒体报道；本地无消息级、端到端时延与零售执行数据，无法确认公平性已改善或时延套利占比下降。",
             "alpha_status": "market_quality_policy_only",
+        },
+        "capital_liquidity": {
+            "status": "tools_ready_data_missing" if g_ready == 0 else ("partial" if readiness["by_layer"]["G"]["status"] != "ready" else "ready"),
+            "layer": "G",
+            "tools": ["capital.long_term_equity_share", "capital.net_buy_to_m2_increment",
+                      "capital.net_cash_return", "capital.implied_net_buy"],
+            "inputs_ready": f"{g_ready}/{readiness['by_layer']['G']['total']}",
+            "verdict": "货币流动性≠资本流动性。保险资金余额/占比只是存量线索：余额增长含价格变动，不等于净买入；长期资金≠耐心资本，需看净买入、负债久期、考核周期、会计与偿付能力。不能用 M2 或险资余额直接推出估值中枢上移。",
+            "alpha_status": "macro_capital_structure_only",
         },
         "readiness": readiness,
         "governance": {

@@ -6,7 +6,7 @@
 | standard | `quantlab/standard/` | **canonical** | factor registry/eval, inventory, verify, CLI |
 | risk / portfolio / execution | `quantlab/risk/`, `portfolio/`, `execution/` | **canonical layer** | Barra-lite; constrained optimizer; costs/capacity |
 | evaluation / walkforward | `quantlab/evaluation/`, `quantlab/walkforward/` | **canonical layer** | DSR/NW/drawdown; expanding+embargo splits |
-| wealth / institutional | `quantlab/wealth/` | **canonical evaluation layer** | market breadth/concentration/flip, conditional factor/strategy evaluation, indicator self-evaluation, ERP bridge, investor MWR/TWR, trading fairness/microstructure, data contracts, dashboard; **not alpha** |
+| wealth / institutional | `quantlab/wealth/` | **canonical evaluation layer** | market breadth/concentration/flip, conditional factor/strategy evaluation, indicator self-evaluation, ERP bridge, investor MWR/TWR, trading fairness/microstructure, capital liquidity/patient capital, data contracts, dashboard; **not alpha** |
 | alpha / pipeline | `quantlab/alpha/linear.py`, `quantlab/pipeline/walkforward_linear.py` | **canonical layer** | Qlib-style Ridge alpha→risk→optimizer→cost walk-forward replay |
 | data | `quantlab/data_lake.py`, `db.py`, `fetch_*.py`, `providers/` | legacy platform | PIT lake and providers |
 | factors | `quantlab/scoring.py`, `classic_factors.py`, `alpha101.py`, `alpha158.py`, `library.py`, `user_alpha_factors.py` | legacy platform | old 219-factor library; do not shadow `library.py` |
