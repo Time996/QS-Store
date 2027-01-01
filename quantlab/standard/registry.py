@@ -441,6 +441,9 @@ def main() -> int:
         try:
             _es = json.loads(_es_path.read_text(encoding="utf-8"))
             _es_sum = _es.get("summary", {})
+            _me_path = ROOT / "reports" / "minute_evidence_v1.json"
+            _me = json.loads(_me_path.read_text(encoding="utf-8")) if _me_path.exists() else {}
+            _me_std = {x["model"]: x for x in _me.get("standard_results", [])}
             evaluation_standard = {
                 "report": "docs/混合增强与统一评估标准.md",
                 "protocol": _es.get("protocol"),
@@ -450,8 +453,18 @@ def main() -> int:
                 "strategy_ratings": _es_sum.get("strategy_ratings"),
                 "promotion_ready_strategies": _es_sum.get("promotion_ready_strategies"),
                 "minute_execution_verified_strategies": _es_sum.get("minute_execution_verified_strategies"),
+                "minute_partial_evidence_strategies": _es_sum.get("minute_partial_evidence_strategies"),
                 "whitelist_active": _es_sum.get("whitelist_active"),
                 "minute_execution_addendum": "P4 added 2027-01-02 at user request; exact minute-level replay/capacity required for promotion; current 0 pass. This round's results are daily-close approximated.",
+                "minute_evidence": {
+                    "status": _me.get("status"),
+                    "source_branch": _me.get("source", {}).get("branch"),
+                    "source_commit": _me.get("source", {}).get("commit"),
+                    "pending_pr": _me.get("source", {}).get("pending_pr"),
+                    "v6_high_annual": _me_std.get("v6_high", {}).get("annual"),
+                    "v6_balanced_annual": _me_std.get("v6_balanced", {}).get("annual"),
+                    "scope": "946 days 2023-01-03..2026-11-30, #89 frozen picks; partial v6-quarterly evidence only; not a P4 pass.",
+                },
                 "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false.",
             }
         except (KeyError, TypeError, ValueError):

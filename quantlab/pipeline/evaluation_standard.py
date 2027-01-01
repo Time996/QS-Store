@@ -43,6 +43,7 @@ SIGNAL_M_JSON = REPORTS / "signal_enhance_monthly_study.json"
 SIGNAL_M_TRADES = REPORTS / "signal_enhance_monthly_trades.csv"
 HYBRID_JSON = REPORTS / "hybrid_enhance_study.json"
 HYBRID_TRADES = REPORTS / "hybrid_enhance_trades.csv"
+MINUTE_EVIDENCE = REPORTS / "minute_evidence_v1.json"
 
 
 # ---------------------------------------------------------------------------
@@ -191,10 +192,11 @@ def build_rubric() -> dict:
                 "reason": "User constraint: evaluation/execution should not rely on quarterly/monthly close approximation; minute-level execution must be verified.",
                 "requirement": "Independent minute-level cash/position replay of the exact strategy: signal availability time, execution window (e.g. 10:06-10:15), limit-up/limit-down, suspension, T+1, lot size, minimum commission, participation and capacity.",
                 "applies_to": "all strategies equally; promotion-ready (A) requires P4. P4 does not change P1-P3 or any published number.",
-                "current_status": "No v6/signal/hybrid strategy has an exact minute replay. Existing minute work covers v5 fixed historical picks (21,529 child fills, 183 stocks) and is not evidence for these portfolios.",
+                "current_status": "No strategy has a full, merged, exact 16-quarter minute replay. Codex branch research/ml89-minute-review @60bd4ad1 provides a 946-day minute cash ledger for #89 frozen picks (v6 high/balanced + 8 ML): v6 high 27.19%/Sharpe 1.563/MDD -10.73%, v6 balanced 25.25%/1.493/-8.96%, all eight ML below same-profile v6. Because v6 quarterly picks/weights were unchanged by PR #98, this is partial P4 evidence for v6 quarterly high/balanced; but the ledger ends 2026-11-30 rather than 2026-12-31, the branch was unmerged when reviewed, repaired ML lists differ (only 6/128 targets match old #89 lists), and signal/hybrid are uncovered. P4 full-pass count stays 0.",
                 "data_context": {
                     "external_minute_archive": "dwjoeikr/cn-ashare-1min pinned revision; ingest/store tooling in quantlab.intraday; ~29 GB input; not present in this local clone.",
                     "known_minute_evidence": "v5 fixed historical picks: 183 stocks, 174,492 stock-days, 10:06-10:15 execution windows, 21,529 child fills; not v6/hybrid.",
+                    "codex_minute_branch": "research/ml89-minute-review @60bd4ad1 (no PR open when reviewed); report reports/crossmarket/ML_CASH.md; 946 days 2023-01-03..2026-11-30, 30 accounts, 33,247 child fills; snapshot reports/minute_evidence_v1.json. v6 high 27.19% / balanced 25.25%; all 8 ML below same-profile v6.",
                     "pr101_overnight_reference": "15 US stocks/ETFs aligned to A-share 10:00 clock; usable as overnight reference data, not A-share minute execution.",
                     "pr102_strict_returns": "explicit_halts_and_contiguous_returns_v1 rebuilds fullA returns; not applied to fullA_repair_v1 and not a minute dataset.",
                 },
@@ -666,6 +668,38 @@ def build_strategy_scorecard() -> dict:
 
     for rec in records.values():
         _apply_gates_and_rating(rec, records)
+    # Minute evidence: only a partial external snapshot exists for the v6
+    # quarterly lists; it is explicitly not counted as a P4 pass.
+    minute = _read_json(MINUTE_EVIDENCE)
+    for rec in records.values():
+        rec["minute_evidence_status"] = "none"
+        rec["minute_evidence"] = None
+    minute_models = {"v6_quarterly_high": "v6_high", "v6_quarterly_balanced": "v6_balanced"}
+    if minute.get("standard_results"):
+        std = {x["model"]: x for x in minute["standard_results"]}
+        for key, model in minute_models.items():
+            rec = records.get(key)
+            if rec is not None and model in std:
+                m = std[model]
+                rec["minute_evidence_status"] = "partial_external_branch"
+                rec["minute_evidence"] = {
+                    "source_branch": minute.get("source", {}).get("branch"),
+                    "source_commit": minute.get("source", {}).get("commit"),
+                    "pending_pr": minute.get("source", {}).get("pending_pr"),
+                    "model": model,
+                    "period": minute.get("scope", {}).get("period"),
+                    "days": int(m["days"]) if m.get("days") is not None else None,
+                    "annual": m.get("annual"),
+                    "sharpe": m.get("sharpe"),
+                    "drawdown": m.get("drawdown"),
+                    "fills": m.get("fills"),
+                    "total_child_fills": minute.get("scope", {}).get("fills"),
+                    "without_2024": m.get("without_2024"),
+                    "calendar_annual": m.get("calendar_annual"),
+                    "note": "Minute cash ledger through 2026-11-30 for the same v6 quarterly picks; not the full 16-quarter period; not a P4 pass.",
+                }
+                rec["execution"] = ("full-period result uses signal-day close approximation; "
+                                    "partial minute cash ledger exists through 2026-11-30 (Codex branch, pending PR)")
 
     rows = list(records.values())
     # sort: family order, benchmark first, frequency quarterly then monthly, profile high then balanced
@@ -713,6 +747,11 @@ def build_strategy_scorecard() -> dict:
             "family_counts": family_counts,
             "promotion_ready": _count(lambda r: r["promotion_ready"]),
             "minute_execution_verified": _count(lambda r: r["minute_execution_verified"]),
+            "minute_partial_evidence": _count(lambda r: r["minute_evidence_status"] == "partial_external_branch"),
+            "minute_evidence_status_counts": {
+                k: sum(1 for r in rows if r["minute_evidence_status"] == k)
+                for k in ("none", "partial_external_branch", "verified")
+            },
             "a_rating": rating_counts["A"],
             "b_research_candidates": rating_counts["B"],
             "b0_benchmarks": rating_counts["B0"],
@@ -724,12 +763,14 @@ def build_strategy_scorecard() -> dict:
             "p4_pass": _count(lambda r: r["gates"]["P4_minute_execution"]),
         },
         "unified_table": rows,
+        "minute_evidence_source": minute.get("source") if minute else {},
         "flat_csv": str(OUT_CSV.name),
         "flat_columns": flat_cols,
         "caveats": [
             "All metrics are retrospective and use daily-close approximated execution; no minute execution/capacity verification exists for these strategies.",
             "No 2027 OOS and no independent replication; conservative DSR is 0 for every strategy.",
             "P4 minute-execution addendum was requested on 2027-01-02 after the pre-registration; it only raises the promotion bar and changes no published number.",
+            "A Codex minute cash-ledger branch (research/ml89-minute-review @60bd4ad1) gives partial v6-quarterly evidence (946 days through 2026-11-30) but was unmerged/no PR when this scorecard ran; it is recorded as partial, not P4 pass. The full 16-quarter period and repaired ML/signal/hybrid lists are not minute-verified.",
             "v6 is B0 reference; it is not a promotion candidate. Signal-layer success (E2 incremental IC) does not make the signal portfolio a strong strategy.",
             "Quarterly signal results are historical context; the current constraint is no quarterly rebalancing.",
         ],
@@ -758,6 +799,7 @@ def main() -> int:
 
     whitelist = _read_json(REPORTS.parent / "data_lake" / "factors" / "factor_whitelist.json")
     registry = _read_json(REPORTS.parent / "data_lake" / "factors" / "FACTOR_REGISTRY.json")
+    minute_evidence = _read_json(MINUTE_EVIDENCE)
     active = whitelist.get("active", []) if whitelist else []
     allowed = sum(1 for e in registry.get("factors", []) if e.get("allowed_in_new_research")) if registry else None
 
@@ -770,6 +812,7 @@ def main() -> int:
         "rubric": rubric,
         "factor_scorecard": factor_sc,
         "strategy_scorecard": strategy_sc,
+        "minute_evidence": minute_evidence,
         "summary": {
             "factor_ratings": factor_sc["summary"]["ratings"],
             "factor_a_candidates": factor_sc["summary"]["a_candidates"],
@@ -779,6 +822,7 @@ def main() -> int:
             "whitelist_active": active,
             "registry_allowed_in_new_research": allowed,
             "minute_execution_verified_strategies": strategy_sc["summary"]["minute_execution_verified"],
+            "minute_partial_evidence_strategies": strategy_sc["summary"]["minute_partial_evidence"],
             "oos_2027": "none (reserved)",
         },
         "caveats": [

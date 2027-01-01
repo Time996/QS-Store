@@ -174,8 +174,18 @@
     },
     "promotion_ready_strategies": 0,
     "minute_execution_verified_strategies": 0,
+    "minute_partial_evidence_strategies": 2,
     "whitelist_active": [],
     "minute_execution_addendum": "P4 added 2027-01-02 at user request; exact minute-level replay/capacity required for promotion; current 0 pass. This round's results are daily-close approximated.",
+    "minute_evidence": {
+      "status": "external_branch_pending_pr",
+      "source_branch": "research/ml89-minute-review",
+      "source_commit": "60bd4ad10ba7d61a3f7444f2398398fcf4a23394",
+      "pending_pr": true,
+      "v6_high_annual": 0.271912,
+      "v6_balanced_annual": 0.25252,
+      "scope": "946 days 2023-01-03..2026-11-30, #89 frozen picks; partial v6-quarterly evidence only; not a P4 pass."
+    },
     "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false."
   },
   "factors": [

@@ -153,7 +153,46 @@ class EvaluationStandardTests(unittest.TestCase):
             self.assertIn(key, self.registry)
         self.assertEqual(self.registry["evaluation_standard"]["promotion_ready_strategies"], 0)
         self.assertEqual(self.registry["evaluation_standard"]["minute_execution_verified_strategies"], 0)
+        self.assertEqual(self.registry["evaluation_standard"]["minute_partial_evidence_strategies"], 2)
         self.assertEqual(self.registry["evaluation_standard"]["whitelist_active"], [])
+
+    def test_minute_evidence_is_partial_not_a_p4_pass(self) -> None:
+        ev = self.d["minute_evidence"]
+        self.assertEqual(ev["schema"], "minute_evidence_v1")
+        self.assertEqual(ev["status"], "external_branch_pending_pr")
+        self.assertEqual(ev["source"]["branch"], "research/ml89-minute-review")
+        self.assertEqual(ev["source"]["commit"], "60bd4ad10ba7d61a3f7444f2398398fcf4a23394")
+        self.assertTrue(ev["source"]["pending_pr"])
+        self.assertEqual(ev["scope"]["days"], 946)
+        self.assertEqual(ev["scope"]["accounts"], 30)
+        self.assertEqual(ev["scope"]["fills"], 33247)
+        std = {x["model"]: x for x in ev["standard_results"]}
+        self.assertEqual(len(std), 10)
+        self.assertAlmostEqual(std["v6_high"]["annual"], 0.271912, places=4)
+        self.assertAlmostEqual(std["v6_balanced"]["annual"], 0.25252, places=4)
+        for model in ("ridge_high", "ridge_balanced", "gbdt_high", "gbdt_balanced",
+                      "mlp_high", "mlp_balanced", "fusion_high", "fusion_balanced"):
+            profile = "balanced" if model.endswith("_balanced") else "high"
+            self.assertLess(std[model]["annual"], std[f"v6_{profile}"]["annual"], model)
+        self.assertEqual(ev["p4_implication"]["full_p4_pass_count"], 0)
+
+        rows = {r["key"]: r for r in self.d["strategy_scorecard"]["unified_table"]}
+        for key in ("v6_quarterly_high", "v6_quarterly_balanced"):
+            rec = rows[key]
+            self.assertEqual(rec["minute_evidence_status"], "partial_external_branch")
+            self.assertFalse(rec["minute_execution_verified"])
+            self.assertFalse(rec["gates"]["P4_minute_execution"])
+            self.assertEqual(rec["minute_evidence"]["source_commit"], ev["source"]["commit"])
+            self.assertIn("not a P4 pass", rec["minute_evidence"]["note"])
+        for key, rec in rows.items():
+            if key not in ("v6_quarterly_high", "v6_quarterly_balanced"):
+                self.assertEqual(rec["minute_evidence_status"], "none", key)
+        ss = self.d["strategy_scorecard"]["summary"]
+        self.assertEqual(ss["minute_partial_evidence"], 2)
+        self.assertEqual(ss["minute_execution_verified"], 0)
+        self.assertEqual(ss["p4_pass"], 0)
+        self.assertEqual(ss["minute_evidence_status_counts"],
+                         {"none": 48, "partial_external_branch": 2, "verified": 0})
 
     def test_standard_does_not_rerun_or_mutate_history(self) -> None:
         # The standard reads published outputs only; scores must remain consistent with source summaries.
