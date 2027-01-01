@@ -3,6 +3,7 @@ import csv
 import json
 import math
 from collections import Counter
+from datetime import date
 
 
 def records(root, stem):
@@ -51,19 +52,41 @@ def market(root, date):
 
 
 def diagnostics(root, report):
-    result = []
+    """Strict single-period API. Never pool mismatched archives."""
+    return diagnostic_batches(root, report, single=True)[0]['rows']
+
+
+def _ic_key(row):
+    # The CSV carries no evaluation date. Reconcile its displayed statistics
+    # against the dated JSON before attaching a period or a correction.
+    fields = ('n_obs', 'mean_ic', 'ic_ir', 't_stat', 'positive_ratio')
+    return (row.get('level'), row.get('factor') or '', row['label'], *(number(row[k]) for k in fields))
+
+
+def diagnostic_batches(root, report, *, single=False):
+    """Group weekly tests by their full evaluation interval before correcting."""
+    snapshot = report['meta']['as_of']
+    groups = {}
     for stem, family in [('factor', '内置'), ('classic_factors', '经典'),
                          ('alpha101', 'Alpha101'), ('alpha158', 'Alpha158')]:
         if stem == 'factor':
             meta = report['factor_ic']
             entries = records(root, 'factor_ic')
+            if not single or 'rows' in meta or 'factor_rows' in meta:
+                expected = [r for r in meta['rows'] + meta['factor_rows'] if r['asset_type'] == 'etf']
+                if Counter(map(_ic_key, entries)) != Counter(map(_ic_key, expected)):
+                    raise ValueError('内置因子统计与快照不一致')
         else:
             archive = json.loads((root/(stem+'_library.json')).read_text(encoding='utf-8-sig'))
             meta = archive['meta']['evaluation']
             entries = [x for x in archive['ic_rows'] if x['asset_type']=='etf']
-        if (meta['end'] != report['meta']['as_of'] or meta['horizon_days'] != 5
-                or not meta['frequency'].startswith('weekly')):
+        start, end = meta['start'], meta['end']
+        if (any(date.fromisoformat(day).isoformat() != day for day in (start, end, snapshot))
+                or not start <= end <= snapshot or (stem == 'factor' and end != snapshot)
+                or (single and (end != snapshot or start != report['factor_ic']['start']))
+                or meta['horizon_days'] != 5 or not meta['frequency'].startswith('weekly')):
             raise ValueError('因子检验口径不一致 ' + stem)
+        result = groups.setdefault((end, start), [])
         for r in entries:
             t = number(r['t_stat'])
             if t is None:
@@ -72,11 +95,14 @@ def diagnostics(root, report):
                                ic=number(r['mean_ic']), ir=number(r['ic_ir']), t=t,
                                ratio=number(r['positive_ratio']), n=int(r['n_obs']),
                                p=math.erfc(abs(t)/math.sqrt(2))))
-    ceiling = 0
-    for i, row in enumerate(sorted(result, key=lambda r: r['p'])):
-        ceiling = max(ceiling, min(1, (len(result)-i)*row['p']))
-        row['holm'] = ceiling
-    return result
+    batches = []
+    for (end, start), rows in sorted(groups.items(), reverse=True):
+        ceiling = 0
+        for i, row in enumerate(sorted(rows, key=lambda r: r['p'])):
+            ceiling = max(ceiling, min(1, (len(rows)-i)*row['p']))
+            row['holm'] = ceiling
+        batches.append(dict(start=start, end=end, rows=rows))
+    return batches
 
 
 def audit(root, strategy):

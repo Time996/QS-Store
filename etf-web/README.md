@@ -10,15 +10,15 @@
 
 ## 检查
 
-安装 Playwright 和 Chromium 后运行 `python etf-web/check.py`。测试按当前归档快照断言数量与收益，刷新快照后需核查并更新期望值。浏览器断网加载 HTML 内容，覆盖桌面和移动宽度、区间切换、未评级明细、代码搜索及 CSV 导出。
+安装 Playwright 和 Chromium 后运行 `python etf-web/check.py` 检查归档文件，或运行 `python etf-web/check.py --source` 在内存里检查新构建，不改写 index.html。两者按各自内嵌的快照校验数量与收益。浏览器断网加载 HTML 内容，覆盖桌面和移动宽度、区间切换、未评级明细、代码搜索及 CSV 导出。
 
 ## 批量研究版
 
 只需下载 index.html 即可使用。所有检索、排序、组合试算和 CSV 导出均在浏览器内完成。没有云端存储，组合刷新后清空。
 
-- 全市场页读取 full_market_universe.csv、full_market_scores.csv 与 full_market_summary.json。1,755 只 ETF 有当日行情，85 只有候选深度评分及多日指标。热力图用名称规则对 A 股权益 ETF 分组，未穿透持仓。不同期限的有效成员可能不同。固定池和深度池的分数不能直接比较。
+- 全市场页读取 full_market_universe.csv、full_market_scores.csv 与 full_market_summary.json。行情和评分覆盖数按同日摘要核对。归档页面有 1,755 只 ETF，2026-12-31 的报告有 1,769 只，两者各有 85 只有候选深度评分及多日指标。热力图用名称规则对 A 股权益 ETF 分组，未穿透持仓。不同期限的有效成员可能不同。固定池和深度池的分数不能直接比较。
 - 粘贴多只代码后按当前页加入组合，每页最多 25 只。支持等权、波动率倒数及现金留存。波动率缺失时停用倒数分配。多日加权展示按当前权重回看，未模拟调仓和交易费用。
-- 因子检验使用 factor_ic.csv 和三份因子库 JSON 的 ETF 记录。201 项中含四项评分维度。用归档 t 值按双侧正态分布近似，再对所有条目统一做 Holm 校正。筛选不会缩小检验家族。结果未校正样本自相关和存活偏差。
+- 因子检验使用 factor_ic.csv 和三份因子库 JSON 的 ETF 记录。内置因子须与快照同日，外部归档不可晚于快照。只接受周频、预测期五个交易日的数据。新构建按完整起止日期分组，默认显示最新一批。截至 2026-12-31 的 15 项内置检验和截至 2026-12-22 的 186 项历史检验分开呈现。用归档 t 值按双侧正态分布近似，再对每批全部条目做 Holm 校正。筛选不会缩小检验家族，导出保留起止日及校正项数。结果未校正跨批次比较、样本自相关和存活偏差。
 - 回测核查对比 report_data.json、backtest_summary.csv、backtest_etf_rotation_equity.csv 和 backtest_etf_rotation_trades.csv。相同来源的导出一致不能证明原始行情和复权正确。
 - 运行 python etf-web/test_batch.py 检查归档一致性和异常拦截。页面源文件包含 page.html.in、desk.html、desk.css 和 desk.js，构建与测试需要仓库 reports 目录中的对应归档。
 
