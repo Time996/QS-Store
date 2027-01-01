@@ -332,20 +332,20 @@
   },
   {
     "id": "W4389453665",
-    "category": "中国市场",
+    "category": "中国异象复现",
     "authors": [
       "Zhibing Li",
       "Laura Xiaolei Liu",
       "Xiaoyu Liu",
-      "K.C. John Wei"
+      "K. C. John Wei"
     ],
     "title": "Replicating and Digesting Anomalies in the Chinese A-Share Market",
     "venue": "Management Science",
-    "year": 2023,
+    "year": 2024,
     "url": "https://doi.org/10.1287/mnsc.2023.4904",
-    "scope": "摘要与题录",
-    "finding": "469 个 A 股异象在主板分界与价值加权下，多数原始高低组合价差不显著。",
-    "application": "改用主板八成分位，分别报告等权与流通市值加权的多头增量。",
+    "scope": "中国A股主板；469个异象变量与因子模型比较。",
+    "finding": "按主板断点和市值加权复现469个异象，83.37%无显著多空原始收益；CAPM/FF3 alpha下失败率更高；CH3、CH4、q因子整体较优，2007年后q因子最佳。",
+    "application": "作为A股异象筛选与因子模型选择基准，并提示全A断点/等权会高估微盘股异象。",
     "experiment": "china"
   },
   {
@@ -979,5 +979,389 @@
     "scope": "摘要与题录",
     "finding": "标准化代码和数据定义有助于解释复制差异。",
     "application": "将输入版本、指标定义、时间切分、费用、候选数和失败结果一同发布。"
+  },
+  {
+    "id": "W2797315895",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Dong Lou",
+      "Christopher Polk",
+      "Spyros Skouras"
+    ],
+    "title": "A tug of war: Overnight versus intraday expected returns",
+    "venue": "Journal of Financial Economics",
+    "year": 2019,
+    "url": "https://doi.org/10.1016/j.jfineco.2019.03.011",
+    "scope": "美国股票与14类交易策略；隔夜/日内收益分解及投资者客户群。",
+    "finding": "隔夜与日内收益各自具有较强持续性且存在跨期反转；14类策略的利润要么完全来自隔夜、要么完全来自日内，且两段收益常符号相反。",
+    "application": "作为将策略收益拆分为隔夜与日内两部分、识别投资者客户群差异的基准文献。"
+  },
+  {
+    "id": "W3123186458",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Terrence Hendershott",
+      "Dmitry Livdan",
+      "Dominik Rösch"
+    ],
+    "title": "Asset pricing: A tale of night and day",
+    "venue": "Journal of Financial Economics",
+    "year": 2020,
+    "url": "https://doi.org/10.1016/j.jfineco.2020.06.006",
+    "scope": "美国及国际市场股票、行业与账市比组合；隔夜/日内beta定价。",
+    "finding": "CAPM对24小时收益解释力弱，原因在于beta与收益的关系在开市与闭市时相反：隔夜收益与beta正相关，日内收益与beta负相关，美国与国际样本均成立。",
+    "application": "用于设计A股隔夜与日内分时段beta检验，检验市场风险溢价是否存在时段符号差异。"
+  },
+  {
+    "id": "W3001347225",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Kenan Qiao",
+      "Lammertjan Dam"
+    ],
+    "title": "The overnight return puzzle and the “T+1” trading rule in Chinese stock markets",
+    "venue": "Journal of Financial Markets",
+    "year": 2020,
+    "url": "https://doi.org/10.1016/j.finmar.2020.100534",
+    "scope": "中国A股；T+1交易规则与开盘折价。",
+    "finding": "中国A股平均隔夜收益为负；T+1限制当日买入当日卖出，造成约14个基点的开盘折价，并显著贡献隔夜风险，可解释隔夜收益之谜。",
+    "application": "作为A股隔夜负收益和T+1制度折价的直接依据，用于构造制度解释与隔夜风险度量。"
+  },
+  {
+    "id": "W4390411454",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Xiaoyuan Wan",
+      "Sichao Shen",
+      "Jiachen Zhang"
+    ],
+    "title": "Do stock prices follow random walk over day and night? Evidence from Chinese stock market",
+    "venue": "Applied Economics",
+    "year": 2024,
+    "url": "https://doi.org/10.1080/00036846.2023.2298658",
+    "scope": "中国股市；日间/夜间收益的随机游走检验与T+1影响。",
+    "finding": "中国股市日间与夜间收益均拒绝随机游走：夜间到日间显著反转、日间到夜间显著延续，T+1规则削弱前者并强化后者。",
+    "application": "用于A股隔夜-日内收益可预测性检验，并区分T+1与其他交易机制。"
+  },
+  {
+    "id": "W4389045415",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Xiaoqun Liu",
+      "Chenji Hou",
+      "Shinan Zhu",
+      "Haiqiang Chen"
+    ],
+    "title": "The asymmetric effect of information shock on overnight and intraday expected returns: Evidence from Chinese A-share stock market",
+    "venue": "Pacific-Basin Finance Journal",
+    "year": 2024,
+    "url": "https://doi.org/10.1016/j.pacfin.2023.102219",
+    "scope": "中国A股；股价跳跃/信息冲击与隔夜、日内收益。",
+    "finding": "跳跃多空组合在收盘到收盘与隔夜取得正风险调整alpha，在日内为负；正跳跃是主要驱动，且集中于非流动、小盘股，有限关注解释异质性。",
+    "application": "用于把跳跃/信息冲击纳入A股隔夜与日内收益预测，并检验正负冲击的非对称效应。"
+  },
+  {
+    "id": "W4404642078",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Jiaqi Guo",
+      "Xing Han",
+      "Kai Li",
+      "Youwei Li"
+    ],
+    "title": "The nexus of overnight trend and asset prices in China",
+    "venue": "Journal of Economic Dynamics and Control",
+    "year": 2025,
+    "url": "https://doi.org/10.1016/j.jedc.2024.104997",
+    "scope": "中国A股；隔夜趋势、投资者客户群与横截面收益。",
+    "finding": "隔夜知情客户对价值信号反应不足，使隔夜收益比总收益更能预测未来收益；强隔夜趋势股票次月显著跑赢，且在信息不对称、估值不确定和错误定价高的股票中更强。",
+    "application": "作为A股隔夜趋势因子构建与慢信息扩散机制检验的核心依据。"
+  },
+  {
+    "id": "W2101194190",
+    "category": "量价关系",
+    "authors": [
+      "Simon Gervais",
+      "Ron Kaniel",
+      "Dan H. Mingelgrin"
+    ],
+    "title": "The High-Volume Return Premium",
+    "venue": "The Journal of Finance",
+    "year": 2001,
+    "url": "https://doi.org/10.1111/0022-1082.00349",
+    "scope": "股票样本；异常成交量冲击与未来一个月收益。",
+    "finding": "单日或一周异常高（低）成交量的股票，未来一个月倾向上涨（下跌）；收益自相关、公告、市场风险和流动性均不能解释，支持成交量冲击影响股票可见度与需求。",
+    "application": "用于构建异常成交量溢价/量价因子，并作为量价关系的基准证据。"
+  },
+  {
+    "id": "W3121502928",
+    "category": "量价关系",
+    "authors": [
+      "Guillermo Llorente",
+      "Roni Michaely",
+      "Gideon Saar",
+      "Jiang Wang"
+    ],
+    "title": "Dynamic Volume-Return Relation of Individual Stocks",
+    "venue": "Review of Financial Studies",
+    "year": 2002,
+    "url": "https://doi.org/10.1093/rfs/15.4.1005",
+    "scope": "纽约证券交易所与美国证券交易所（NYSE/AMEX）个股；日成交量与一阶收益自相关。",
+    "finding": "风险分担交易产生的收益倾向反转，投机性交易产生的收益倾向延续；成交量与收益自相关的关系随知情交易程度变化，与模型预测一致。",
+    "application": "用于判断A股放量上涨更可能延续还是反转，指导量价交互项与知情交易代理设计。"
+  },
+  {
+    "id": "W3122225907",
+    "category": "特质波动/偏度/下行风险",
+    "authors": [
+      "Turan G. Bali",
+      "Nusret Cakici",
+      "Robert F. Whitelaw"
+    ],
+    "title": "Maxing out: Stocks as lotteries and the cross-section of expected returns",
+    "venue": "Journal of Financial Economics",
+    "year": 2011,
+    "url": "https://doi.org/10.1016/j.jfineco.2010.08.014",
+    "scope": "美国股票；最大日收益（MAX）与横截面收益。",
+    "finding": "过去一个月最大日收益（MAX）与未来收益显著负相关，低MAX组合比高MAX组合月收益高逾1%，控制规模、价值、动量、反转、流动性与偏度后仍稳健；加入MAX后IVOL负溢价消失。",
+    "application": "用于构建A股彩票型/MAX因子，并与IVOL、偏度因子区分。"
+  },
+  {
+    "id": "W2113208252",
+    "category": "特质波动/偏度/下行风险",
+    "authors": [
+      "Andrew Ang",
+      "Robert J. Hodrick",
+      "Yuhang Xing",
+      "Xiaoyan Zhang"
+    ],
+    "title": "The Cross-Section of Volatility and Expected Returns",
+    "venue": "The Journal of Finance",
+    "year": 2006,
+    "url": "https://doi.org/10.1111/j.1540-6261.2006.00836.x",
+    "scope": "美国股票；总体波动率风险与特质波动率定价。",
+    "finding": "对总体波动率创新敏感的股票收益较低，高特质波动率股票收益也显著偏低；规模、账市比、动量与流动性均不能解释。",
+    "application": "作为A股IVOL异象和总体波动风险溢价检验的经典基准。"
+  },
+  {
+    "id": "W4254389086",
+    "category": "特质波动/偏度/下行风险",
+    "authors": [
+      "Andrew Ang",
+      "Joseph Chen",
+      "Yuhang Xing"
+    ],
+    "title": "Downside Risk",
+    "venue": "Review of Financial Studies",
+    "year": 2006,
+    "url": "https://doi.org/10.1093/rfs/hhj035",
+    "scope": "美国股票；下行beta与下行风险溢价。",
+    "finding": "高下行beta股票承担约6%/年的下行风险溢价，且不能被普通beta、协偏度、流动性、规模、价值或动量解释。",
+    "application": "用于构造A股下行beta因子，并检验下行风险在隔夜/日内是否差异定价。"
+  },
+  {
+    "id": "W3121128063",
+    "category": "特质波动/偏度/下行风险",
+    "authors": [
+      "Brian Boyer",
+      "Todd Mitton",
+      "Keith Vorkink"
+    ],
+    "title": "Expected Idiosyncratic Skewness",
+    "venue": "Review of Financial Studies",
+    "year": 2010,
+    "url": "https://doi.org/10.1093/rfs/hhp041",
+    "scope": "美国股票；预期特质偏度与横截面收益。",
+    "finding": "用预测变量估计的预期特质偏度与未来收益显著负相关，低预期偏度组合的Fama-French alpha比高预期偏度组合高约1.00%/月，并有助于解释IVOL异象。",
+    "application": "作为A股预期特质偏度因子构建依据，强调应使用预期偏度而非仅滞后偏度。"
+  },
+  {
+    "id": "W2124601071",
+    "category": "特质波动/偏度/下行风险",
+    "authors": [
+      "Campbell R. Harvey",
+      "Akhtar Siddique"
+    ],
+    "title": "Conditional Skewness in Asset Pricing Tests",
+    "venue": "The Journal of Finance",
+    "year": 2000,
+    "url": "https://doi.org/10.1111/0022-1082.00247",
+    "scope": "美国股票；条件偏度/协偏度定价。",
+    "finding": "条件偏度有助于解释预期收益横截面差异，控制规模与账市比因子后仍显著；系统偏度年均风险溢价约3.60%，且与动量效应相关。",
+    "application": "用于A股协偏度定价检验及偏度风险因子设计。"
+  },
+  {
+    "id": "W4240163899",
+    "category": "残差动量",
+    "authors": [
+      "David Blitz",
+      "Joop Huij",
+      "Martin Martens"
+    ],
+    "title": "Residual momentum",
+    "venue": "Journal of Empirical Finance",
+    "year": 2011,
+    "url": "https://doi.org/10.1016/j.jempfin.2011.01.003",
+    "scope": "美国股票；基于Fama-French因子残差的动量。",
+    "finding": "按Fama-French因子回归残差收益排序，可显著降低动量的时变因子暴露；残差动量风险调整收益约为传统动量的两倍，更稳定且更少依赖极端股。",
+    "application": "作为A股残差动量策略的基准构造：先剔除因子暴露，再排序构建多空组合。"
+  },
+  {
+    "id": "W3124273057",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "David Aboody",
+      "Omri Even-Tov",
+      "Reuven Lehavy",
+      "Brett Trueman"
+    ],
+    "title": "Overnight Returns and Firm-Specific Investor Sentiment",
+    "venue": "Journal of Financial and Quantitative Analysis",
+    "year": 2018,
+    "url": "https://doi.org/10.1017/s0022109017000989",
+    "scope": "美国股票；隔夜收益作为公司层面投资者情绪指标。",
+    "finding": "隔夜收益具有短期持续性，在难估值公司中更强；高隔夜收益股票长期跑输、低隔夜收益股票长期跑赢，支持隔夜收益衡量公司层面情绪。",
+    "application": "用于构造A股个股情绪代理（隔夜收益），并检验情绪驱动的短期持续与长期反转。"
+  },
+  {
+    "id": "W3106590193",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Guido Baltussen",
+      "Zhi Da",
+      "Sten Lammers",
+      "Martin Martens"
+    ],
+    "title": "Hedging demand and market intraday momentum",
+    "venue": "Journal of Financial Economics",
+    "year": 2021,
+    "url": "https://doi.org/10.1016/j.jfineco.2021.04.029",
+    "scope": "1974–2020年60多个股指、债券、商品与外汇期货；市场日内动量与gamma对冲需求。",
+    "finding": "收盘前最后30分钟收益由当日其余时段收益正向预测，且预测力在经济与统计上显著、随后数日反转；市场日内动量与做市商/杠杆ETF的gamma对冲需求相关。",
+    "application": "用于A股尾盘日内动量策略及ETF/期权对冲需求机制检验。"
+  },
+  {
+    "id": "W2136215272",
+    "category": "跳跃检验",
+    "authors": [
+      "Ole E. Barndorff-Nielsen",
+      "Neil Shephard"
+    ],
+    "title": "Econometrics of Testing for Jumps in Financial Economics Using Bipower Variation",
+    "venue": "Journal of Financial Econometrics",
+    "year": 2006,
+    "url": "https://doi.org/10.1093/jjfinec/nbi022",
+    "scope": "模拟数据与汇率数据；双幂变差跳跃检验。",
+    "finding": "双幂变差可构造非参数检验以判断资产价格路径是否连续；模拟中有限样本表现良好，汇率数据频繁拒绝连续路径，识别出的跳跃多与政府宏观公告相关。",
+    "application": "用于A股日内/隔夜收益的跳跃识别，将信息冲击型跳跃与连续波动分离。"
+  },
+  {
+    "id": "W4226129903",
+    "category": "因子动量",
+    "authors": [
+      "Sina Ehsani",
+      "Juhani T. Linnainmaa"
+    ],
+    "title": "Factor Momentum and the Momentum Factor",
+    "venue": "The Journal of Finance",
+    "year": 2022,
+    "url": "https://doi.org/10.1111/jofi.13131",
+    "scope": "美国股票与因子组合；因子动量与个股动量的关系。",
+    "finding": "多数因子收益正自相关，因子动量集中于解释横截面更多的因子；高特征值主成分因子动量吸收了大部分个股动量，表明动量并非独立风险因子，而是对其它因子的择时。",
+    "application": "用于A股因子动量/动量分解，并提示构建残差动量时控制共同因子择时。"
+  },
+  {
+    "id": "W4324335365",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Chaonan Lin",
+      "Hui-Wen Chang",
+      "Robin K. Chou"
+    ],
+    "title": "Overnight versus intraday returns of anomalies in China",
+    "venue": "Pacific-Basin Finance Journal",
+    "year": 2023,
+    "url": "https://doi.org/10.1016/j.pacfin.2023.102007",
+    "scope": "中国A股；多种异象的隔夜/日内收益分解。",
+    "finding": "与美国不同，并非所有A股异象都能在隔夜或日内单一时段盈利，且更多策略在隔夜时段盈利；中国市场制度特征导致隔夜-日内“拔河”证据与美国不同。",
+    "application": "用于检验A股异象收益的时段来源，并避免直接照搬美国隔夜/日内结论。"
+  },
+  {
+    "id": "W4406865633",
+    "category": "隔夜与日内收益",
+    "authors": [
+      "Jiayan Qiu",
+      "Wei Huang",
+      "Ying Jiang"
+    ],
+    "title": "Day-night anomaly returns in China: The role of institutions",
+    "venue": "Research in International Business and Finance",
+    "year": 2025,
+    "url": "https://doi.org/10.1016/j.ribaf.2025.102776",
+    "scope": "中国A股2009–2021；七类交易策略的隔夜/日内异常收益与机构交易。",
+    "finding": "七类策略的异常收益主要集中在开盘和收盘（U型），开盘尤甚；机构在T+1规则造成的错误定价下于两端活跃交易，可解释该形态。",
+    "application": "用于识别A股隔夜/日内异象的交易时段与机构行为机制，支撑开盘/收盘效应策略。"
+  },
+  {
+    "id": "W4391281056",
+    "category": "量价关系",
+    "authors": [
+      "Chunmao Han",
+      "Wei Zhang"
+    ],
+    "title": "Trading volume, anomaly returns and noise trader risk in China",
+    "venue": "Pacific-Basin Finance Journal",
+    "year": 2024,
+    "url": "https://doi.org/10.1016/j.pacfin.2024.102281",
+    "scope": "中国A股；成交量、交易摩擦类异象与噪声交易者风险。",
+    "finding": "成交量放大交易摩擦类异象收益：市场高活跃期与高换手率个股的异象收益更高；成交量更多反映噪声交易/情绪而非效率，高成交量组合可低成本增厚收益。",
+    "application": "用于构造成交量加权的A股异象组合，并检验噪声交易者风险渠道。"
+  },
+  {
+    "id": "W4385933614",
+    "category": "特质波动/偏度/下行风险",
+    "authors": [
+      "Haozhi Chen",
+      "Yue Zhang"
+    ],
+    "title": "Research on the effect of firm-specific investor sentiment on the idiosyncratic volatility anomaly: Evidence from the Chinese market",
+    "venue": "Pacific-Basin Finance Journal",
+    "year": 2023,
+    "url": "https://doi.org/10.1016/j.pacfin.2023.102114",
+    "scope": "中国A股；公司层面投资者情绪与IVOL异象。",
+    "finding": "高公司层面情绪（FSIS）股票IVOL收益更低；FSIS上升（下降）强化（削弱）IVOL异象，高FSIS组合的负IVOL溢价更持久。",
+    "application": "用于按个股情绪状态条件化A股IVOL异象，并提示规避高情绪股票的尾部风险。"
+  },
+  {
+    "id": "W4403770600",
+    "category": "特质波动/偏度/下行风险",
+    "authors": [
+      "Ming Gu",
+      "Yi Hu",
+      "Zhitao Xiong"
+    ],
+    "title": "Dissecting the lottery-like anomaly: Evidence from China",
+    "venue": "Accounting & Finance",
+    "year": 2025,
+    "url": "https://doi.org/10.1111/acfi.13354",
+    "scope": "中国A股；彩票型股票异象的隔夜/日内收益分解。",
+    "finding": "把A股总收益分解为隔夜与日内后，彩票型股票的负隔夜收益集中，彩票型异象主要由隔夜部分驱动；在散户博彩偏好强、套利限制高的股票中更明显。",
+    "application": "用于A股彩票/偏度异象的时段分解，连接隔夜收益、投资者乐观情绪与套利限制。"
+  },
+  {
+    "id": "W4389410113",
+    "category": "因子动量",
+    "authors": [
+      "Tian Ma",
+      "Cunfei Liao",
+      "Fuwei Jiang"
+    ],
+    "title": "Factor momentum in the Chinese stock market",
+    "venue": "Journal of Empirical Finance",
+    "year": 2024,
+    "url": "https://doi.org/10.1016/j.jempfin.2023.101458",
+    "scope": "中国A股；10个常用因子的因子动量。",
+    "finding": "基于10个常用因子的A股因子动量策略年化收益9.91%、夏普1.15，吸收个股动量、高价股动量与行业动量并解释多种异象；错误定价修正与因子溢价/可预测性是其来源。",
+    "application": "作为A股因子动量的近期证据，用于动量择时及与严格残差动量的对照。"
   }
 ]
