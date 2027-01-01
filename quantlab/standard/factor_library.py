@@ -34,6 +34,7 @@ def render() -> str:
     composite = _load("factor_composite_v1.json") or {}
     v4 = _load("composite_enhance_v4.json") or {}
     v5 = _load("composite_enhance_v5.json") or {}
+    v6 = _load("composite_enhance_v6.json") or {}
     fe = _load("factor_eval_example.json") or []
     fe2 = _load("factor_eval_ttmfix_example.json") or []
     factors = reg.get("factors", [])
@@ -104,6 +105,11 @@ def render() -> str:
 <tr><td>2024–2026（已污染）</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.total_net or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.total_hs or 0)*100) }}%</td><td class="num">{{ composite.posthoc_2024_2026.ir_hs }}</td><td class="num">{{ '%.2f'|format((composite.posthoc_2024_2026.mdd or 0)*100) }}%</td></tr>
 <tr><td>全部</td><td class="num bad">{{ '%.2f'|format((composite.all_2023_2026.total_net or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((composite.all_2023_2026.total_hs or 0)*100) }}%</td><td class="num">{{ composite.all_2023_2026.ir_hs }}</td><td class="num">{{ '%.2f'|format((composite.all_2023_2026.mdd or 0)*100) }}%</td></tr></table>
 <div class="small" style="margin-top:5px">组合仍失败：因子IC强 ≠ 可交易；换手{{ '%.0f'|format((composite.all_2023_2026.avg_turnover or 0)*100) }}%、成本{{ '%.2f'|format((composite.all_2023_2026.total_cost or 0)*100) }}%。</div>{% endif %}</div></div></div>{% endif %}
+{% if v6 %}<div class="card"><h2>1.4 · 复合强化策略 v6（集中度增强 · v5→v6） <span class="tag">research only · 高集中度 · 非白名单</span></h2>
+<div class="small"><b>2027-01-01：</b>因子引擎与 v5 完全相同，只改构造：top300→<b>top250</b>、high 10/50→<b>20/80</b>、balanced 5/20→<b>10/35</b>；60 组构造网格已披露（u250 是平台中值，不是网格最高点）。详见 <a href="../docs/复合强化策略_v6_集中度增强.md">复合强化策略 v6</a>（<a href="composite_enhance_v6.html"><b>可视化</b></a> · <a href="composite_enhance_v6.json">JSON</a> · <a href="composite_enhance_v6_trades.csv">trades</a> · <a href="composite_enhance_v6_selections.csv">selections</a>）。</div>
+<table style="margin-top:8px"><tr><th>周期 / 档位</th><th class="num">期数</th><th class="num">年化</th><th class="num">月度路径回撤</th><th class="num">v5 年化</th><th class="num">Δ年化</th><th class="num">银行/金融</th><th class="num">DSR</th></tr>
+{% for name,v in v6.variants.items() %}{% set a=v.get('all',{}) %}{% set cmp=v6.comparison_to_v5.get(name,{}) %}<tr><td><b>{{name}}</b></td><td class="num">{{a.get('periods','—')}}</td><td class="num">{{ '%.2f'|format((a.get('cagr') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((v.get('mdd_monthly_path') or 0)*100) }}%</td><td class="num">{{ '%.2f'|format((cmp.get('v5_cagr') or 0)*100) }}%</td><td class="num">{{ '%+.2f'|format((cmp.get('delta_cagr') or 0)*100) }}%</td><td class="num">{{ '%.1f'|format((v.get('concentration',{}).get('bank_avg_weight') or 0)*100) }}/{{ '%.1f'|format((v.get('concentration',{}).get('financial_avg_weight') or 0)*100) }}%</td><td class="num">{{ '%.3f'|format(v.get('dsr')) if v.get('dsr') is not none else '—' }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:6px"><b>收益提升是集中度换来的：</b>quarterly_high 年化 31.10%（v5 24.75%，Δ+6.35pp）、月度路径回撤 −4.02%；quarterly_balanced 年化 27.07%（v5 23.54%，Δ+3.53pp）、回撤 −4.31%。高年化档银行平均 55.5%、金融 64.9%，最大单票 20%/行业 80%；60 网格有选择偏差、DSR 0（70 trials）、2024 主导、2023 仅 4 季且设计受全样本影响、无干净 OOS；白名单 active 仍=0，不进生产。</div></div>{% endif %}
 {% if v5 %}<div class="card"><h2>1.5 · 复合强化策略 v5（多周期 · 高年化价值/低波核心） <span class="tag">research only · 非白名单</span></h2>
 <div class="small"><b>2027-01-01 修订：</b>与 v4 共享的三处错误（FDR 优先级、BH q 映射、前向收益过滤）已修复；初版 27.23% 等数字作废。改用 value+low_risk 两族（每族最多 3 个通过 FDR 的因子、原始 IC、不做行业中性；每期实际 4–6 个）、年度选因子、top300 float_mcap、top30 市值加权；两档集中度：high 单票≤10%/行业≤50%/每行业≤15 只，balanced 单票≤5%/行业≤20%/每行业≤6 只；覆盖 1M/3M/6M/12M/24M。详见 <a href="../docs/复合强化策略_v5_多周期与高年化.md">复合强化策略 v5</a>（<a href="composite_enhance_v5.html">可视化</a> · <a href="composite_enhance_v5.json">JSON</a> · <a href="composite_enhance_v5_trades.csv">trades</a> · <a href="composite_enhance_v5_selections.csv">selections</a>）。</div>
 <table style="margin-top:8px"><tr><th>周期 / 档位</th><th class="num">期数</th><th class="num">累计净</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">月度路径回撤</th><th class="num">期末回撤</th><th class="num">相对HS300/期</th><th class="num">重抽p HS</th><th class="num">DSR</th><th class="num">2×成本累计</th></tr>
@@ -126,7 +132,7 @@ def render() -> str:
 const q=document.getElementById('fq'), st=document.getElementById('fstatus'), sc=document.getElementById('fsource'), rows=[...document.querySelectorAll('#ftable tbody tr')], cnt=document.getElementById('fcount');
 function apply(){const v=(q.value||'').toLowerCase(),s=st.value,c=sc.value;let n=0;rows.forEach(r=>{const ok=(!v||r.dataset.search.includes(v))&&(!s||r.dataset.status===s)&&(!c||r.dataset.source===c);r.style.display=ok?'':'none';if(ok)n++;});cnt.textContent=n+' / '+rows.length+' 条';}
 q.addEventListener('input',apply);st.addEventListener('change',apply);sc.addEventListener('change',apply);apply();
-</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ic_audit=ic_audit, final_sel=final_sel, composite=composite, v4=v4, v5=v5, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
+</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ic_audit=ic_audit, final_sel=final_sel, composite=composite, v4=v4, v5=v5, v6=v6, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
     out = REPORTS / "factors.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "library"); return str(out)
 
 

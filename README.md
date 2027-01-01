@@ -162,6 +162,17 @@
 - **定性**：**研究候选、非已验证 alpha、不进白名单、不改生产**。完整数据、周期矩阵、集中度与失效条件见 `docs/复合强化策略_v5_多周期与高年化.md`；结果文件 `reports/composite_enhance_v5.json`、`reports/composite_enhance_v5_trades.csv`、`reports/composite_enhance_v5_selections.csv`；因子页/标准台已接入。
 - **可视化**：`reports/composite_enhance_v5.html`（首页/全站导航“v5多周期”）展示月度净值、月度路径回撤与 HS300 对比、1M–24M 周期年化/回撤矩阵、分年收益、银行/金融行业暴露、最新持仓、因子选择历史与验证边界；静态预览 `reports/composite_enhance_v5_preview.png`；由 `python -X utf8 -m quantlab.standard v5viz` 生成，`standard site` 自动重建。
 
+### 复合强化策略 v6（集中度增强，2027-01-01）
+
+回应“全面提升收益率”：**因子引擎与 v5 完全相同**（value+low_risk、每族最多 3 个通过 FDR 的因子、年度重选、同一 FDR/成本/调仓日），只系统测试投资组合构造——股票池 top300→**top250**、high 单票/行业 10/50→**20/80**、balanced 5/20→**10/35**；60 组构造网格已披露，**没有使用杠杆**。
+
+- **季度高年化 `quarterly_high`**：2023Q1–2026Q4 累计 **+195.36%**、年化 **31.10%**、Sharpe 1.91、月度路径回撤 **−4.02%**（期末 −2.26%）；v5 high 为 24.75% / −5.10%，**Δ+6.35pp**；相对 HS300 季均 +6.71%（t=2.53，boot p=0.002）；2×成本后 +190.55%；分年 **2023 +22.97%、2024 +64.27%、2025 +26.42%、2026 +15.66%**。
+- **季度均衡增强 `quarterly_balanced`**：累计 **+160.68%**、年化 **27.07%**、Sharpe 1.61、月度路径回撤 **−4.31%**；v5 balanced 为 23.54% / −6.00%，**Δ+3.53pp**；相对 HS300 季均 +5.90%（t=2.47，p=0.007）。
+- **全面性**：5 个周期 × 2 档共 10 个 v6 变体年化全部高于 v5 对应变体：high 30.79/31.10/29.05/30.75/25.82%（1M/3M/6M/12M/24M），balanced 21.97/27.07/27.20/25.39/21.24%。路径回撤除 `two_year_high` 从 −5.99% 变为 −8.52% 外，其余 9 个改善。
+- **代价**：这是**集中度换收益**，不是新 alpha。高年化档平均银行 **55.5%**、金融 **64.9%**（v5 high 41.5%/53.4%），最大单票 20%/行业 80%；均衡增强档银行 31.3%、金融 47.7%，最大单票 10%/行业 35%。没有杠杆；2023 段仍只有 4 季且设计受全样本影响；2024 仍贡献最大；无干净 OOS。
+- **不稳健**：DSR 用 70 trials（10 变体 + 60 网格）季度档 **0.000**；仅按 10 变体计高年化季度 DSR 0.013。60 网格 + 邻域/因子频率/加权敏感性仍有明显选择偏差；**研究候选、不进白名单、不改生产**。
+- **文件**：报告 `docs/复合强化策略_v6_集中度增强.md`；结果 `reports/composite_enhance_v6.json`、`_trades.csv`、`_selections.csv`；可视化 `reports/composite_enhance_v6.html`（导航“v6集中增强”，静态预览 `reports/composite_enhance_v6_preview.png`）；由 `python -X utf8 -m quantlab.pipeline.composite_enhance_v6` 与 `python -X utf8 -m quantlab.standard v6viz` 重建。
+
 ## 目录结构
 
 ```text
