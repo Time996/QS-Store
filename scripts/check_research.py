@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRES_ARCHIVE = {
-    "test_v2_manifest_and_coverage", "test_600519_2024q1_ttm_fixed", "test_real_barra_lite",
+    "test_v2_manifest_and_coverage", "test_600519_2024q1_ttm_strict_pit", "test_real_barra_lite",
 }
 
 
