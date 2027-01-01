@@ -1,6 +1,10 @@
 import json
+import sqlite3
 import unittest
+from contextlib import closing
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -89,10 +93,21 @@ class ForwardReturnTests(unittest.TestCase):
             {"date": "2024-02-29", "code": "sh.600000", "fwd_20": -0.05},
             {"date": "2024-03-29", "code": "sh.600000", "fwd_20": 0.02},
         ])
-        rets, _ = _period_returns(d, "2024-01-31", ["sh.600000"], {"sh.600000": 1.0},
-                                  me, 3, universe_top=1, universe_col="float_mcap",
-                                  fwd_panel=fwd)
+        # Exercise the real SQL query without reading or creating a private database.
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "sample.db"
+            with closing(sqlite3.connect(path)) as db:
+                db.execute("CREATE TABLE index_daily (date TEXT, index_code TEXT, close REAL)")
+                db.executemany("INSERT INTO index_daily VALUES (?, ?, ?)", [
+                    (me[0], "000300", 100.), (me[3], "000300", 105.), (me[3], "000905", 91.),
+                ])
+                db.commit()
+            with patch("quantlab.pipeline.composite_enhance_v4.LEGACY_DB", path):
+                rets, _ = _period_returns(d, "2024-01-31", ["sh.600000"], {"sh.600000": 1.0},
+                                          me, 3, universe_top=1, universe_col="float_mcap",
+                                          fwd_panel=fwd)
         self.assertAlmostEqual(rets["gross"], 1.10 * 0.95 * 1.02 - 1.0, places=10)
+        self.assertAlmostEqual(rets["hs300"], 0.05, places=10)
         self.assertEqual(rets["missing_fwd"], 0)
 
 
