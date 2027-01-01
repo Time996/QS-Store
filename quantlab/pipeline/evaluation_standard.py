@@ -1,0 +1,813 @@
+"""Unified evaluation standard v1 and retrospective scorecards.
+
+Pre-registered in ``docs/混合增强与统一评估标准_预注册.md``.  Reads existing
+outputs only: it does not refit models, change thresholds after results, or
+alter published studies.  Adds a transparent minute-execution addendum (P4)
+requested by the user on 2027-01-02; P4 can only lower the promotion ceiling
+and does not change any published number or the P1-P3 gates.
+
+RESEARCH ONLY. 2023-2026 has been observed; 2027 is reserved; no whitelist.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from ..core.paths import REPORTS
+
+OUT_JSON = REPORTS / "evaluation_standard_v1.json"
+OUT_CSV = REPORTS / "evaluation_standard_v1_strategies.csv"
+PROTOCOL = "docs/混合增强与统一评估标准_预注册.md"
+VERSION = "evaluation_standard_v1"
+DATE = "2027-01-02"
+
+AUDIT_JSON = REPORTS / "all_factor_audit_repair_v1.json"
+AUDIT_CSV = REPORTS / "all_factor_audit_repair_ic.csv"
+V6_JSON = REPORTS / "fullA_repair_v6.json"
+V6_TRADES = REPORTS / "fullA_repair_v6_trades.csv"
+ML_FILES = [
+    ("v1", "fullA_repair_ml_selection_study.json", "fullA_repair_ml_selection_trades.csv"),
+    ("v2", "fullA_repair_ml_selection_ext_study.json", "fullA_repair_ml_selection_ext_trades.csv"),
+    ("v3", "fullA_repair_ml_selection_all_study.json", "fullA_repair_ml_selection_all_trades.csv"),
+]
+SIGNAL_Q_JSON = REPORTS / "signal_enhance_study.json"
+SIGNAL_Q_TRADES = REPORTS / "signal_enhance_trades.csv"
+SIGNAL_M_JSON = REPORTS / "signal_enhance_monthly_study.json"
+SIGNAL_M_TRADES = REPORTS / "signal_enhance_monthly_trades.csv"
+HYBRID_JSON = REPORTS / "hybrid_enhance_study.json"
+HYBRID_TRADES = REPORTS / "hybrid_enhance_trades.csv"
+
+
+# ---------------------------------------------------------------------------
+# helpers
+# ---------------------------------------------------------------------------
+
+def _read_json(path: Path) -> dict:
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _f(x):
+    """Finite float or None (JSON-safe)."""
+    if x is None:
+        return None
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
+def _r(x, nd: int = 6):
+    v = _f(x)
+    return None if v is None else round(v, nd)
+
+
+def _win_stats(frame: pd.DataFrame, ppy: int) -> dict:
+    from .signal_enhance_monthly import win_stats
+
+    return win_stats(frame, ppy=ppy)
+
+
+def _trial_info(dsr) -> tuple[dict, float | None, int | None]:
+    """Return reported DSR dict, conservative DSR, conservative trial count."""
+    if not isinstance(dsr, dict):
+        if dsr is None:
+            return {}, None, None
+        v = _f(dsr)
+        return {"n_trials_70": v}, v, 70
+    rep = {str(k): _f(v) for k, v in dsr.items()}
+    trials = []
+    for k in rep:
+        m = re.fullmatch(r"n_trials_(\d+)", k)
+        if m:
+            trials.append((int(m.group(1)), rep[k]))
+    if not trials:
+        return rep, None, None
+    n, v = max(trials, key=lambda x: x[0])
+    return rep, v, n
+
+
+def _trial_note(family: str, n: int | None, dsr: dict) -> str:
+    if family == "v6":
+        return ("n_trials=70 (10 reported variants + 60 construction-grid cells); "
+                "variants-only n=10; factor-selection trials and extra sensitivity runs excluded")
+    if family == "hybrid":
+        return (f"n_trials={n} conservative (v6 70 + ML 24 + quarterly signal 8 + "
+                "monthly signal 8 + hybrid 6); new-strategy count n=6")
+    if family == "ml":
+        return f"n_trials={n} conservative (v6 70 + prior ML/signal trials + new 8); new-strategy count n=8"
+    return f"n_trials={n} conservative (v6 70 + ML 24 + signal trials); new-strategy count n=8"
+
+
+# ---------------------------------------------------------------------------
+# rubric
+# ---------------------------------------------------------------------------
+
+def build_rubric() -> dict:
+    return {
+        "version": VERSION,
+        "date": DATE,
+        "protocol": PROTOCOL,
+        "scope": "Retrospective scoring of existing 2020-01..2026-11 research outputs + standard-setting. Does not turn any result into promotion evidence.",
+        "principles": [
+            "Evidence levels are distinct: factor IC / independent incremental IC / portfolio success / promotion evidence. Passing one never implies the next.",
+            "Candidate != strong; IC significance != independent alpha; signal-layer success != portfolio success; backtest success != OOS validation.",
+            "No threshold is changed after seeing results. Monthly is the current rebalance frequency for the signal/hybrid studies; quarterly results are historical context only.",
+            "All current evidence is daily-close approximated execution on a repaired daily panel. Minute-level execution/capacity is an independent promotion gate (P4 addendum).",
+        ],
+        "evidence_levels": {
+            "L1_factor_ic": "Full-A monthly rank IC with coverage/t/q/block-p/positive-month/early-late checks.",
+            "L2_independent_incremental": "Incremental IC after controlling existing 32 factors, with incremental t and average |corr|.",
+            "L3_portfolio": "Net portfolio return after turnover/costs under v6 construction; win rate, profit factor, payoff, drawdown, yearly consistency.",
+            "L4_promotion": "Clean 2027 OOS, independent replication, conservative DSR>=0.95, and minute-level execution/capacity verification.",
+        },
+        "factor": {
+            "G0_data_pit": {
+                "requirement": "PIT/truncation audited, no look-ahead, keys/rows consistent, version and defects disclosed. G0 is evaluated at study level here: fullA_repair_v1 (null pctChg treated as 0% return) + truncation audits for Alpha360/Alpha101/derived6; existing-32 truncation is inherited from prior audit, not independently re-audited this round. PR #102's stricter explicit-halt/contiguous-return policy is NOT applied to fullA_repair_v1; its results are not transferable to these numbers.",
+                "study_level": True,
+            },
+            "G1_statistics": {
+                "coverage_full_min": 0.80,
+                "abs_mean_ic_min": 0.01,
+                "abs_t_min": 2.0,
+                "bh_q_max": 0.10,
+                "block_p_max": 0.10,
+                "sign_consistent_positive_month_rate_min": 0.55,
+                "early_late_same_sign": True,
+                "note": "'Positive month' means IC in the factor's stated direction: raw positive-month rate for positive-IC factors, 100% - raw positive-month rate for negative-IC factors. This sign-orientation rule prevents penalising low-risk factors whose raw IC is negative.",
+            },
+            "G2_independence": {
+                "incremental_ic_gt": 0.0,
+                "incremental_t_min": 2.0,
+                "mean_abs_corr_existing32_max": 0.85,
+                "note": "Controls existing 32 factors; does not yet enforce pairwise max-correlation among all 691 factors.",
+            },
+            "G3_robustness": {
+                "months_full_min": 60,
+                "early_late_same_sign": True,
+                "frequency_cost_robustness": "not_assessed_per_factor_in_v1",
+                "oos_2027": "pending",
+                "note": "G3_full is not granted in this round; frequency/cost robustness and 2027 OOS are unverified.",
+            },
+            "ratings": {
+                "S": "Promotion-ready: G0+G1+G2+G3 + 2027 OOS + independent replication + DSR>=0.95. None in this round.",
+                "A": "Independent research candidate: G0+G1+G2; NOT promotion-ready. May still be duplicated by another A candidate and has no 2027 OOS.",
+                "B": "Single-signal candidate: G0+G1, G2 not passed (not independently additive vs existing 32).",
+                "C": "Observation only: coverage and |IC| pass but not G1 (weak/inconsistent), G2 not passed.",
+                "D": "Fails basic evidence: coverage or |IC| below floor, or no supporting t/q/block/positive-month evidence.",
+            },
+        },
+        "strategy": {
+            "P0_data_accounting": "Repaired fullA panel, disclosed PIT/execution assumptions, same cost/universe/caps engine; no hidden parameter change.",
+            "P1_performance": {
+                "net_cagr_vs_benchmark": "strictly greater than same-frequency v6 benchmark; for v6 baseline itself, positive net CAGR",
+                "cost_stress2_cagr_gt": 0.0,
+                "avg_turnover_max": 1.5,
+            },
+            "P2_success_and_risk": {
+                "win_rate_min": 0.55,
+                "profit_factor_min": 1.5,
+                "payoff_ratio_min": 1.5,
+                "path_mdd_max_abs": 0.20,
+                "yearly_consistency": ">=3 of 4 years positive OR worst year >= -5%",
+            },
+            "P3_promotion_evidence": {
+                "dsr_conservative_min": 0.95,
+                "clean_2027_oos": True,
+                "independent_replication": True,
+                "note": "Conservative DSR means the largest disclosed trial count; all current DSR values are 0.",
+            },
+            "P4_minute_execution_addendum": {
+                "added": DATE,
+                "reason": "User constraint: evaluation/execution should not rely on quarterly/monthly close approximation; minute-level execution must be verified.",
+                "requirement": "Independent minute-level cash/position replay of the exact strategy: signal availability time, execution window (e.g. 10:06-10:15), limit-up/limit-down, suspension, T+1, lot size, minimum commission, participation and capacity.",
+                "applies_to": "all strategies equally; promotion-ready (A) requires P4. P4 does not change P1-P3 or any published number.",
+                "current_status": "No v6/signal/hybrid strategy has an exact minute replay. Existing minute work covers v5 fixed historical picks (21,529 child fills, 183 stocks) and is not evidence for these portfolios.",
+                "data_context": {
+                    "external_minute_archive": "dwjoeikr/cn-ashare-1min pinned revision; ingest/store tooling in quantlab.intraday; ~29 GB input; not present in this local clone.",
+                    "known_minute_evidence": "v5 fixed historical picks: 183 stocks, 174,492 stock-days, 10:06-10:15 execution windows, 21,529 child fills; not v6/hybrid.",
+                    "pr101_overnight_reference": "15 US stocks/ETFs aligned to A-share 10:00 clock; usable as overnight reference data, not A-share minute execution.",
+                    "pr102_strict_returns": "explicit_halts_and_contiguous_returns_v1 rebuilds fullA returns; not applied to fullA_repair_v1 and not a minute dataset.",
+                },
+            },
+            "ratings": {
+                "A": "Promotion candidate: P0+P1+P2+P3+P4 all pass. None in this round.",
+                "B": "Research strategy candidate: P0+P1+P2 pass, P3/P4 fail.",
+                "B0": "v6 benchmark role, even if P0-P2 pass; DSR=0/concentration/no clean OOS keeps it out of A.",
+                "C": "Signal may be researchable but portfolio fails P1 or P2 (or lacks execution validation).",
+                "D": "Fails P0 (data/accounting) or has no positive net evidence.",
+            },
+        },
+        "trial_accounting": {
+            "v6": "70 trials (10 variants + 60 grid cells); variants-only 10.",
+            "ml": "v1: 8 new / 78 conservative; v2: 8 new / 86; v3: 8 new / 94.",
+            "signal_quarterly": "8 new / 102 conservative.",
+            "signal_monthly": "8 new / 110 conservative (corrects the pre-registered 102 that omitted the 8 prior quarterly signal trials).",
+            "hybrid": "6 new / 116 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6).",
+        },
+        "known_limitations": [
+            "G1 is a weak discriminator here: overlapping 20-day labels over 83 months make 577/691 factors pass; independence G2 is the binding factor gate (37 pass, 27 also pass G1).",
+            "Factor ratings do not include pairwise max-correlation dedup; exact duplicates remain in A.",
+            "B is a broad 'statistical single-signal candidate' bucket, not a recommendation.",
+            "No clean 2027 OOS, no independent replication, no minute execution/capacity for the scored strategies.",
+            "Static industry, top250 proxy universe, no limit-up/suspension/T+1/lot/minimum-commission/tax/impact modelling in the scored backtests.",
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# factor scorecard
+# ---------------------------------------------------------------------------
+
+def build_factor_scorecard() -> dict:
+    if not AUDIT_CSV.exists():
+        raise FileNotFoundError(AUDIT_CSV)
+    a = pd.read_csv(AUDIT_CSV)
+    audit = _read_json(AUDIT_JSON)
+    a["same_sign"] = (a["mean_ic_early"] * a["mean_ic_late"]) > 0
+    a["sign_consistent_rate"] = np.where(
+        a["mean_ic_full"] >= 0, a["positive_rate_full"], 1.0 - a["positive_rate_full"]
+    )
+    a["G1"] = (
+        (a["coverage_full"] >= 0.80)
+        & (a["mean_ic_full"].abs() >= 0.01)
+        & (a["t_full"].abs() >= 2.0)
+        & (a["q_full"] <= 0.10)
+        & (a["block_p_full"] <= 0.10)
+        & (a["sign_consistent_rate"] >= 0.55)
+        & a["same_sign"]
+    )
+    a["G2"] = (
+        (a["incremental_ic_full"] > 0.0)
+        & (a["incremental_t"] >= 2.0)
+        & (a["mean_abs_corr_existing32"] <= 0.85)
+    )
+    a["G3_partial"] = (a["n_full"] >= 60) & a["same_sign"]
+    some = (
+        (a["coverage_full"] >= 0.80)
+        & (a["mean_ic_full"].abs() >= 0.01)
+        & (
+            (a["t_full"].abs() >= 2.0)
+            | (a["q_full"] <= 0.10)
+            | (a["block_p_full"] <= 0.10)
+            | (a["sign_consistent_rate"] >= 0.55)
+        )
+    )
+    a["rating"] = np.select(
+        [a["G1"] & a["G2"], a["G1"], some],
+        ["A", "B", "C"],
+        default="D",
+    )
+    # G3 full is explicitly not granted this round; S requires 2027 OOS + replication + DSR.
+    a["G3_full"] = False
+    a["promotion_ready"] = False
+
+    def _rec(r) -> dict:
+        return {
+            "factor": str(r.factor),
+            "source": str(r.source),
+            "subfamily": str(r.subfamily) if pd.notna(r.subfamily) else None,
+            "is_existing32": bool(r.is_existing32),
+            "rating": str(r.rating),
+            "evidence_level": "L2_independent_incremental" if r.rating == "A" else (
+                "L1_factor_ic" if r.rating == "B" else ("L0_weak" if r.rating == "C" else "none")
+            ),
+            "promotion_ready": False,
+            "gates": {
+                "G0_study_level": True,
+                "G1": bool(r.G1),
+                "G2": bool(r.G2),
+                "G3_partial": bool(r.G3_partial),
+                "G3_full": False,
+            },
+            "metrics": {
+                "coverage_full": _r(r.coverage_full, 4),
+                "mean_ic_full": _r(r.mean_ic_full, 6),
+                "t_full": _r(r.t_full, 3),
+                "p_full": _r(r.p_full, 6),
+                "q_full": _r(r.q_full, 6),
+                "block_p_full": _r(r.block_p_full, 6),
+                "positive_rate_full_raw": _r(r.positive_rate_full, 4),
+                "sign_consistent_rate": _r(r.sign_consistent_rate, 4),
+                "n_full": int(r.n_full) if pd.notna(r.n_full) else None,
+                "mean_ic_early": _r(r.mean_ic_early, 6),
+                "mean_ic_late": _r(r.mean_ic_late, 6),
+                "early_late_same_sign": bool(r.same_sign),
+                "mean_abs_corr_existing32": _r(r.mean_abs_corr_existing32, 4),
+                "incremental_ic_full": _r(r.incremental_ic_full, 6),
+                "incremental_t": _r(r.incremental_t, 3),
+                "incremental_n": int(r.incremental_n) if pd.notna(r.incremental_n) else None,
+            },
+            "data_quality_flag": str(r.data_quality_flag),
+            "truncation_status": str(r.truncation_status),
+            "audit_candidate_old_rule": bool(r.candidate),
+        }
+
+    factors = [_rec(r) for r in a.itertuples()]
+    by_rating = a["rating"].value_counts().to_dict()
+    rcount = {k: int(by_rating.get(k, 0)) for k in ("S", "A", "B", "C", "D")}
+    rcount["S"] = 0
+    a_rows = a[a["rating"] == "A"].sort_values("incremental_ic_full", ascending=False)
+
+    def _brief(x) -> dict:
+        return {
+            "factor": str(x.factor),
+            "source": str(x.source),
+            "mean_ic_full": _r(x.mean_ic_full, 4),
+            "t_full": _r(x.t_full, 2),
+            "q_full": _r(x.q_full, 6),
+            "block_p_full": _r(x.block_p_full, 6),
+            "sign_consistent_rate": _r(x.sign_consistent_rate, 3),
+            "incremental_ic_full": _r(x.incremental_ic_full, 4),
+            "incremental_t": _r(x.incremental_t, 2),
+            "mean_abs_corr_existing32": _r(x.mean_abs_corr_existing32, 3),
+            "n_full": int(x.n_full) if pd.notna(x.n_full) else None,
+        }
+
+    # Exact metric duplicates inside A (same IC family / near-identical signal).
+    groups: dict[tuple, list[str]] = {}
+    for r in a_rows.itertuples():
+        key = (round(float(r.mean_ic_full), 6), round(float(r.incremental_ic_full), 6),
+               round(float(r.incremental_t), 3), round(float(r.q_full), 8))
+        groups.setdefault(key, []).append(str(r.factor))
+    dup_groups = [g for g in groups.values() if len(g) > 1]
+
+    # High |IC| but not independent: the main lesson from the audit.
+    ic_only = a[(a["G1"]) & (~a["G2"])].sort_values("mean_ic_full", key=lambda s: s.abs(), ascending=False)
+    g1_fail_reasons = {
+        "coverage": int((a["coverage_full"] < 0.80).sum()),
+        "abs_t_lt_2": int((a["t_full"].abs() < 2.0).sum()),
+        "q_gt_0.10": int((a["q_full"] > 0.10).sum()),
+        "block_p_gt_0.10": int((a["block_p_full"] > 0.10).sum()),
+        "sign_consistent_rate_lt_0.55": int((a["sign_consistent_rate"] < 0.55).sum()),
+        "early_late_sign_mismatch": int((~a["same_sign"]).sum()),
+    }
+    tq = audit.get("truncation_audit", {}) or {}
+    dq = audit.get("data_quality", {}) or {}
+    return {
+        "as_of": DATE,
+        "source": "reports/all_factor_audit_repair_ic.csv + reports/all_factor_audit_repair_v1.json",
+        "universe": {
+            "n_factors_audited": int(len(a)),
+            "catalog_total": audit.get("catalog_total"),
+            "not_imported": audit.get("n_excluded"),
+            "old_candidate_rule_count": int(a["candidate"].sum()) if "candidate" in a else None,
+            "old_candidate_rule": audit.get("candidate_rule"),
+            "periods": audit.get("periods"),
+        },
+        "g0_study_level": {
+            "pass": bool(tq.get("pass", False)),
+            "panel": audit.get("repair", {}).get("panel"),
+            "repair_protocol": audit.get("repair", {}).get("protocol"),
+            "truncation_audit_pass": tq.get("pass"),
+            "truncation_sample_codes": tq.get("sample_codes"),
+            "truncation_cutoffs": tq.get("cutoffs"),
+            "data_quality_issue": dq.get("issue"),
+            "data_quality_handling": dq.get("handling"),
+            "data_quality_flag_counts": a["data_quality_flag"].value_counts().to_dict(),
+            "note": "Per-factor G0 is study-level only; existing-32 truncation/PIT is inherited from the prior audit and flagged in truncation_status.",
+            "strict_return_policy": {
+                "policy": "explicit_halts_and_contiguous_returns_v1",
+                "source": "PR #102 / docs/FULLA_RETURNS.md",
+                "applied_to_these_results": False,
+                "note": "Stricter rebuild distinguishes explicit trading halts from unknown pctChg and missing days; fullA_repair_v1 (PR #98) treats missing pctChg as 0% return. Do not transfer PR #98 numbers to the strict policy; strict panel needs separate rebuild/audit.",
+            },
+        },
+        "summary": {
+            "n_factors": int(len(a)),
+            "g1_pass": int(a["G1"].sum()),
+            "g2_pass": int(a["G2"].sum()),
+            "g1_and_g2_pass": int((a["G1"] & a["G2"]).sum()),
+            "g3_partial_pass": int(a["G3_partial"].sum()),
+            "g3_full_pass": 0,
+            "ratings": rcount,
+            "a_candidates": int(rcount["A"]),
+            "a_metric_distinct_groups": int(len(groups)),
+            "a_exact_duplicate_groups": dup_groups,
+            "promotion_ready": 0,
+            "s_rating": 0,
+        },
+        "g1_fail_reason_counts": g1_fail_reasons,
+        "binding_gate": "Independence (G2) is the binding factor gate: 577 pass G1, 37 pass G2, 27 pass both. G1 alone is a weak discriminator under overlapping 20-day labels; B is a wide candidate bucket, not a recommendation.",
+        "a_candidates": [_brief(x) for x in a_rows.itertuples()],
+        "top_ic_but_not_independent": [_brief(x) for x in ic_only.head(12).itertuples()],
+        "factors": factors,
+        "caveats": [
+            "No 2027 OOS, no independent replication, no per-factor frequency/cost robustness, no DSR at factor level.",
+            "A means independent research candidate vs existing 32, not pairwise-independent among the 691 and not promotion-ready.",
+            "G1 sign-consistent rate uses the factor's stated direction; raw positive rate is also stored.",
+            "Factor G0 is study-level; 32 existing factors' truncation status is inherited and disclosed.",
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# strategy scorecard
+# ---------------------------------------------------------------------------
+
+def _comparison_fields(comp: dict, benchmark_key: str, family: str) -> dict:
+    if not comp:
+        return {"relative_cagr_pp": None, "win_vs_v6": None, "delta_t": None, "delta_block_p": None}
+    field = {"ml": "ml_minus_v6_cagr_pp", "signal": "enh_minus_v6_cagr_pp",
+             "hybrid": "hybrid_minus_v6_cagr_pp"}.get(family)
+    return {
+        "relative_cagr_pp": _r(comp.get(field), 2) if field else None,
+        "win_vs_v6": _r(comp.get("win_vs_v6"), 3),
+        "delta_t": _r(comp.get("delta_t"), 2),
+        "delta_block_p": _r(comp.get("delta_block_p"), 4),
+        "comparison_periods": comp.get("periods"),
+        "comparison_benchmark": comp.get("benchmark"),
+    }
+
+
+def _make_record(key: str, family: str, frequency: str, profile: str, s: dict, win: dict,
+                 benchmark_key: str | None, comparison: dict, is_benchmark: bool,
+                 protocol: str, extra_note: str = "") -> dict:
+    allm = s.get("all", {}) or {}
+    stress = s.get("cost_stress2_all", {}) or {}
+    dsr_rep, dsr_gate, trials = _trial_info(s.get("dsr"))
+    if "dsr_variants_only" in s and s["dsr_variants_only"] is not None:
+        dsr_rep["variants_only_n10"] = _f(s["dsr_variants_only"])
+    yearly = {str(k): _f(v) for k, v in (s.get("yearly", {}) or {}).items()}
+    yearly = {k: v for k, v in yearly.items() if v is not None}
+    pos_years = sum(1 for v in yearly.values() if v > 0)
+    worst_year = min(yearly.values()) if yearly else None
+    mdd = _f(s.get("mdd_monthly_path"))
+    cagr = _f(allm.get("cagr"))
+    turnover = _f(allm.get("avg_turnover"))
+    stress2 = _f(stress.get("cagr"))
+    w = win or {}
+    rec = {
+        "key": key,
+        "family": family,
+        "frequency": frequency,
+        "profile": profile,
+        "periods": int(allm.get("periods")) if allm.get("periods") is not None else w.get("n"),
+        "protocol": protocol,
+        "is_benchmark": bool(is_benchmark),
+        "benchmark_key": benchmark_key,
+        "net_cagr": _r(cagr, 5),
+        "sharpe": _r(allm.get("sharpe"), 3),
+        "path_mdd": _r(mdd, 5),
+        "avg_turnover": _r(turnover, 4),
+        "total_cost": _r(allm.get("total_cost"), 5),
+        "cost_stress2_cagr": _r(stress2, 5),
+        "yearly_returns": yearly,
+        "positive_years": int(pos_years),
+        "worst_year": _r(worst_year, 5),
+        "win_stats": w,
+        "win_rate": _r(w.get("win_rate"), 4),
+        "profit_factor": _r(w.get("profit_factor"), 3),
+        "payoff_ratio": _r(w.get("payoff_ratio"), 3),
+        "worst_period": _r(w.get("min_net"), 5),
+        "median_period": _r(w.get("median_net"), 5),
+        "period_std": _r(w.get("std_net"), 5),
+        "dsr_reported": dsr_rep,
+        "dsr_conservative": _r(dsr_gate, 3),
+        "trial_count_conservative": trials,
+        "trial_note": _trial_note(family, trials, dsr_rep),
+        "oos_2027": "not_available_pending",
+        "independent_replication": False,
+        "minute_execution_verified": False,
+        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "data_panel": "fullA_repair_v1",
+        "extra_note": extra_note,
+    }
+    rec.update({k: v for k, v in _comparison_fields(comparison, benchmark_key or "", family).items()})
+    return rec
+
+
+def _apply_gates_and_rating(rec: dict, records: dict) -> None:
+    bench = records.get(rec["benchmark_key"]) if rec["benchmark_key"] else None
+    bench_cagr = _f(bench["net_cagr"]) if bench else None
+    rec["benchmark_cagr"] = _r(bench_cagr, 5)
+    if rec["relative_cagr_pp"] is None and bench_cagr is not None and rec["net_cagr"] is not None:
+        rec["relative_cagr_pp"] = round((rec["net_cagr"] - bench_cagr) * 100, 2)
+
+    cagr = _f(rec["net_cagr"])
+    stress2 = _f(rec["cost_stress2_cagr"])
+    turnover = _f(rec["avg_turnover"])
+    p1_perf = (cagr > bench_cagr) if bench_cagr is not None and cagr is not None else (cagr is not None and cagr > 0)
+    p1_cost = stress2 is not None and stress2 > 0
+    p1_turn = turnover is not None and turnover <= 1.5
+    p1 = bool(p1_perf and p1_cost and p1_turn)
+
+    win = _f(rec["win_rate"])
+    pf = _f(rec["profit_factor"])
+    payoff = _f(rec["payoff_ratio"])
+    mdd = _f(rec["path_mdd"])
+    p2_win = win is not None and win >= 0.55
+    p2_pf = pf is not None and pf >= 1.5
+    p2_payoff = payoff is not None and payoff >= 1.5
+    p2_mdd = mdd is not None and mdd >= -0.20
+    p2_years = rec["positive_years"] >= 3 or (
+        rec["worst_year"] is not None and rec["worst_year"] >= -0.05
+    )
+    p2 = bool(p2_win and p2_pf and p2_payoff and p2_mdd and p2_years)
+
+    dsr_gate = _f(rec["dsr_conservative"])
+    # P3 also requires clean 2027 OOS and independent replication; both are
+    # unavailable for every strategy in this round, so P3 is always False.
+    p3 = False
+    p4 = bool(rec["minute_execution_verified"])
+    p0 = True
+
+    if p0 and p1 and p2 and p3 and p4:
+        rating = "A"
+    elif p0 and p1 and p2:
+        rating = "B0" if rec["is_benchmark"] else "B"
+    elif p0:
+        rating = "C"
+    else:
+        rating = "D"
+
+    rec["gates"] = {
+        "P0_data_accounting": p0,
+        "P1": p1,
+        "P1_detail": {"beats_benchmark_or_positive": bool(p1_perf), "cost_stress2_positive": bool(p1_cost),
+                      "turnover_le_1.5": bool(p1_turn)},
+        "P2": p2,
+        "P2_detail": {"win_rate_ge_0.55": bool(p2_win), "profit_factor_ge_1.5": bool(p2_pf),
+                      "payoff_ge_1.5": bool(p2_payoff), "path_mdd_le_20pct": bool(p2_mdd),
+                      "yearly_consistency": bool(p2_years)},
+        "P3": p3,
+        "P4_minute_execution": p4,
+    }
+    rec["rating"] = rating
+    rec["rating_label"] = {
+        "A": "晋升候选", "B": "研究策略候选", "B0": "v6基准", "C": "信号可研究但组合不成立/未过门槛",
+        "D": "不通过",
+    }[rating]
+    rec["promotion_ready"] = rating == "A"
+    rec["missing_for_promotion"] = [
+        x for x, ok in (
+            ("P3: conservative DSR>=0.95", p3),
+            ("P3: clean 2027 OOS", False),
+            ("P3: independent replication", False),
+            ("P4: minute execution/capacity verification", p4),
+        ) if not ok
+    ]
+
+
+def build_strategy_scorecard() -> dict:
+    records: dict[str, dict] = {}
+    win_map: dict[str, dict] = {}
+
+    def _add(key, family, frequency, profile, s, benchmark_key, comparison, is_benchmark, protocol, extra=""):
+        ppy = 12 if frequency == "monthly" else 4
+        w = win_map.get(key)
+        if w is None:
+            raise KeyError(f"win_stats missing for {key}; trades files incomplete")
+        records[key] = _make_record(key, family, frequency, profile, s, w, benchmark_key,
+                                    comparison, is_benchmark, protocol, extra)
+
+    # --- v6 baseline (repaired) ---
+    if not V6_JSON.exists() or not V6_TRADES.exists():
+        raise FileNotFoundError("repaired v6 outputs missing")
+    v6 = _read_json(V6_JSON)
+    v6t = pd.read_csv(V6_TRADES)
+    for cycle in ("quarterly", "monthly"):
+        for profile in ("high", "balanced"):
+            key = f"v6_{cycle}_{profile}"
+            g = v6t[v6t["cycle"].eq(cycle) & v6t["profile"].eq(profile)]
+            win_map[key] = _win_stats(g, 12 if cycle == "monthly" else 4)
+            s = v6["variants"][f"{cycle}_{profile}"]
+            records[key] = _make_record(
+                key, "v6", cycle, profile, s, win_map[key], None, {}, True,
+                "docs/fullA复权修复与基线重跑.md",
+                "v6 repaired baseline; B0 reference, not a promotion candidate.",
+            )
+
+    # --- ML v1/v2/v3 (repaired) ---
+    for tag, jname, tname in ML_FILES:
+        jp, tp = REPORTS / jname, REPORTS / tname
+        if not jp.exists() or not tp.exists():
+            raise FileNotFoundError(f"repaired ML outputs missing: {jname} / {tname}")
+        j = _read_json(jp)
+        t = pd.read_csv(tp)
+        for skey, s in j.get("strategies", {}).items():
+            if skey.startswith("v6_"):
+                continue
+            profile = "balanced" if skey.endswith("_balanced") else "high"
+            key = f"ml_{tag}_{skey}"
+            wdf = t[t["strategy"].eq(skey)]
+            if wdf.empty:
+                raise KeyError(f"trades missing {skey} in {tname}")
+            win_map[key] = _win_stats(wdf, 4)
+            _add(key, "ml", "quarterly", profile, s, f"v6_quarterly_{profile}",
+                 j.get("comparisons", {}).get(skey, {}), False,
+                 "docs/全因子导入与选强.md" if tag == "v3" else (
+                     "docs/横截面机器学习选股研究_v2_宽信息集.md" if tag == "v2" else
+                     "docs/横截面机器学习选股研究.md"),
+                 f"ML {tag}; data repaired; feature set differs by version.")
+    # --- signal quarterly ---
+    if not SIGNAL_Q_JSON.exists() or not SIGNAL_Q_TRADES.exists():
+        raise FileNotFoundError("quarterly signal outputs missing")
+    sq = _read_json(SIGNAL_Q_JSON)
+    sqt = pd.read_csv(SIGNAL_Q_TRADES)
+    sqstrat = sq.get("portfolio", {}).get("strategies", {})
+    sqcomp = sq.get("portfolio", {}).get("comparisons", {})
+    for skey, s in sqstrat.items():
+        if skey.startswith("v6_"):
+            continue
+        profile = "balanced" if skey.endswith("_balanced") else "high"
+        key = f"signal_quarterly_{skey}"
+        wdf = sqt[sqt["strategy"].eq(skey)]
+        if wdf.empty:
+            raise KeyError(f"trades missing {skey} in signal_enhance_trades.csv")
+        win_map[key] = _win_stats(wdf, 4)
+        _add(key, "signal", "quarterly", profile, s, f"v6_quarterly_{profile}",
+             sqcomp.get(skey, {}), False, "docs/信号增强_隔夜跳空与日内反转量价.md",
+             "Quarterly signal portfolio is historical context only under the no-quarterly constraint.")
+    # --- signal monthly ---
+    if not SIGNAL_M_JSON.exists() or not SIGNAL_M_TRADES.exists():
+        raise FileNotFoundError("monthly signal outputs missing")
+    sm = _read_json(SIGNAL_M_JSON)
+    smt = pd.read_csv(SIGNAL_M_TRADES)
+    for skey, s in sm.get("strategies", {}).items():
+        if skey.startswith("v6_"):
+            continue
+        profile = "balanced" if skey.endswith("_balanced") else "high"
+        key = f"signal_monthly_{skey}"
+        wdf = smt[smt["strategy"].eq(skey)]
+        if wdf.empty:
+            raise KeyError(f"trades missing {skey} in signal_enhance_monthly_trades.csv")
+        win_map[key] = _win_stats(wdf, 12)
+        _add(key, "signal", "monthly", profile, s, f"v6_monthly_{profile}",
+             sm.get("comparisons", {}).get(skey, {}), False,
+             "docs/信号增强_月度调仓_预注册.md", "Monthly signal rebalance; only frequency changed.")
+    # --- hybrid ---
+    if not HYBRID_JSON.exists() or not HYBRID_TRADES.exists():
+        raise FileNotFoundError("hybrid outputs missing")
+    hy = _read_json(HYBRID_JSON)
+    hyt = pd.read_csv(HYBRID_TRADES)
+    for skey, s in hy.get("strategies", {}).items():
+        if skey.startswith("v6_"):
+            continue
+        profile = "balanced" if skey.endswith("_balanced") else "high"
+        key = f"hybrid_{skey}"
+        wdf = hyt[hyt["strategy"].eq(skey)]
+        if wdf.empty:
+            raise KeyError(f"trades missing {skey} in hybrid_enhance_trades.csv")
+        win_map[key] = _win_stats(wdf, 12)
+        _add(key, "hybrid", "monthly", profile, s, f"v6_monthly_{profile}",
+             hy.get("comparisons", {}).get(skey, {}), False,
+             "docs/混合增强与统一评估标准_预注册.md",
+             f"Hybrid w={s.get('weight_e2')}; primary w=0.20; sensitivity w=0.10/0.30.")
+
+    for rec in records.values():
+        _apply_gates_and_rating(rec, records)
+
+    rows = list(records.values())
+    # sort: family order, benchmark first, frequency quarterly then monthly, profile high then balanced
+    fam_order = {"v6": 0, "ml": 1, "signal": 2, "hybrid": 3}
+    rows.sort(key=lambda r: (fam_order.get(r["family"], 9), 0 if r["is_benchmark"] else 1,
+                             r["frequency"], r["profile"], r["key"]))
+
+    def _count(pred) -> int:
+        return sum(1 for r in rows if pred(r))
+
+    rating_counts = {k: _count(lambda r, k=k: r["rating"] == k) for k in ("A", "B", "B0", "C", "D")}
+    family_counts = {}
+    for fam in ("v6", "ml", "signal", "hybrid"):
+        fr = [r for r in rows if r["family"] == fam]
+        family_counts[fam] = {
+            "n": len(fr),
+            "ratings": {k: sum(1 for r in fr if r["rating"] == k) for k in ("A", "B", "B0", "C", "D")},
+        }
+
+    # Unified flat CSV for reading / tests.
+    flat_cols = [
+        "key", "family", "frequency", "profile", "net_cagr", "sharpe", "path_mdd", "win_rate",
+        "profit_factor", "payoff_ratio", "worst_period", "median_period", "avg_turnover",
+        "total_cost", "cost_stress2_cagr", "positive_years", "worst_year", "dsr_conservative",
+        "trial_count_conservative", "benchmark_key", "benchmark_cagr", "relative_cagr_pp",
+        "win_vs_v6", "delta_t", "delta_block_p", "P1", "P2", "P3", "P4_minute_execution",
+        "rating", "rating_label", "is_benchmark", "minute_execution_verified", "oos_2027",
+    ]
+    flat_rows = []
+    for r in rows:
+        row = {c: r.get(c) for c in flat_cols}
+        row["P1"] = r["gates"]["P1"]
+        row["P2"] = r["gates"]["P2"]
+        row["P3"] = r["gates"]["P3"]
+        row["P4_minute_execution"] = r["gates"]["P4_minute_execution"]
+        flat_rows.append(row)
+
+    return {
+        "as_of": DATE,
+        "source": "repaired v6 + ML v1/v2/v3 + signal quarterly/monthly + hybrid monthly studies",
+        "benchmark": "same-frequency repaired v6; v6 itself is the B0 reference",
+        "summary": {
+            "n_strategies": len(rows),
+            "rating_counts": rating_counts,
+            "family_counts": family_counts,
+            "promotion_ready": _count(lambda r: r["promotion_ready"]),
+            "minute_execution_verified": _count(lambda r: r["minute_execution_verified"]),
+            "a_rating": rating_counts["A"],
+            "b_research_candidates": rating_counts["B"],
+            "b0_benchmarks": rating_counts["B0"],
+            "c_rating": rating_counts["C"],
+            "d_rating": rating_counts["D"],
+            "p1_pass": _count(lambda r: r["gates"]["P1"]),
+            "p2_pass": _count(lambda r: r["gates"]["P2"]),
+            "p3_pass": _count(lambda r: r["gates"]["P3"]),
+            "p4_pass": _count(lambda r: r["gates"]["P4_minute_execution"]),
+        },
+        "unified_table": rows,
+        "flat_csv": str(OUT_CSV.name),
+        "flat_columns": flat_cols,
+        "caveats": [
+            "All metrics are retrospective and use daily-close approximated execution; no minute execution/capacity verification exists for these strategies.",
+            "No 2027 OOS and no independent replication; conservative DSR is 0 for every strategy.",
+            "P4 minute-execution addendum was requested on 2027-01-02 after the pre-registration; it only raises the promotion bar and changes no published number.",
+            "v6 is B0 reference; it is not a promotion candidate. Signal-layer success (E2 incremental IC) does not make the signal portfolio a strong strategy.",
+            "Quarterly signal results are historical context; the current constraint is no quarterly rebalancing.",
+        ],
+    }, flat_rows
+
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+
+def _json_default(o):
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating,)):
+        return None if not np.isfinite(o) else float(o)
+    if isinstance(o, (np.bool_,)):
+        return bool(o)
+    raise TypeError(type(o))
+
+
+def main() -> int:
+    t0 = time.time()
+    rubric = build_rubric()
+    factor_sc = build_factor_scorecard()
+    strategy_sc, flat_rows = build_strategy_scorecard()
+
+    whitelist = _read_json(REPORTS.parent / "data_lake" / "factors" / "factor_whitelist.json")
+    registry = _read_json(REPORTS.parent / "data_lake" / "factors" / "FACTOR_REGISTRY.json")
+    active = whitelist.get("active", []) if whitelist else []
+    allowed = sum(1 for e in registry.get("factors", []) if e.get("allowed_in_new_research")) if registry else None
+
+    payload = {
+        "schema": "evaluation_standard_v1",
+        "version": VERSION,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "protocol": PROTOCOL,
+        "scope": "Standard-setting + retrospective scoring; does not change historical conclusions.",
+        "rubric": rubric,
+        "factor_scorecard": factor_sc,
+        "strategy_scorecard": strategy_sc,
+        "summary": {
+            "factor_ratings": factor_sc["summary"]["ratings"],
+            "factor_a_candidates": factor_sc["summary"]["a_candidates"],
+            "strategy_ratings": strategy_sc["summary"]["rating_counts"],
+            "promotion_ready_factors": 0,
+            "promotion_ready_strategies": strategy_sc["summary"]["promotion_ready"],
+            "whitelist_active": active,
+            "registry_allowed_in_new_research": allowed,
+            "minute_execution_verified_strategies": strategy_sc["summary"]["minute_execution_verified"],
+            "oos_2027": "none (reserved)",
+        },
+        "caveats": [
+            "Retrospective scoring only. 2023-2026 has been observed repeatedly; 2027 is reserved.",
+            "The standard cannot manufacture OOS evidence; the correct current answer is no A-grade strategy and no promotion.",
+            "Factor G0 is study-level; existing-32 truncation/PIT is inherited. Factor A candidates are not pairwise deduped and are not promotion-ready.",
+            "Minute-level execution is not verified for any scored strategy; P4 is an explicit addendum requested after pre-registration.",
+            "Data caveat: all numbers use fullA_repair_v1 (PR #98 minimal repair). PR #102 stricter explicit-halt/contiguous-return policy is not applied; PR #101 US overnight reference alignment is not used. Do not transfer these numbers to the stricter return policy.",
+            "Do not interpret signal-layer IC or a B/B0 label as an investment recommendation.",
+        ],
+        "elapsed_seconds": round(time.time() - t0, 1),
+    }
+    OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                        encoding="utf-8", newline="\n")
+    with OUT_CSV.open("w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=strategy_sc["flat_columns"])
+        w.writeheader()
+        w.writerows(flat_rows)
+
+    fs = factor_sc["summary"]
+    ss = strategy_sc["summary"]
+    print(f"[standard-v1] factors={fs['n_factors']} G1={fs['g1_pass']} G2={fs['g2_pass']} "
+          f"A={fs['a_candidates']} S={fs['s_rating']} ratings={fs['ratings']}", flush=True)
+    print(f"[standard-v1] strategies={ss['n_strategies']} ratings={ss['rating_counts']} "
+          f"P1={ss['p1_pass']} P2={ss['p2_pass']} P3={ss['p3_pass']} P4={ss['p4_pass']} "
+          f"promotion_ready={ss['promotion_ready']}", flush=True)
+    print(f"[standard-v1] saved {OUT_JSON} and {OUT_CSV} elapsed={time.time() - t0:.1f}s", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

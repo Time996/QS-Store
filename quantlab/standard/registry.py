@@ -379,10 +379,83 @@ def main() -> int:
                 "e2_incremental_ic": _sig.get("signal_stats", {}).get("E2_family_res", {}).get("incremental_ic"),
                 "b0_incremental_ic": _sig.get("signal_stats", {}).get("B0_raw", {}).get("incremental_ic"),
                 "e2_high_cagr": _sig.get("portfolio", {}).get("strategies", {}).get("E2_family_res_high", {}).get("all", {}).get("cagr"),
+                "followup": "docs/混合增强与统一评估标准.md",
                 "conclusion": "Signal-level enhancement succeeded (E2 incremental IC 0.0323 vs B0 0.0230); pure signal portfolio failed (E2 high 4.60% vs v6 high 25.07%). No promotion; whitelist empty.",
             }
         except (KeyError, TypeError, ValueError):
             signal_enhance = {}
+    signal_enhance_monthly = {}
+    _sm_path = ROOT / "reports" / "signal_enhance_monthly_study.json"
+    if _sm_path.exists():
+        try:
+            _sm = json.loads(_sm_path.read_text(encoding="utf-8"))
+            _sm_s = _sm.get("strategies", {})
+            signal_enhance_monthly = {
+                "report": "docs/混合增强与统一评估标准.md",
+                "protocol": _sm.get("protocol"),
+                "rebalance": "monthly",
+                "periods": _sm.get("data", {}).get("signal_dates"),
+                "v6_benchmark_check": _sm.get("v6_benchmark_check"),
+                "e2_high_cagr": _sm_s.get("E2_family_res_high", {}).get("all", {}).get("cagr"),
+                "e2_balanced_cagr": _sm_s.get("E2_family_res_balanced", {}).get("all", {}).get("cagr"),
+                "e2_high_win_rate": _sm_s.get("E2_family_res_high", {}).get("win_stats", {}).get("win_rate"),
+                "e1_high_cagr": _sm_s.get("E1_family_high", {}).get("all", {}).get("cagr"),
+                "b0_raw_high_cagr": _sm_s.get("B0_raw_high", {}).get("all", {}).get("cagr"),
+                "v6_high_cagr": _sm_s.get("v6_high", {}).get("all", {}).get("cagr"),
+                "v6_balanced_cagr": _sm_s.get("v6_balanced", {}).get("all", {}).get("cagr"),
+                "dsr_note": "n_trials_8 and n_trials_110 (corrects pre-registered 102 by adding prior quarterly signal 8 trials); all 0.",
+                "conclusion": "Monthly frequency raised E2 high CAGR 4.60%->5.67% and win rate 37.5%->50.0%, but PF 1.34/payoff 1.34/MDD -25.53% and it remains 19.47pp below v6 monthly high 25.14%. No promotion; quarterly results are historical only.",
+            }
+        except (KeyError, TypeError, ValueError):
+            signal_enhance_monthly = {}
+    hybrid_enhance = {}
+    _hy_path = ROOT / "reports" / "hybrid_enhance_study.json"
+    if _hy_path.exists():
+        try:
+            _hy = json.loads(_hy_path.read_text(encoding="utf-8"))
+            _hy_s = _hy.get("strategies", {})
+            hybrid_enhance = {
+                "report": "docs/混合增强与统一评估标准.md",
+                "protocol": _hy.get("protocol"),
+                "rebalance": "monthly",
+                "primary_weight": _hy.get("design", {}).get("primary_weight"),
+                "weights": _hy.get("design", {}).get("weights"),
+                "v6_benchmark_check": _hy.get("v6_benchmark_check"),
+                "w0_reconstruction_check": _hy.get("v6_reconstruction_check_w0"),
+                "h20_high_cagr": _hy_s.get("H20_high", {}).get("all", {}).get("cagr"),
+                "h20_balanced_cagr": _hy_s.get("H20_balanced", {}).get("all", {}).get("cagr"),
+                "h10_high_cagr": _hy_s.get("H10_high", {}).get("all", {}).get("cagr"),
+                "h10_balanced_cagr": _hy_s.get("H10_balanced", {}).get("all", {}).get("cagr"),
+                "h30_high_cagr": _hy_s.get("H30_high", {}).get("all", {}).get("cagr"),
+                "h30_balanced_cagr": _hy_s.get("H30_balanced", {}).get("all", {}).get("cagr"),
+                "v6_high_cagr": _hy_s.get("v6_high", {}).get("all", {}).get("cagr"),
+                "v6_balanced_cagr": _hy_s.get("v6_balanced", {}).get("all", {}).get("cagr"),
+                "primary_conclusion": "H1 not confirmed (H0): H20 high 22.30% vs v6 25.14% (-2.84pp); H20 balanced 20.12% vs 19.04% (+1.08pp); H10 high 25.12% (-0.02pp). No post-hoc weight change; DSR 6/116 all 0.",
+                "conclusion": "Hybrid did not beat v6 on the pre-registered primary high profile; only balanced / 10% tilt slightly improved. No promotion; whitelist empty.",
+            }
+        except (KeyError, TypeError, ValueError):
+            hybrid_enhance = {}
+    evaluation_standard = {}
+    _es_path = ROOT / "reports" / "evaluation_standard_v1.json"
+    if _es_path.exists():
+        try:
+            _es = json.loads(_es_path.read_text(encoding="utf-8"))
+            _es_sum = _es.get("summary", {})
+            evaluation_standard = {
+                "report": "docs/混合增强与统一评估标准.md",
+                "protocol": _es.get("protocol"),
+                "version": _es.get("version"),
+                "factor_ratings": _es_sum.get("factor_ratings"),
+                "factor_a_candidates": _es_sum.get("factor_a_candidates"),
+                "strategy_ratings": _es_sum.get("strategy_ratings"),
+                "promotion_ready_strategies": _es_sum.get("promotion_ready_strategies"),
+                "minute_execution_verified_strategies": _es_sum.get("minute_execution_verified_strategies"),
+                "whitelist_active": _es_sum.get("whitelist_active"),
+                "minute_execution_addendum": "P4 added 2027-01-02 at user request; exact minute-level replay/capacity required for promotion; current 0 pass. This round's results are daily-close approximated.",
+                "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false.",
+            }
+        except (KeyError, TypeError, ValueError):
+            evaluation_standard = {}
     registry = {
         "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
@@ -398,8 +471,11 @@ def main() -> int:
         "all_factor_audit": all_audit,
         "data_repair": data_repair,
         "signal_enhance": signal_enhance,
+        "signal_enhance_monthly": signal_enhance_monthly,
+        "hybrid_enhance": hybrid_enhance,
+        "evaluation_standard": evaluation_standard,
         "factors": entries, "market_channels": market,
-        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy. Known defect (2027-01-01): fullA_factors_v2.py compounded null pctChg as -100% via greatest(1+NULL/100, 1e-6); this contaminates ret_1..ret_250 and fwd_* for up to 250/20 trading days after a no-trade day. Repaired sensitivity panel fullA_repair_v1 (null->0) built 2027-01-02: v6 quarterly high 25.07% vs 24.82%, balanced 23.30% vs 22.97%; repaired ML v1/v2/v3 still all below repaired v6. Published fullA_v2 results remain unchanged and should be treated as defective historical baselines; see docs/fullA复权修复与基线重跑.md."},
+        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy. Known defect (2027-01-01): fullA_factors_v2.py compounded null pctChg as -100% via greatest(1+NULL/100, 1e-6); this contaminates ret_1..ret_250 and fwd_* for up to 250/20 trading days after a no-trade day. Repaired sensitivity panel fullA_repair_v1 (null->0) built 2027-01-02: v6 quarterly high 25.07% vs 24.82%, balanced 23.30% vs 22.97%; repaired ML v1/v2/v3 still all below repaired v6. PR #102 (merged 2027-01-02) defines a stricter explicit-halt/contiguous-return policy (explicit_halts_and_contiguous_returns_v1); it is NOT applied to fullA_repair_v1 and monthly/hybrid results must not be transferred to that policy without a rebuild. Published fullA_v2 results remain unchanged and should be treated as defective historical baselines; see docs/fullA复权修复与基线重跑.md and docs/FULLA_RETURNS.md."},
         "invalidated_experiments": ["deep_tcn_strategy_v3*", "deep_tcn_strategy_v4", "deep_tcn_strategy_v3_etf", "deep_tcn_daily_train_v1", "deep_tcn_structure_v1", "deep_tcn_multiscale_v1", "deep_tcn_multiscale_v2", "deep_tcn_strategy_v2 (fullA_v1 TTM)", "deep_tcn_strategy (v1 fullA_v1 TTM)"],
     }
     for record in entries:

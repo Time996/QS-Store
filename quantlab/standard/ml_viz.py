@@ -52,6 +52,9 @@ def render() -> str:
     rv2 = _load("fullA_repair_ml_selection_ext_study.json") or {}
     rv3 = _load("fullA_repair_ml_selection_all_study.json") or {}
     sig_enh = _load("signal_enhance_study.json") or {}
+    sig_monthly = _load("signal_enhance_monthly_study.json") or {}
+    hybrid = _load("hybrid_enhance_study.json") or {}
+    eval_std = _load("evaluation_standard_v1.json") or {}
     if not d.get("strategies"):
         raise RuntimeError("ml_selection_study.json missing; run python -X utf8 scripts/ml_selection_study.py first")
     s = d["strategies"]
@@ -170,6 +173,28 @@ def render() -> str:
             "e1_high": _pct(sig_enh["portfolio"]["strategies"]["E1_family_high"]["all"]["cagr"]),
             "v6": _pct(sig_enh["portfolio"]["strategies"]["v6_high"]["all"]["cagr"]),
         }
+    mh = {}
+    if sig_monthly.get("strategies") and hybrid.get("strategies") and eval_std.get("summary"):
+        try:
+            ss, hs, es = sig_monthly["strategies"], hybrid["strategies"], eval_std["summary"]
+            mh = {
+                "e2_high": _pct(ss["E2_family_res_high"]["all"]["cagr"]),
+                "e2_bal": _pct(ss["E2_family_res_balanced"]["all"]["cagr"]),
+                "e2_win": f"{ss['E2_family_res_high']['win_stats']['win_rate']*100:.1f}%",
+                "v6_high": _pct(ss["v6_high"]["all"]["cagr"]),
+                "h10_high": _pct(hs["H10_high"]["all"]["cagr"]),
+                "h10_bal": _pct(hs["H10_balanced"]["all"]["cagr"]),
+                "h20_high": _pct(hs["H20_high"]["all"]["cagr"]),
+                "h20_bal": _pct(hs["H20_balanced"]["all"]["cagr"]),
+                "factor_a": es["factor_ratings"]["A"],
+                "strategy_a": es["strategy_ratings"]["A"],
+                "strategy_b": es["strategy_ratings"]["B"],
+                "strategy_b0": es["strategy_ratings"]["B0"],
+                "minute": es.get("minute_execution_verified_strategies"),
+                "a_candidates": es.get("factor_a_candidates"),
+            }
+        except (KeyError, TypeError, ValueError):
+            mh = {}
 
     def dsr_range(keys: list[str]) -> str:
         vals = []
@@ -211,6 +236,7 @@ def render() -> str:
 {% if v3 %}<div class="callout" style="border-left-color: var(--rose); background: rgba(251,113,133,.08); color:#fecdd3"><b>更新 · 全因子池 ML v3（2023–2026）：</b>把 923 条目录中可复现的 <b>691 个</b>全 A 月度因子全部接入，每折仅用 trailing 24 个已到期训练月 top250 做 |IC| 排序 + 0.85 去重，最多选 30 个 + size。预注册主比较 <b>fusion_high 年化 {{ v3_row.fusion }} vs v6 high {{ v3_row.v6 }}</b>；事后最好 GBDT high {{ v3_row.gbdt }}，Ridge {{ v3_row.ridge }}，MLP {{ v3_row.mlp }}。8 个 ML 策略仍全部低于 v6；<b>全池选强没有改善组合</b>。详见 <a href="../docs/全因子导入与选强.md">全因子报告</a> · <a href="ml_selection_all_study.json">v3 JSON</a>。</div>{% endif %}
 {% if repair %}<div class="callout" style="border-left-color: var(--green); background: rgba(52,211,153,.07); color:#bbf7d0"><b>数据修复敏感性（2027-01-02）：</b>fullA_repair_v1 修正缺失 pctChg 复权；v6 季度高年化 <b>{{ repair.v6 }}</b>（原 24.82%，选股未变、2023Q2 错误复权修正）。修复后高年化档：{% if repair.v1_fusion %}v1 fusion {{ repair.v1_fusion }} / GBDT {{ repair.v1_gbdt }}；{% endif %}{% if repair.v2_fusion %}v2 fusion {{ repair.v2_fusion }} / GBDT {{ repair.v2_gbdt }}；{% endif %}{% if repair.v3_fusion %}v3 fusion {{ repair.v3_fusion }} / GBDT {{ repair.v3_gbdt }}；{% endif %}所有 ML 策略仍低于 v6。详见 <a href="../docs/fullA复权修复与基线重跑.md">修复重跑报告</a>。</div>{% endif %}
 {% if se %}<div class="callout" style="border-left-color: var(--blue); background: rgba(96,165,250,.07); color:#bfdbfe"><b>信号增强（2027-01-02）：</b>隔夜跳空/日内反转/量价三族聚合 + 4 个新信号 + 正交化，E2 增量 IC <b>{{ se.e2_inc }}</b>（原始等权 {{ se.b0_inc }}），信号层增强成功。但纯信号组合仍远输 v6：E2 high <b>{{ se.e2_high }}</b>、balanced {{ se.e2_bal }}（E1 high {{ se.e1_high }}），v6 high {{ se.v6 }}。不晋升、不改 v6；详见 <a href="../docs/信号增强_隔夜跳空与日内反转量价.md">信号增强报告</a> · <a href="signal_enhance_study.json">JSON</a>。</div>{% endif %}
+{% if mh %}<div class="callout" style="border-left-color: var(--amber); background: rgba(251,191,36,.07); color:#fde68a"><b>月度/混合与统一评估标准（2027-01-02）：</b>不能季度调仓，E2 月度 high <b>{{ mh.e2_high }}</b>（胜率 {{ mh.e2_win }}）、balanced {{ mh.e2_bal }}，仍远低于 v6 月度 {{ mh.v6_high }}。v6×E2 混合：H20 high <b>{{ mh.h20_high }}</b>（−2.84pp）、H20 balanced {{ mh.h20_bal }}（+1.08pp）；H10 high {{ mh.h10_high }}、H10 balanced {{ mh.h10_bal }}；预注册 H1 未成立（H0）。统一评估标准 v1：因子 A <b>{{ mh.factor_a }}</b>（独立研究候选，非晋升）、策略 A <b>{{ mh.strategy_a }}</b> / B {{ mh.strategy_b }} / B0 {{ mh.strategy_b0 }}；分钟执行核验 <b>{{ mh.minute }} 通过</b>，白名单仍空。详见 <a href="../docs/混合增强与统一评估标准.md">混合与评估报告</a> · <a href="evaluation_standard_v1.json">评估标准 JSON</a> · <a href="evaluation_standard_v1_strategies.csv">统一表 CSV</a> · <a href="hybrid_enhance_study.json">混合 JSON</a>。</div>{% endif %}
 <div class="kpis">
  <div class="kpi"><div class="k">v6 high 年化</div><div class="v good">{{ kpi.v6_cagr }}</div><div class="s">Sharpe 1.77 · 月度路径回撤 {{ kpi.v6_mdd }}</div></div>
  <div class="kpi"><div class="k">预注册主比较 · fusion high</div><div class="v bad">{{ kpi.fusion_cagr }}</div><div class="s">Sharpe 0.76 · 回撤 −18.07%</div></div>
@@ -281,7 +307,7 @@ def render() -> str:
 </div></body></html>""").render(
         css=css, now=datetime.now().strftime("%Y-%m-%d %H:%M"), kpi=kpi, v2=v2, v2_row=v2_row, v2_rows=v2_rows,
         v3=v3, v3_row=v3_row, v3_rows=v3_rows, v3_top_selected=v3_top_selected, alla=alla, repair=repair,
-        se=se,
+        se=se, mh=mh,
         high=high, balanced=balanced, ic_rows=ic_rows, yearly_high=yearly_high,
         monthly_rows=monthly_rows, y_svg=y_svg,
         l_year=_legend([("v6 high", C_GREEN), ("GBDT high", C_BLUE), ("融合 high", C_AMBER)]),
