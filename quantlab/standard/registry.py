@@ -95,6 +95,65 @@ def annotations(entries):
     return selected
 
 
+def _apply_fullA_extension(entries: list[dict]) -> None:
+    """Merge full-A monthly audit evidence for Alpha158 and announcement factors.
+
+    The evidence is descriptive and never changes allowed_in_new_research or
+    the whitelist. Q158 entries already exist; announcement-timing factors are
+    appended as new candidates.
+    """
+    csv_path = ROOT / "reports" / "factor_library_ext_ic.csv"
+    json_path = ROOT / "reports" / "factor_library_ext_v1.json"
+    if not csv_path.exists():
+        return
+    ext = pd.read_csv(csv_path)
+    trim_pass = False
+    if json_path.exists():
+        try:
+            audit = json.loads(json_path.read_text(encoding="utf-8"))
+            checks = audit.get("truncation_audit", {}).get("alpha158", {})
+            trim_pass = bool(checks) and all(v.get("pass") for v in checks.values())
+        except (KeyError, TypeError, ValueError):
+            trim_pass = False
+    by_name = {str(r["factor"]).lower(): r for r in ext.to_dict("records")}
+    for e in entries:
+        if e.get("source") != "qlib_alpha158_impl":
+            continue
+        row = by_name.get(str(e.get("id", "")).removeprefix("q158_"))
+        if row is None:
+            continue
+        e["fullA_coverage"] = round(float(row["coverage_full"]), 4)
+        e["fullA_ic_mean"] = round(float(row["mean_ic_full"]), 5)
+        e["fullA_ic_t"] = round(float(row["t_full"]), 2)
+        e["fullA_q"] = None if pd.isna(row["q_full"]) else round(float(row["q_full"]), 4)
+        e["fullA_incremental_ic"] = None if pd.isna(row["incremental_ic_full"]) else round(float(row["incremental_ic_full"]), 5)
+        e["fullA_candidate"] = bool(row["candidate"])
+        e["fullA_audit"] = "fullA monthly 2020-2026-11; reports/factor_library_ext_v1.json"
+        e["audit_status"] = "fullA_monthly_ic_and_truncation_pass" if trim_pass else "fullA_monthly_ic_pending_truncation"
+    existing = {e["id"] for e in entries}
+    ann = ext[ext["source"] == "announcement_pit_v1"]
+    for _, row in ann.iterrows():
+        fid = str(row["factor"])
+        if fid in existing:
+            continue
+        entries.append({
+            "id": fid, "source": "announcement_pit_v1", "family": "announcement",
+            "status": "pending_audit", "audit_status": "fullA_monthly_ic_and_sample_pit_pass",
+            "allowed_in_new_research": False, "baseline_use": False, "direction_hypothesis": 0,
+            "full_sample_ic": round(float(row["mean_ic_full"]), 5),
+            "full_sample_ic_t": round(float(row["t_full"]), 2), "ttm_bug_affected": False,
+            "label": str(row.get("label", fid)), "formula": str(row.get("formula", "")),
+            "fullA_coverage": round(float(row["coverage_full"]), 4),
+            "fullA_ic_mean": round(float(row["mean_ic_full"]), 5),
+            "fullA_ic_t": round(float(row["t_full"]), 2),
+            "fullA_q": None if pd.isna(row["q_full"]) else round(float(row["q_full"]), 4),
+            "fullA_incremental_ic": None if pd.isna(row["incremental_ic_full"]) else round(float(row["incremental_ic_full"]), 5),
+            "fullA_candidate": bool(row["candidate"]),
+            "fullA_audit": "fullA monthly 2020-2026-11; reports/factor_library_ext_v1.json",
+            "notes": "公告时点特征；仅披露时点/次数/滞后，不含公告内容或意外；研究候选，非白名单",
+        })
+
+
 def main() -> int:
     self_manifest, user_manifest, self_ic, user_ic, origin = sources()
     FACTORS.mkdir(parents=True, exist_ok=True)
@@ -215,6 +274,7 @@ def main() -> int:
                 elif e.get("source") == "self_fullA_v1": e["audit_status"] = "static_scan_only_pending_truncation"
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError("Invalid truncation audit") from exc
+    _apply_fullA_extension(entries)
     representatives = annotations(entries)
     src_counts = pd.Series([e["source"] for e in entries]).value_counts().to_dict()
     registry = {
@@ -238,12 +298,12 @@ def main() -> int:
             if isinstance(value, float) and not math.isfinite(value):
                 record[key] = None
     out = FACTORS / "FACTOR_REGISTRY.json"
-    out.write_text(json.dumps(registry, ensure_ascii=False, allow_nan=False, indent=2)+"\n", encoding="utf-8")
+    out.write_text(json.dumps(registry, ensure_ascii=False, allow_nan=False, indent=2)+"\n", encoding="utf-8", newline="\n")
     pd.DataFrame(entries).to_csv(FACTORS / "factor_registry.csv", index=False, encoding="utf-8-sig")
     (FACTORS / "factor_whitelist.json").write_text(json.dumps({
         "schema": "factor_whitelist_v1", "archive_asof": "2026-12-24", "active": [], "research_stage2": representatives,
         "reason": "no factor has passed the full audit (truncated recompute + PIT + walk-forward); v2 legacy features are baseline-only; Alpha183 banned",
-        "baseline_legacy": V2_FEATURES}, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+        "baseline_legacy": V2_FEATURES}, ensure_ascii=False, indent=2)+"\n", encoding="utf-8", newline="\n")
     print("saved", out, "factors", len(entries), "banned", sum(1 for e in entries if e["status"] == "banned"), "planned", sum(1 for e in entries if e["status"] == "planned"))
     return 0
 

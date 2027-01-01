@@ -195,6 +195,8 @@ class OutputTests(unittest.TestCase):
         self.assertIn("8 / 8", txt)
         self.assertIn("crossmarket 横截面 ML", txt)
         self.assertIn("更正上一轮遗漏", txt)
+        self.assertIn("更宽信息集 v2", txt)
+        self.assertIn("12.60%", txt)
         self.assertEqual(txt.count('id="ql-site-nav"'), 1)
 
 
