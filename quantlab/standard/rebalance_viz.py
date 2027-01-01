@@ -377,6 +377,7 @@ def render() -> str:
 <style>{{ css }}</style></head><body><div class="wrap">
 <div class="hero"><div class="kick">REBALANCING &amp; TURNOVER LAB · 2027-01-01</div><h1>调仓可视化：频率、缓冲带、过渡与换手成本</h1><div class="sub">v6 季度主策略 vs 周/月/季全重建 vs 缓冲带 vs 只换掉出者 vs 分批过渡 · 收益为精确区间总收益 · 数据：v6 trades/selections + buffer/transition JSON</div></div>
 <div class="banner"><b>核心结论：</b>提高频率不等于全部换仓。缓冲带能明显减少“换人”的换手，把周频全重建从 <b>20.75%</b> 拉回 <b>27.07%</b>；但周频 B45 是 B 网格的孤立峰值（相邻 B40 23.86%、B50 23.78%、B60 22.68%），回撤 −8.69%、2025–26 只 32.9%。<b>只换人、不把权重重置（partial）反而更差</b>：周频 B45 partial 22.93% vs target 27.07%。季度主策略仍是基准；季度缓冲 B35 是低换手折中，但回撤更大。<b>更高频过渡：</b>季度调仓拆到 2–5 天可把 24.80% 小幅提高到 25.6%–25.8%，但延迟启动会变差；部分调仓只对噪声大的周频 full 有效，对缓冲带反而降低收益。</div>
+<div class="callout" style="border-left-color: var(--rose); background: rgba(251,113,133,.05); color:#fecdd3"><b>择时能力声明：</b>本页<b>没有发现高度可靠、可外推的择时信号，也没有证据表明具备择时能力</b>。延迟启动一律变差；N=2–5 只是把单日执行价格摊平，收益集中在 2025–26；部分调仓只对噪声大的周频 full 有降噪作用；没有跨年份/跨档位稳定性，没有干净 OOS/DSR。不要把“分批执行”叫作“择时 alpha”。</div>
 <div class="kpis">
  <div class="kpi"><div class="k">季度主策略（官方 v6）</div><div class="v good">{{ kpi.v6_cagr }}</div><div class="s">换手 {{ kpi.v6_turn }}/季 · 成本 {{ kpi.v6_cost }} · 回撤 {{ kpi.v6_mdd }} · 2×成本年化 {{ kpi.v6_s2 }}</div></div>
  <div class="kpi"><div class="k">季度缓冲 B35（同频折中）</div><div class="v good">{{ kpi.b35_cagr }}</div><div class="s">换手 {{ kpi.b35_turn }}/季 · 成本 {{ kpi.b35_cost }} · 回撤 {{ kpi.b35_mdd }} · 2×成本年化 {{ kpi.b35_s2 }}</div></div>
@@ -426,6 +427,7 @@ def render() -> str:
 <li><b>只换人不调权不行：</b>周频 B45 target 27.07% vs partial 22.93%；季度 B45 24.04% vs partial 20.73%；月度 B60 25.37% vs partial 22.61%。缓冲带要和权重再平衡一起用。</li>
 <li><b>均衡档没有同样收益：</b>季度全调仓 22.94%，季度缓冲 B60 target 22.85%；周频 B90 target 20.45%。缓冲带对 balanced 主要作用是降换手。</li>
 <li><b>更高频过渡是择时，不是新 alpha：</b>N=2–5 分批执行的 25.6%–25.8% 主要来自单日价格摊平；延迟启动（N=10 延迟 20 天 22.58%）明显更差；平衡档 N=20 低于即时；2023 年略低、收益集中在 2025–26；无 DSR、无 2027 OOS。部分调仓只在周频 full 这类噪声目标上有帮助，对缓冲带 target 反而降低收益。</li>
+<li><b>没有高度的择时信号：</b>本页所有“择时”都只是执行时点/速度选择，不是方向预测；延迟开始全部变差，N=2–5 优势不跨年份/档位，A 层市场状态也仅用于因子条件化与归因（exposure 恒为 1.0，不做仓位择时）；早前短周期/傅里叶检查也没有稳健的 <1M 可交易周期。要声称高度择时，需要独立预注册模型和 2027 干净 OOS，目前没有。</li>
 <li><b>口径边界：</b>本页目标权重对照来自缓冲带研究引擎（漂移后计换手），B=30 全重建为 24.80%；官方 v6 按目标权重计换手，报告 24.82%。差异只来自换手计量，不影响结论。矩阵/散点里的回撤为 review 频率净值点回撤（季度 16 点、月度 48 点、周频 208 点），不是 v6 的月度路径回撤，不能与 v6 的 −6.06% 直接混比。</li>
 <li><b>选择偏差：</b>试了多档 B、多个 review 频率、target/partial 多种组合，未对多重比较做惩罚；修正后没有重新挑参数，但本页是研究敏感性，不是新主策略。</li>
 </ul>
