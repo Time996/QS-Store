@@ -209,11 +209,34 @@ def _rebal_table(rows: list[dict]) -> str:
     return f'<div class="tablewrap"><table>{head}{"".join(body)}</table></div>'
 
 
+def _exec_table(m: dict) -> str:
+    order = [
+        ("exec_N1_D0", "N=1 即时"), ("exec_N2_D0", "N=2"), ("exec_N3_D0", "N=3"), ("exec_N4_D0", "N=4"),
+        ("exec_N5_D0", "N=5"), ("exec_N10_D0", "N=10"), ("exec_N20_D0", "N=20"), ("exec_N40_D0", "N=40"),
+        ("exec_N10_D5", "N=10 · 延迟5天"), ("exec_N10_D20", "N=10 · 延迟20天"),
+        ("exec_N20_D10", "N=20 · 延迟10天"), ("exec_N20_D20", "N=20 · 延迟20天"),
+    ]
+    head = ("<tr><th>执行过渡方案</th><th class=\"num\">年化</th><th class=\"num\">Sharpe</th>"
+            "<th class=\"num\">日频MDD</th><th class=\"num\">总换手</th><th class=\"num\">总成本</th></tr>")
+    body = []
+    for key, name in order:
+        v = m.get(key)
+        if not v:
+            continue
+        hot = ' style="background:rgba(52,211,153,.05)"' if key in ("exec_N2_D0", "exec_N3_D0", "exec_N4_D0", "exec_N5_D0") else ""
+        body.append(
+            f'<tr{hot}><td><b>{name}</b></td><td class="num">{v["cagr"] * 100:.2f}%</td>'
+            f'<td class="num">{v["sharpe"]:.2f}</td><td class="num">{v["mdd"] * 100:.2f}%</td>'
+            f'<td class="num">{v["turnover_total"]:.2f}</td><td class="num">{v["total_cost"] * 100:.2f}%</td></tr>')
+    return f'<div class="tablewrap"><table>{head}{"".join(body)}</table></div>'
+
+
 def render() -> str:
     d6 = _load("composite_enhance_v6.json") or {}
     bufj = _load("composite_enhance_buffer.json") or {}
-    if not d6 or not bufj:
-        raise RuntimeError("v6 or buffer study JSON missing")
+    transj = _load("composite_enhance_transition.json") or {}
+    if not d6 or not bufj or not transj:
+        raise RuntimeError("v6, buffer or transition study JSON missing")
     buf = bufj["variants"]
     v6qh = d6["variants"]["quarterly_high"]
 
@@ -305,6 +328,34 @@ def render() -> str:
                          y_min=0.0, y_max=1.00, height=320, label_fmt="{:.1f}%")
     l_sub = _legend([("2023–24 累计", C_BLUE), ("2025–26 累计", C_AMBER)])
 
+    # --- higher-frequency transition & partial adjustment ---
+    exec_rows = {x["label"]: x for x in transj.get("execution_transition", [])}
+    frac_rows = {x["label"]: x for x in transj.get("fractional_review", [])}
+    exec_order = [
+        ("exec_N1_D0", "N=1"), ("exec_N2_D0", "N=2"), ("exec_N3_D0", "N=3"), ("exec_N4_D0", "N=4"),
+        ("exec_N5_D0", "N=5"), ("exec_N10_D0", "N=10"), ("exec_N20_D0", "N=20"), ("exec_N40_D0", "N=40"),
+        ("exec_N10_D5", "10/D5"), ("exec_N10_D20", "10/D20"), ("exec_N20_D10", "20/D10"), ("exec_N20_D20", "20/D20"),
+    ]
+    exec_svg = _bar_chart(
+        [lab for _, lab in exec_order],
+        [("年化收益", [exec_rows[k]["cagr"] for k, _ in exec_order], C_BLUE)],
+        y_min=0.0, y_max=0.30, height=330, label_fmt="{:.1f}%")
+    l_exec = _legend([("年化收益（前 8 项立即开始，后 4 项为延迟启动）", C_BLUE)])
+    exec_html = _exec_table(exec_rows)
+
+    alphas = [0.25, 0.5, 0.75, 1.0]
+    alpha_cats = ["α=0.25", "α=0.5", "α=0.75", "α=1.0"]
+    wfull = [frac_rows[f"weekly_full_a{a}"]["cagr"] for a in alphas]
+    wb45 = [frac_rows[f"weekly_B45_a{a}"]["cagr"] for a in alphas]
+    mb60 = [frac_rows[f"monthly_B60_a{a}"]["cagr"] for a in alphas]
+    qb35 = [frac_rows[f"quarterly_B35_a{a}"]["cagr"] for a in alphas]
+    frac_left_svg = _bar_chart(alpha_cats, [("周频 full", wfull, C_BLUE), ("周频 B45", wb45, C_GREEN)],
+                               y_min=0.0, y_max=0.30, height=320, label_fmt="{:.1f}%")
+    frac_right_svg = _bar_chart(alpha_cats, [("月度 B60", mb60, C_AMBER), ("季度 B35", qb35, C_ROSE)],
+                                y_min=0.0, y_max=0.30, height=320, label_fmt="{:.1f}%")
+    l_frac_left = _legend([("周频 full", C_BLUE), ("周频 B45", C_GREEN)])
+    l_frac_right = _legend([("月度 B60", C_AMBER), ("季度 B35", C_ROSE)])
+
     # --- KPI values ---
     bq35, bw45, bw45p = buf["q_B35_target"], buf["w_B45_target"], buf["w_B45_partial"]
     v6_stress2 = v6qh["cost_stress2_all"]["cagr"]
@@ -324,8 +375,8 @@ def render() -> str:
 
     html = Template("""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>调仓与换手可视化 · 复合强化策略</title>
 <style>{{ css }}</style></head><body><div class="wrap">
-<div class="hero"><div class="kick">REBALANCING &amp; TURNOVER LAB · 2027-01-01</div><h1>调仓可视化：频率、缓冲带与换手成本</h1><div class="sub">v6 季度主策略 vs 周/月/季全重建 vs 缓冲带 vs 只换掉出者 · 收益为精确区间总收益 · 数据：v6 trades/selections + buffer study JSON</div></div>
-<div class="banner"><b>核心结论：</b>提高频率不等于全部换仓。缓冲带能明显减少“换人”的换手，把周频全重建从 <b>20.75%</b> 拉回 <b>27.07%</b>；但周频 B45 是 B 网格的孤立峰值（相邻 B40 23.86%、B50 23.78%、B60 22.68%），回撤 −8.69%、2025–26 只 32.9%。<b>只换人、不把权重重置（partial）反而更差</b>：周频 B45 partial 22.93% vs target 27.07%。季度主策略仍是基准；季度缓冲 B35 是低换手折中，但回撤更大。</div>
+<div class="hero"><div class="kick">REBALANCING &amp; TURNOVER LAB · 2027-01-01</div><h1>调仓可视化：频率、缓冲带、过渡与换手成本</h1><div class="sub">v6 季度主策略 vs 周/月/季全重建 vs 缓冲带 vs 只换掉出者 vs 分批过渡 · 收益为精确区间总收益 · 数据：v6 trades/selections + buffer/transition JSON</div></div>
+<div class="banner"><b>核心结论：</b>提高频率不等于全部换仓。缓冲带能明显减少“换人”的换手，把周频全重建从 <b>20.75%</b> 拉回 <b>27.07%</b>；但周频 B45 是 B 网格的孤立峰值（相邻 B40 23.86%、B50 23.78%、B60 22.68%），回撤 −8.69%、2025–26 只 32.9%。<b>只换人、不把权重重置（partial）反而更差</b>：周频 B45 partial 22.93% vs target 27.07%。季度主策略仍是基准；季度缓冲 B35 是低换手折中，但回撤更大。<b>更高频过渡：</b>季度调仓拆到 2–5 天可把 24.80% 小幅提高到 25.6%–25.8%，但延迟启动会变差；部分调仓只对噪声大的周频 full 有效，对缓冲带反而降低收益。</div>
 <div class="kpis">
  <div class="kpi"><div class="k">季度主策略（官方 v6）</div><div class="v good">{{ kpi.v6_cagr }}</div><div class="s">换手 {{ kpi.v6_turn }}/季 · 成本 {{ kpi.v6_cost }} · 回撤 {{ kpi.v6_mdd }} · 2×成本年化 {{ kpi.v6_s2 }}</div></div>
  <div class="kpi"><div class="k">季度缓冲 B35（同频折中）</div><div class="v good">{{ kpi.b35_cagr }}</div><div class="s">换手 {{ kpi.b35_turn }}/季 · 成本 {{ kpi.b35_cost }} · 回撤 {{ kpi.b35_mdd }} · 2×成本年化 {{ kpi.b35_s2 }}</div></div>
@@ -354,18 +405,33 @@ def render() -> str:
 {{ l_sub|safe }}<div class="chart">{{ sub_svg|safe }}</div>
 <div class="small mut" style="margin-top:4px">2023–24 vs 2025–26 累计：周频 B45 的 96.3% 主要来自前半段，2025–26 只 32.9%；周频全重建后半段只有 17.7%。季度全重建两段为 73.9%/39.6%，季度 B35 为 75.8%/40.6%。</div></div>
 
-<div class="card"><h2>5 · 结论与边界</h2>
+<div class="card"><h2>5 · 更高频过渡：分批执行与部分调仓 <span class="tag">本质是执行择时</span></h2>
+<div class="callout"><b>核心发现：</b>把季度调仓拆到未来 2–5 个交易日，年化从 24.80% 到 <b>25.60%–25.80%</b>，总换手/成本几乎不变；但延迟开始会变差：N=10 延迟 5/20 天只有 24.12%/22.58%。这不是“看准时机”，而是摊平单日执行价格；N=2–5 的改善集中在 2025–26、2023 年略低，平衡档 N=20 也低于即时（22.66% vs 22.94%）。</div>
+<div class="small" style="font-weight:700;margin-top:12px">执行过渡：季度目标，分散到 N 个交易日</div>
+{{ l_exec|safe }}<div class="chart">{{ exec_svg|safe }}</div>
+<div class="small mut" style="margin-top:4px">前 8 项为立即开始，后 4 项为延迟启动（10/D5 等）。N=2–5 是平滑小平台（25.6%–25.8%）；N=10/20/40 回落到 25.00%/24.43%/23.99%。主动延迟（D&gt;0）都更差，无择时能力证据。</div>
+<div style="margin-top:10px">{{ exec_html|safe }}</div>
+<div class="small" style="font-weight:700;margin-top:18px">部分调仓：每次只向目标移动 α</div>
+<div class="two">
+ <div><div class="small mut">周频 full vs 周频 B45</div>{{ l_frac_left|safe }}<div class="chart">{{ frac_left_svg|safe }}</div></div>
+ <div><div class="small mut">月度 B60 vs 季度 B35</div>{{ l_frac_right|safe }}<div class="chart">{{ frac_right_svg|safe }}</div></div>
+</div>
+<div class="small mut" style="margin-top:4px">周频 full（噪声最大的目标）把 α 降到 0.25 可提到 23.00%、换手 0.400→0.157、成本 8.29%→3.24%，但仍低于季度 24.80%；周频 B45、月度 B60、季度 B35 都是 α=1 最好。缓冲带与部分调仓是替代品，不是叠加越多越好。</div>
+</div>
+
+<div class="card"><h2>6 · 结论与边界</h2>
 <div class="callout"><b>能说：</b>缓冲带确实能把“高频全重建”的大部分换手损失找回来，而且周频 B45 在 2×成本下仍有 25.75%；季度缓冲 B35 在相同季度频率下把换手从 1.05 降到 0.88、年化从 24.80% 提到 25.37%。</div>
 <ul class="list">
 <li><b>不能说：</b>周频 B45 的 27.07% 是稳健的更高频 alpha。它是 B 网格的孤立峰值，相邻 B 值只有 22.7%–23.9%；2024 依赖重、回撤 −8.69% 大于季度主基准 −5.66%；本页没有 DSR、没有 2027 OOS。</li>
 <li><b>只换人不调权不行：</b>周频 B45 target 27.07% vs partial 22.93%；季度 B45 24.04% vs partial 20.73%；月度 B60 25.37% vs partial 22.61%。缓冲带要和权重再平衡一起用。</li>
 <li><b>均衡档没有同样收益：</b>季度全调仓 22.94%，季度缓冲 B60 target 22.85%；周频 B90 target 20.45%。缓冲带对 balanced 主要作用是降换手。</li>
+<li><b>更高频过渡是择时，不是新 alpha：</b>N=2–5 分批执行的 25.6%–25.8% 主要来自单日价格摊平；延迟启动（N=10 延迟 20 天 22.58%）明显更差；平衡档 N=20 低于即时；2023 年略低、收益集中在 2025–26；无 DSR、无 2027 OOS。部分调仓只在周频 full 这类噪声目标上有帮助，对缓冲带 target 反而降低收益。</li>
 <li><b>口径边界：</b>本页目标权重对照来自缓冲带研究引擎（漂移后计换手），B=30 全重建为 24.80%；官方 v6 按目标权重计换手，报告 24.82%。差异只来自换手计量，不影响结论。矩阵/散点里的回撤为 review 频率净值点回撤（季度 16 点、月度 48 点、周频 208 点），不是 v6 的月度路径回撤，不能与 v6 的 −6.06% 直接混比。</li>
 <li><b>选择偏差：</b>试了多档 B、多个 review 频率、target/partial 多种组合，未对多重比较做惩罚；修正后没有重新挑参数，但本页是研究敏感性，不是新主策略。</li>
 </ul>
-<div class="small mut">主报告：<a href="../docs/复合强化策略_部分调仓与缓冲带.md">部分调仓与缓冲带研究</a> · <a href="../docs/复合强化策略_v6_集中度增强.md">v6 报告</a> · <a href="../reports/composite_enhance_buffer.json">缓冲带 JSON</a> · <a href="../scripts/composite_buffer_study.py">复跑脚本</a></div>
+<div class="small mut">主报告：<a href="../docs/复合强化策略_部分调仓与缓冲带.md">部分调仓与缓冲带研究</a> · <a href="../docs/复合强化策略_高频过渡与部分调仓.md">高频过渡与部分调仓研究</a> · <a href="../docs/复合强化策略_v6_集中度增强.md">v6 报告</a> · <a href="../reports/composite_enhance_transition.json">过渡 JSON</a> · <a href="../reports/composite_enhance_buffer.json">缓冲带 JSON</a> · <a href="../scripts/composite_buffer_study.py">复跑脚本</a></div>
 </div>
-<div class="footer">数据：reports/composite_enhance_v6_trades.csv、composite_enhance_v6_selections.csv、composite_enhance_buffer.json；生成 {{ now }}。研究展示，不构成投资建议；白名单为空，不进生产。</div>
+<div class="footer">数据：reports/composite_enhance_v6_trades.csv、composite_enhance_v6_selections.csv、composite_enhance_buffer.json、composite_enhance_transition.json；生成 {{ now }}。研究展示，不构成投资建议；白名单为空，不进生产。</div>
 </div></body></html>""").render(
         css=css, now=datetime.now().strftime("%Y-%m-%d %H:%M"),
         kpi={
@@ -386,6 +452,9 @@ def render() -> str:
         scatter_svg=scatter_svg, scatter_legend=scatter_legend,
         partial_svg=partial_svg, l_partial=l_partial,
         sub_svg=sub_svg, l_sub=l_sub,
+        exec_svg=exec_svg, l_exec=l_exec, exec_html=exec_html,
+        frac_left_svg=frac_left_svg, frac_right_svg=frac_right_svg,
+        l_frac_left=l_frac_left, l_frac_right=l_frac_right,
     )
     out = REPORTS / "rebalance.html"
     out.write_text(html, encoding="utf-8", newline="\n")
