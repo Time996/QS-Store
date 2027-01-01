@@ -90,9 +90,14 @@ class ForwardReturnTests(unittest.TestCase):
         }])
         fwd = pd.DataFrame([
             {"date": "2024-01-31", "code": "sh.600000", "fwd_20": 0.10},
-            {"date": "2024-02-29", "code": "sh.600000", "fwd_20": -0.05},
+            {"date": "2024-02-29", "code": "sh.600000", "fwd_20": 0.05},
             {"date": "2024-03-29", "code": "sh.600000", "fwd_20": 0.02},
         ])
+        # Exact total-return index at the four period boundaries.  The monthly
+        # fwd_20 values above deliberately do NOT compound to the same result:
+        # chaining them would give 1.10*1.05*1.02 (the old, incorrect method).
+        total_return_index = pd.DataFrame(
+            {"sh.600000": [100.0, 110.0, 104.5, 106.59]}, index=me)
         # Exercise the real SQL query without reading or creating a private database.
         with TemporaryDirectory() as folder:
             path = Path(folder) / "sample.db"
@@ -105,8 +110,9 @@ class ForwardReturnTests(unittest.TestCase):
             with patch("quantlab.pipeline.composite_enhance_v4.LEGACY_DB", path):
                 rets, _ = _period_returns(d, "2024-01-31", ["sh.600000"], {"sh.600000": 1.0},
                                           me, 3, universe_top=1, universe_col="float_mcap",
-                                          fwd_panel=fwd)
-        self.assertAlmostEqual(rets["gross"], 1.10 * 0.95 * 1.02 - 1.0, places=10)
+                                          fwd_panel=fwd, total_return_index=total_return_index)
+        self.assertAlmostEqual(rets["gross"], 0.0659, places=10)
+        self.assertNotAlmostEqual(rets["gross"], 1.10 * 1.05 * 1.02 - 1.0, places=4)
         self.assertAlmostEqual(rets["hs300"], 0.05, places=10)
         self.assertEqual(rets["missing_fwd"], 0)
 

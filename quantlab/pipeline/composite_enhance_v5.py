@@ -37,6 +37,7 @@ from .composite_enhance_v4 import (
     FAMILIES,
     _block_bootstrap_p,
     _load_monthly,
+    _load_total_return_index,
     _metrics,
     _period_returns,
     _prepare_monthly_ic,
@@ -102,17 +103,23 @@ def _breakdown(rows: pd.DataFrame, col: str) -> dict:
 
 
 def _period_monthly_path(fwd_panel: pd.DataFrame, month_ends: list[str], signal_date: str,
-                         codes: list[str], weights: dict[str, float], hold: int) -> list[float]:
+                         codes: list[str], weights: dict[str, float], hold: int,
+                         total_return_index: pd.DataFrame | None = None) -> list[float]:
     """Monthly gross NAV path within one holding period (buy-and-hold weights).
 
-    Uses the same unfiltered fwd_20 series as the headline return, with weights
-    drifting each month.  The last point equals 1 + gross by construction.
+    Uses exact month-end total returns from daily fwd_1 (the same series as the
+    headline holding-period return), with weights drifting each month.  The last
+    point equals 1 + gross by construction.  ``fwd_panel`` is retained for
+    backward compatibility and unused.
     """
     i = month_ends.index(signal_date)
-    dates = month_ends[i:i + hold]
-    fwd = fwd_panel[fwd_panel["date"].isin(dates)].pivot_table(
-        index="code", columns="date", values="fwd_20", aggfunc="first").reindex(columns=dates)
-    r = fwd.reindex(codes).fillna(0.0).to_numpy(dtype=float)
+    dates = month_ends[i:i + hold + 1]
+    base = total_return_index if total_return_index is not None else _load_total_return_index()
+    px = base.reindex(columns=list(codes)).loc[dates].ffill().fillna(1.0)
+    r = np.column_stack([
+        (px.iloc[j + 1] / px.iloc[j] - 1.0).fillna(0.0).to_numpy(dtype=float)
+        for j in range(hold)
+    ]) if hold > 0 else np.zeros((len(codes), 0))
     w = np.array([float(weights.get(c, 0.0)) for c in codes], dtype=float)
     if len(w) == 0 or w.sum() <= 0:
         w = np.full(len(codes), 1.0 / max(1, len(codes)))
@@ -192,8 +199,7 @@ def main() -> int:
                 # period-end points only.  Cost is charged at period start.
                 gross_path = _period_monthly_path(fwd_panel, me, sig, codes, weights, hold)
                 base_nav = nav_global * (1.0 - cost)
-                # fwd_20 at month-end m covers the NEXT month; label the monthly
-                # path point by that next month-end, not by the signal date.
+                # Label the monthly path point by the month-end it is valued at.
                 path_dates = me[me.index(sig) + 1:me.index(sig) + hold + 1]
                 for dt_m, g_nav in zip(path_dates, gross_path):
                     monthly_path.append({"date": dt_m, "nav": round(float(base_nav * g_nav), 8)})
@@ -312,6 +318,10 @@ def main() -> int:
     sc["picks"] = sc["picks"].apply(lambda x: "|".join(x))
     sc["weights"] = sc["weights"].apply(lambda x: json.dumps(x, ensure_ascii=False))
     sc.to_csv(OUT_SELECTIONS, index=False, encoding="utf-8-sig")
+    qh = out_store.get("quarterly_high", {})
+    qb = out_store.get("quarterly_balanced", {})
+    qh_all = qh.get("all", {})
+    qb_all = qb.get("all", {})
     payload = {
         "schema": "composite_enhance_v5",
         "generated_at": pd.Timestamp.now(tz="Asia/Shanghai").isoformat(timespec="seconds"),
@@ -325,14 +335,14 @@ def main() -> int:
             "universe": f"top {UNIVERSE_TOP} float_mcap (large-cap proxy, not official HS300 constituents)",
             "portfolio": f"top {HOLD_N} by composite; float-mcap weighted; profiles: high single10%/industry50%, balanced single5%/industry20%; additionally at most floor(30*industry_cap) stocks per industry (15 for high, 6 for balanced); static 128-industry classification",
             "cycles": CYCLES,
-            "cost": "buy 7.5bp / sell 12.5bp; 2x stress; turnover/cost computed from adjacent target weights (no intra-period drift, no final liquidation); execution approximated at signal-day close using fwd_20 (20 trading-day forward return, not strict T+1); HS300 compared at month-end closes; no limit-up/suspension/impact/capacity; forward returns come from the unfiltered panel (held stocks keep earning future returns even if they turn ineligible later); genuinely missing months (1 holding-month in each quarterly variant) filled with 0 and recorded",
+            "cost": "buy 7.5bp / sell 12.5bp; 2x stress; turnover/cost computed from adjacent target weights (no intra-period drift, no final liquidation); execution at signal-day close (not strict T+1); holding-period and monthly-path returns compound daily unfiltered fwd_1 over the exact interval (total return; no post-period leakage); HS300 compared at month-end closes; no limit-up/suspension/impact/capacity; genuinely missing stock-period returns filled with 0 and recorded",
             "train": "trailing 24 months strictly before selection date; 2023 validation segment (design-contaminated); 2024-2026 post-hoc; no clean OOS",
             "validation_rule": "val_2023 = holding periods wholly inside calendar 2023; posthoc_2024_2026 = periods starting in 2024 or later; the two-year 2023-24 period is excluded from both",
             "trial_count": TRIALS,
             "mdd_definition": "mdd is the max drawdown of period-end NAV points (quarterly mode: 16 quarter-end points, understates intra-period drawdown); mdd_monthly_path is the drawdown of the monthly NAV path (buy-and-hold weights, cost at period start), a better but still non-daily approximation; neither is a daily MDD",
             "short_cycle_note": "cycles shorter than 1 month were examined separately in A2 Fourier/spectral analysis: only weak weekly/biweekly calendar-adjacent peaks, no robust tradeable short cycle; v5 therefore does not claim a <1M tradeable cycle.",
         },
-        "why_high_annualized": "The high return is concentrated in the value + low-risk (bank/financial/defensive) multi-year style cycle; it is not broad-market alpha. The high profile allows 50% industry weight (vs 20% balanced). After fixing FDR/BH and forward-return handling, high CAGR (24.75%) is only about 1.2pp above balanced (23.54%), so the concentration premium is small in this sample. Compare both and read the concentration/cycle caveats.",
+        "why_high_annualized": f"The high return is concentrated in the value + low-risk (bank/financial/defensive) multi-year style cycle; it is not broad-market alpha. The high profile allows 50% industry weight (vs 20% balanced). After correcting multi-period return accounting, high CAGR ({qh_all.get('cagr', 0.0)*100:.2f}%) is only about {(qh_all.get('cagr', 0.0)-qb_all.get('cagr', 0.0))*100:.2f}pp above balanced ({qb_all.get('cagr', 0.0)*100:.2f}%), so the concentration premium is negligible in this sample. Compare both and read the concentration/cycle caveats.",
         "variants": out_store,
         "factor_history": {
             d0: [{"factor": x["factor"], "family": x.get("family"), "sign": x["sign"],
@@ -347,12 +357,13 @@ def main() -> int:
         },
         "caveats": [
             "RESEARCH ONLY; not whitelist/production; no clean future OOS.",
-            "High-annualized profile is bank/value/low-vol concentrated (up to 50% industry and 10% single stock); if the multi-year value/bank cycle reverses, returns can reverse. The high-vs-balanced gap is modest (24.75% vs 23.54% CAGR), so the extra concentration is not clearly compensated.",
-            "2024 is the largest contribution (quarterly high +58.59%); 2023 validation is only 4 quarters and is design-contaminated; 2026 positive but decelerating.",
+            f"High-annualized profile is bank/value/low-vol concentrated (up to 50% industry and 10% single stock); if the multi-year value/bank cycle reverses, returns can reverse. The high-vs-balanced gap is negligible ({qh_all.get('cagr', 0.0)*100:.2f}% vs {qb_all.get('cagr', 0.0)*100:.2f}% CAGR), and the high profile's monthly-path drawdown is worse ({qh.get('mdd_monthly_path', 0.0)*100:.2f}% vs {qb.get('mdd_monthly_path', 0.0)*100:.2f}%); the extra concentration is not compensated in this sample.",
+            f"2024 is the largest contribution (quarterly high {qh.get('yearly', {}).get('2024', 0.0)*100:.2f}%); 2023 validation is only 4 quarters and is design-contaminated; 2026 positive but decelerating.",
+            "2027-01-01 correction: holding-period returns now compound daily unfiltered fwd_1 over the exact interval (total return), replacing the old month-end fwd_20 chain; old v5 numbers (e.g. 24.75% quarterly high CAGR) are superseded and must not be quoted.",
             "RAW IC allows industry/value tilt; it is not industry-neutral. This is intentional for the value cycle, but means industry beta is part of the return.",
             "2-year cycle has only 2 non-overlapping periods; annual has 4; not statistically reliable. Period-end MDD=0 for these is an artifact; monthly-path MDD is shown instead.",
-            "Static latest industry (full-sample classification, a future-information approximation); top300 float_mcap proxy; mcap weights; no dividends/total-return adjustment for stocks; HS300 is a price index; turnover/cost ignores intra-period drift and final liquidation.",
-            "Execution is approximated at signal-day close using fwd_20 (20 trading days, not strict T+1); HS300 is compared at month-end closes; no limit-up/suspension/impact/capacity; one holding-month in each quarterly variant has a genuinely missing forward return and is filled with 0.",
+            "Static latest industry (full-sample classification, a future-information approximation); top300 float_mcap proxy; mcap weights; stock returns use the fwd_1 total-return series (dividend/split adjusted), while HS300 is a price index; turnover/cost ignores intra-period drift and final liquidation.",
+            "Execution is at signal-day close (not strict T+1); holding-period returns compound daily fwd_1 over the exact interval (the old month-end fwd_20 chain was wrong for multi-month holds); HS300 is compared at month-end closes; no limit-up/suspension/impact/capacity; genuinely missing stock-period returns are filled with 0.",
             "FDR is enforced: 2022/2023 selected factors all have q<=0.10 (4 selected each, from 6 passing); 2024/2025 had zero factors passing q<=0.10 and used the family fallback (6 selected, q 0.265-0.880); 2025 ocf_to_eps sign flipped negative.",
             "mdd is period-end NAV drawdown; mdd_monthly_path is monthly-path drawdown; neither is a daily MDD. G/H/C/D data remain missing; not fabricated into signals.",
         ],

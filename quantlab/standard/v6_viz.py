@@ -179,9 +179,9 @@ def render() -> str:
 {{ l_nav|safe }}<div class="chart">{{ nav_svg|safe }}</div>
 <div class="small mut">v6 high 期末 {{ k['v6h']['total'] }}，v5 high {{ k['v5h']['total'] }}；v6 balanced {{ k['v6b']['total'] }}，v5 balanced {{ k['v5b']['total'] }}。两条 v6 曲线未使用杠杆；收益增强来自 top250 股票池与更高集中度上限，因子选择、成本与调仓日期与 v5 相同。</div></div>
 
-<div class="card"><h2>2 · 月度路径回撤：v6 比 v5 更浅，但集中度风险更集中 <span class="tag">高年化 −4.02% · 均衡 −4.31%</span></h2>
+<div class="card"><h2>2 · 月度路径回撤：季度档 v6 比 v5 更浅，但集中度风险更集中 <span class="tag">高年化 {{ k['v6h']['mdd'] }} · 均衡 {{ k['v6b']['mdd'] }}</span></h2>
 {{ l_dd|safe }}<div class="chart">{{ dd_svg|safe }}</div>
-<div class="small mut">季度档：v6 high {{ k['v6h']['mdd'] }}（v5 {{ k['v5h']['mdd'] }}）、v6 balanced {{ k['v6b']['mdd'] }}（v5 {{ k['v5b']['mdd'] }}）。这是月度路径近似，不是日频 MDD；银行/金融集中会在风格反转时放大真实回撤。高年化档两年期路径回撤从 v5 的 −5.99% 变为 −8.52%，并非所有周期都改善。</div></div>
+<div class="small mut">季度档：v6 high {{ k['v6h']['mdd'] }}（v5 {{ k['v5h']['mdd'] }}）、v6 balanced {{ k['v6b']['mdd'] }}（v5 {{ k['v5b']['mdd'] }}）。这是月度路径近似，不是日频 MDD；银行/金融集中会在风格反转时放大真实回撤。高年化档两年期路径回撤从 v5 的 {{ cycle_rows[4].h5m }} 变为 {{ cycle_rows[4].h6m }}，并非所有周期都改善。</div></div>
 
 <div class="card"><h2>3 · 周期年化：v5 → v6（1M/3M/6M/12M/24M）</h2>
 <div class="two">
@@ -192,14 +192,14 @@ def render() -> str:
 {% for r in cycle_rows %}<tr><td><b>{{ r.cycle }}</b></td><td class="num">{{ r.n }}</td><td class="num">{{ r.h5 }}</td><td class="num good">{{ r.h6 }}</td><td class="num good">{{ r.hd }}</td><td class="num bad">{{ r.h6m }}</td><td class="num">{{ r.hsharp }}</td><td class="num">{{ r.ht }}</td><td class="num">{{ r.hp }}</td><td class="num">{{ r.hdsr }}</td><td class="num">{{ r.b5 }}</td><td class="num warn">{{ r.b6 }}</td><td class="num good">{{ r.bd }}</td><td class="num bad">{{ r.b6m }}</td><td class="num">{{ r.bsharp }}</td><td class="num">{{ r.bt }}</td><td class="num">{{ r.bp }}</td><td class="num">{{ r.bdsr }}</td></tr>{% endfor %}</table></div>
 <div class="small mut" style="margin-top:6px">10 个 v6 变体全部高于对应 v5 变体；annual 仅 4 期、two_year 仅 2 期，p/DSR 仅作参考；DSR 使用 70 trials（10 变体 + 60 构造网格），不是严格多重检验校正。</div></div>
 
-<div class="card"><h2>4 · 分年收益：v6 在 2023–2026 每一年都高于 v5 <span class="tag">季度档</span></h2>
+<div class="card"><h2>4 · 分年收益：v6 high 每年高于 v5；balanced 2024 基本持平 <span class="tag">季度档</span></h2>
 <div class="two">
  <div><div class="small mut">高年化档 vs HS300</div>{{ l_yh|safe }}<div class="chart">{{ yh_svg|safe }}</div></div>
  <div><div class="small mut">均衡档 vs HS300</div>{{ l_yb|safe }}<div class="chart">{{ yb_svg|safe }}</div></div>
 </div>
 <div class="tablewrap" style="margin-top:8px"><table><tr><th>年份</th><th class="num">high v5</th><th class="num">high v6</th><th class="num">bal v5</th><th class="num">bal v6</th><th class="num">HS300</th></tr>
 {% for r in yearly_rows %}<tr><td><b>{{ r.year }}</b></td><td class="num">{{ r.h5 }}</td><td class="num good">{{ r.h6 }}</td><td class="num">{{ r.b5 }}</td><td class="num warn">{{ r.b6 }}</td><td class="num mut">{{ r.hs }}</td></tr>{% endfor %}</table></div>
-<div class="small mut" style="margin-top:6px">v6 high 2023 +22.97%、2024 +64.27%、2025 +26.42%、2026 +15.66%；v6 balanced 2023 +19.15%、2024 +57.52%、2025 +22.75%、2026 +13.15%。2024 仍贡献最大；2023 仅 4 季且设计受全样本影响。</div></div>
+<div class="small mut" style="margin-top:6px">v6 high 2023 {{ yearly_rows[0].h6 }}、2024 {{ yearly_rows[1].h6 }}、2025 {{ yearly_rows[2].h6 }}、2026 {{ yearly_rows[3].h6 }}；v6 balanced 2023 {{ yearly_rows[0].b6 }}、2024 {{ yearly_rows[1].b6 }}、2025 {{ yearly_rows[2].b6 }}、2026 {{ yearly_rows[3].b6 }}。2024 仍贡献最大；2023 仅 4 季且设计受全样本影响。</div></div>
 
 <div class="card"><h2>5 · 收益从哪里来：高年化档银行 55.5%，金融 64.9% <span class="tag">行业平均权重</span></h2>
 {{ l_conc|safe }}<div class="chart">{{ conc_svg|safe }}</div>
@@ -209,12 +209,12 @@ def render() -> str:
 <div class="tablewrap"><table><tr><th>档位</th><th class="num">2023段期数</th><th class="num">2023段收益</th><th class="num">HS300</th><th class="num">相对HS/期</th><th class="num">2023段 t</th><th class="num">2024–26期数</th><th class="num">后验收益</th><th class="num">HS300</th><th class="num">相对HS/期</th><th class="num">后验 t</th></tr>
 {% for r in val_rows %}<tr><td><b>{{ r.label }}</b></td><td class="num">{{ r.vn }}</td><td class="num">{{ r.v }}</td><td class="num mut">{{ r.vhs }}</td><td class="num good">{{ r.vx }}</td><td class="num">{{ r.vt }}</td><td class="num">{{ r.pn }}</td><td class="num">{{ r.p }}</td><td class="num mut">{{ r.phs }}</td><td class="num good">{{ r.px }}</td><td class="num">{{ r.pt }}</td></tr>{% endfor %}</table></div>
 <ul class="list" style="margin-top:10px">
-<li><b>构造网格：</b>探索了 60 个组合（universe 100/150/200/250/300 × 持仓 30/40/50 × 4 档 caps），另做了邻域与因子选择频率测试。u250/20-80 与 u250/10-35 是平台中值，<b>不是网格最高点</b>（u220/25-90 季度高年化 31.5%）；收益提升在 universe 200–300、caps 15/70–25/90 区间普遍存在，但仍有明显样本内选择偏差。</li>
-<li><b>不显著：</b>季度档 DSR（n_trials=70）为 0；高年化季度 t=2.53、boot p=0.002；均衡 t=2.47、boot p=0.007；但只有 16 个季度、2024 主导、没有干净 OOS。annual 档 DSR 0.046/0.145 仅有 4 个点，不能当显著。</li>
+<li><b>构造网格：</b>探索了 60 个组合（universe 100/150/200/250/300 × 持仓 30/40/50 × 4 档 caps），另做了邻域与因子选择频率测试。u250/20-80 与 u250/10-35 是预先选定的中段构造，<b>不是网格最高点</b>（修正后 u220/25-90 季度高年化约 26.29%）；收益提升在 universe 200–300、caps 15/70–25/90 区间普遍存在，但仍有明显样本内选择偏差。</li>
+<li><b>不显著：</b>季度档 DSR（n_trials=70）为 0；高年化季度 t={{ k['v6h']['t'] }}、boot p={{ k['v6h']['p'] }}；均衡 t={{ k['v6b']['t'] }}、boot p={{ k['v6b']['p'] }}；但只有 16 个季度、2024 主导、没有干净 OOS。annual 档 DSR {{ cycle_rows[3].hdsr }}/{{ cycle_rows[3].bdsr }} 仅有 4 个点，不能当显著。</li>
 <li><b>因子引擎未变：</b>与 v5 相同——2022/2023 各选 4 个因子且全部 q≤0.10；2024/2025 无因子通过 q≤0.10，fallback 6 个（q 0.265–0.880）；2025 ocf_to_eps 符号翻负。收益改善来自构造，不是选股因子变强。</li>
-<li><b>口径边界：</b>top250 float_mcap 是代理不是官方 HS300 成分；静态最新行业含全样本信息；按信号日收盘用 fwd_20（20 交易日，非严格 T+1）近似；HS300 月末收盘；无涨跌停/停牌/冲击/容量；无股息/全收益；换手/成本按目标权重、未计漂移和期末清仓；季度变体各有 1 个持仓-月真实缺失并置 0；月度路径回撤非日频。G/H/C/D 缺口未编造；白名单为空，不进生产。</li>
+<li><b>口径边界：</b>top250 float_mcap 是代理不是官方 HS300 成分；静态最新行业含全样本信息；按信号日收盘（非严格 T+1）；持有期与月度路径为日 fwd_1 复利的精确区间总收益（总收益含分红/拆股调整；旧月末 fwd_20 连乘口径已作废）；HS300 月末收盘（价格指数）；无涨跌停/停牌/冲击/容量；换手/成本按目标权重、未计漂移和期末清仓；修正后缺失为 0；月度路径回撤非日频。G/H/C/D 缺口未编造；白名单为空，不进生产。</li>
 </ul>
-<div class="small" style="margin-top:8px"><a href="../docs/复合强化策略_v6_集中度增强.md">完整报告：构造网格、选型规则、失效条件</a> · <a href="composite_enhance_v5.html">v5 可视化</a> · <a href="composite_enhance_v6.json">JSON</a> · <a href="composite_enhance_v6_selections.csv">selections</a> · <a href="composite_enhance_v6_trades.csv">trades</a></div></div>
+<div class="small" style="margin-top:8px"><a href="../docs/复合强化策略_v6_集中度增强.md">完整报告：构造网格、选型规则、失效条件</a> · <a href="../docs/复合强化策略_部分调仓与缓冲带.md">部分调仓/缓冲带研究</a> · <a href="composite_enhance_v5.html">v5 可视化</a> · <a href="composite_enhance_v6.json">JSON</a> · <a href="composite_enhance_v6_selections.csv">selections</a> · <a href="composite_enhance_v6_trades.csv">trades</a></div></div>
 
 <div class="footer">数据：reports/composite_enhance_v6.json、reports/composite_enhance_v5.json、HS300 月末收盘；生成 {{ now }}。图示为研究重放，高年化档收益主要来自银行/金融价值低波周期暴露与集中度；不是广泛 alpha，不构成投资建议。</div>
 </div></body></html>""").render(
