@@ -21,6 +21,7 @@ MODULES = [
         {"href": "standard.html", "title": "标准研究台", "sub": "canonical / 标准层", "tag": "canonical", "tone": "purple", "desc": "数据质量门禁、规范因子评价、Barra-lite 风险+优化器 dry-run、walk-forward 重放、还缺什么。"},
         {"href": "factors.html", "title": "因子库 · 标准注册表", "sub": "154 条 · 状态/审计/IC/白名单", "tag": "canonical", "tone": "purple", "desc": "唯一权威因子注册：banned Alpha183、108待审计、白名单为空；支持搜索/筛选与fullA_v2评价。旧219因子库见页内链接。"},
         {"href": "shorting_structure.html", "title": "做空生态图", "sub": "机构对冲 / 融券 / 合成空头 / 19因子多空证据", "tag": "可视化", "tone": "amber", "desc": "谁在做空、单股合成空头多不多、19因子多空+197.91%为什么多头拿不到；为什么“能做空≠能吸血”。"},
+        {"href": "composite_enhance_v5.html", "title": "v5 多周期高年化可视化", "sub": "1M–24M · high / balanced · 净值/回撤/周期矩阵", "tag": "可视化", "tone": "amber", "desc": "修复 FDR/BH/前向收益 bug 后：季度高年化年化 24.75%、月度路径回撤 −5.10%；同时展示周期矩阵、2024 集中贡献、银行暴露与失败边界。"},
         {"href": "library.html", "title": "旧因子库（219）", "sub": "219 因子 / 9 族 / 22 文献", "tag": "legacy read-only", "tone": "gray", "desc": "原平台只读候选库；保留为文献/策略参考，不是 canonical 白名单。"},
         {"href": "daily.html", "title": "研究日报", "sub": "当日调仓 / 市场 / 策略", "tag": "旧平台", "tone": "gray", "desc": "原平台每日报告：市场概览、策略选择、当日调仓与 K 线。"},
     ]},

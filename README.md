@@ -160,6 +160,7 @@
 - **多周期**：高年化档年化 monthly 23.53% / quarterly 24.75% / semi_annual 22.26% / annual 24.39% / two_year 21.68%；均衡档 19.48% / 23.54% / 23.01% / 21.23% / 18.08%。annual 仅 4 点、two_year 仅 2 点，不构成稳健性证明；annual/two_year 的期末回撤 0% 是假象，月度路径回撤分别为 −9.27%/−5.99%（high）与 −11.19%/−15.09%（balanced）。
 - **收益来源与代价**：主要是价值+低波（银行/金融/防御）多年度风格周期；高年化档银行平均 **41.5%**（9.4%–50%）、金融合计 53.4%，均衡档银行 18.6%、金融 34.4%；2024 年贡献最大（high +58.59%）；2023 段只有 4 个季度且设计受全样本影响；2024–2026 是后验，无干净 OOS；DSR 0/0；2022/2023 各选 4 个因子且全部 q≤0.10，2024/2025 无因子通过（家族 fallback，6 个，q 0.265–0.880）；短于 1 个月的周期在 A2 傅里叶审计中没有稳健结论。执行按信号日收盘近似（`fwd_20` 20 交易日，非严格 T+1）；每档季度变体各有 1 个持仓-月真实缺失并置 0；静态行业、top300 代理、无涨跌停/停牌/冲击/容量、无股息。
 - **定性**：**研究候选、非已验证 alpha、不进白名单、不改生产**。完整数据、周期矩阵、集中度与失效条件见 `docs/复合强化策略_v5_多周期与高年化.md`；结果文件 `reports/composite_enhance_v5.json`、`reports/composite_enhance_v5_trades.csv`、`reports/composite_enhance_v5_selections.csv`；因子页/标准台已接入。
+- **可视化**：`reports/composite_enhance_v5.html`（首页/全站导航“v5多周期”）展示月度净值、月度路径回撤与 HS300 对比、1M–24M 周期年化/回撤矩阵、分年收益、银行/金融行业暴露、最新持仓、因子选择历史与验证边界；静态预览 `reports/composite_enhance_v5_preview.png`；由 `python -X utf8 -m quantlab.standard v5viz` 生成，`standard site` 自动重建。
 
 ## 目录结构
 
