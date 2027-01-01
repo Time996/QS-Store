@@ -1,6 +1,6 @@
 """Build an offline ETF page using only the Python standard library."""
 import json
-from batch import market, diagnostics, audit
+from batch import market, diagnostic_batches, audit
 import math
 from pathlib import Path
 
@@ -28,15 +28,19 @@ def extract(report):
                 holdings=strategy['latest_holdings'], benchmark=report['meta']['benchmark_name'])
 
 
-if __name__ == '__main__':
+def render():
     source = ROOT.parent / 'reports/report_data.json'
     report = json.loads(source.read_text(encoding='utf-8-sig'))
     data = extract(report)
-    data.update(market=market(source.parent, data['date']), factors=diagnostics(source.parent, report),
+    data.update(market=market(source.parent, data['date']), factor_batches=diagnostic_batches(source.parent, report),
                 audit=audit(source.parent, report['strategies']['etf_rotation']))
     data['study'] = json.loads((ROOT/'rotation.json').read_text(encoding='utf8'))
     raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
     template = (ROOT / 'page.html.in').read_text(encoding='utf8')
     for name in ('desk.js', 'desk.css', 'desk.html'):
         template = template.replace('__'+name+'__', (ROOT/name).read_text(encoding='utf8'))
-    (ROOT / 'index.html').write_text(template.replace('__DATA__', raw.replace('<', r'\u003c')), encoding='utf8')
+    return template.replace('__DATA__', raw.replace('<', r'\u003c'))
+
+
+if __name__ == '__main__':
+    (ROOT / 'index.html').write_text(render(), encoding='utf8')

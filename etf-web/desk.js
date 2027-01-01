@@ -1,5 +1,5 @@
 const pages={overview:'轮动概览',research:'净值研究',scan:'全市场',mix:'组合对比',lab:'因子检验',review:'回测核查'};
-const basket=new Set(), market=data.market, factors=data.factors;
+const basket=new Set(), market=data.market;
 const sum=a=>a.reduce((s,x)=>s+x,0), fixed=n=>x=>x==null?'—':x.toFixed(n);
 const changeText=x=>x==null?'—':fixed(2)(x)+'%', amount=x=>x==null?'—':fixed(2)(x/1e8);
 function tiles(id,items){
@@ -20,13 +20,13 @@ function activate(id){
 for(const [id,label] of Object.entries(pages)){
  let b=node('button',label,$('#tabs'));b.id='nav-'+id;b.onclick=()=>activate(id)
 }
-function download(name,fields,list){
+function download(name,fields,list,stamp=data.date){
  const enc=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+@-]/.test(s)&&!Number.isFinite(Number(s.replace('%',''))))s="'"+s;
  return '"'+s.replaceAll('"','""')+'"'};
  const values=[fields.map(x=>x[1]),...list.map(r=>fields.map(([k,,fmt])=>fmt?fmt(r[k]):r[k]))];
  let a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff',values.map(row=>row.map(enc).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
- a.download=name+'-'+data.date+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ a.download=name+'-'+stamp+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 function grid(id,fields,key,asc=false,action=null){
  let all=[],page=0,current=[],size=25;
@@ -62,7 +62,7 @@ function grid(id,fields,key,asc=false,action=null){
   let next=node('button','下一页',pager);next.disabled=(page+1)*size>=all.length;next.onclick=()=>{page++;paint()}
  }
  return {set(list,reset=true){all=list.slice();page=reset?0:Math.min(page,Math.max(0,Math.ceil(all.length/size)-1));paint()},
- visible:()=>current,save:()=>download(id.slice(1),fields,all)}
+ visible:()=>current,save:()=>download(id.slice(1),fields,all),saveAt:stamp=>download(id.slice(1),fields,all,stamp)}
 }
 function options(id,values){
  for(let v of [...new Set(values)].sort())node('option',v,$(id))
@@ -144,14 +144,26 @@ $('#weights').onchange=$('#reserve').oninput=portfolio;
 $('#clear').onclick=()=>{basket.clear();portfolio()};
 $('#save').onclick=mixTable.save;
 const icGrid=grid('#factorGrid',[['name','指标'],['family','来源'],['ic','平均 IC',fixed(4)],['ir','ICIR',fixed(3)],['ratio','正 IC 占比',pct],
- ['n','观测数'],['t','t 值',fixed(3)],['p','近似 p',fixed(5)],['holm','Holm p',fixed(4)]],'p',true);
-options('#family',factors.map(r=>r.family));
-tiles('#ics',[['检验条目',factors.length],['正向 IC',factors.filter(r=>r.ic>0).length],['原始 p < 0.05',factors.filter(r=>r.p<.05).length],
- ['校正后 p < 0.05',factors.filter(r=>r.holm<.05).length]]);
+ ['n','观测数'],['t','t 值',fixed(3)],['p','近似 p',fixed(5)],['holm','Holm p',fixed(4)],
+ ['start','起始日'],['end','截止日'],['tests','校正项数']],'p',true);
+const icBatch=$('#icBatch');
+for(const b of data.factor_batches)node('option',b.start+' 至 '+b.end+' · '+b.rows.length+' 项',icBatch);
+let factors=[];
 function icFilter(){
  icGrid.set(factors.filter(r=>(!$('#family').value||r.family===$('#family').value)&&r.name.toLowerCase().includes($('#factorQuery').value.trim().toLowerCase())))
 }
-$('#family').onchange=$('#factorQuery').oninput=icFilter;$('#saveIC').onclick=icGrid.save;icFilter();
+function icPeriod(){
+ const {start,end,rows}=data.factor_batches[icBatch.selectedIndex];
+ factors=rows.map(r=>({...r,start,end,tests:rows.length}));
+ const sources=[...new Set(factors.map(r=>r.family))];
+ $('#icScope').textContent=(end===data.date?'当期':'历史归档')+' · '+sources.join('、');
+ $('#family').options.length=1;$('#family').selectedIndex=0;$('#factorQuery').value='';
+ options('#family',sources);
+ tiles('#ics',[['检验条目',factors.length],['正向 IC',factors.filter(r=>r.ic>0).length],['原始 p < 0.05',factors.filter(r=>r.p<.05).length],
+  ['校正后 p < 0.05',factors.filter(r=>r.holm<.05).length]]);
+ $('#saveIC').onclick=()=>icGrid.saveAt(start+'_'+end);icFilter()
+}
+$('#family').onchange=$('#factorQuery').oninput=icFilter;icBatch.onchange=icPeriod;icPeriod();
 const audit=data.audit,ledger=audit.ledger.map(([date,code,name,s,v,cost,signal])=>({date,code,name,side:s==='buy'?'买入':'卖出',v,cost,signal}));
 const tradeGrid=grid('#ledger',[['date','执行日'],['signal','信号日'],['name','名称'],['code','代码'],['side','方向'],['v','成交额 / 元',fixed(2)],['cost','成本 / 元',fixed(2)]],'date');
 tiles('#checks',[['净值交易日',audit.days],['交易笔数',audit.trades],['累计成本 / 元',fixed(2)(audit.cost)],['全程累计收益',pct(data.curve.at(-1)[1]/data.curve[0][1]-1)]]);

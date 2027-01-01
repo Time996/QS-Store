@@ -18,8 +18,9 @@
 <p id="hint"></p><div id="mixStats" class="tiles"></div><div id="mixGrid"></div>
 <p>使用当前权重对历史涨跌做静态加权，现金收益假设为零。缺失数据不补零。仅用于对比，不代表历史可实现收益。选择保留在当前页面内，刷新前请导出。</p></article></section>
 <section hidden id="lab"><article><div class="flex"><h2>ETF 因子检验</h2><button id="saveIC">导出统计 ↓</button></div>
+<div class="tools"><label>检验区间 <select id="icBatch"></select></label><small id="icScope" aria-live="polite"></small></div>
 <div id="ics" class="tiles"></div>
-<p>使用核心观察池的归档周频统计，预测期 5 个交易日。IC 衡量因子与未来收益的横截面相关性。按原表 t 值双侧正态近似，对全部条目统一做 Holm 校正。未重估时间相关性，结果仅供探索。</p>
+<p>使用核心观察池的归档周频统计，预测期 5 个交易日。IC 衡量因子与未来收益的横截面相关性。按原表 t 值双侧正态近似，起止日相同的来源合并做 Holm 校正。筛选不改变校正范围。未校正跨区间比较和时间相关性，结果仅供探索。</p>
 <div class="tools"><select aria-label="因子库" id="family"><option value="">全部来源</option></select><input id="factorQuery" aria-label="查找因子" placeholder="搜索因子或指标"></div>
 <div id="factorGrid"></div></article></section>
 <section hidden id="review"><article><div class="flex"><h2>ETF 轮动账本</h2><span class="tag">已核对归档 CSV 与 JSON</span></div>
