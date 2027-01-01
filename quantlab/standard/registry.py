@@ -154,6 +154,63 @@ def _apply_fullA_extension(entries: list[dict]) -> None:
         })
 
 
+def _apply_all_factor_extension(entries: list[dict]) -> None:
+    """Merge fullA_ext_v2 audit evidence for the 691-factor import study.
+
+    Evidence only: never changes allowed_in_new_research or the whitelist.
+    Alpha360 moves from planned_import to pending_audit; user Alpha/PV,
+    Alpha101 and derived6 receive fullA monthly evidence. Existing 32 factors
+    and the prior Alpha158/announcement extension are also annotated.
+    """
+    csv_path = ROOT / "reports" / "all_factor_audit_ic.csv"
+    json_path = ROOT / "reports" / "all_factor_audit_v1.json"
+    if not csv_path.exists():
+        return
+    audit = json.loads(json_path.read_text(encoding="utf-8")) if json_path.exists() else {}
+    ext = pd.read_csv(csv_path)
+    by_name = {str(r["factor"]): r for r in ext.to_dict("records")}
+    for e in entries:
+        row = by_name.get(str(e.get("id", "")))
+        if row is None:
+            continue
+        e["fullA_source"] = str(row["source"])
+        e["fullA_coverage"] = round(float(row["coverage_full"]), 4)
+        e["fullA_ic_mean"] = round(float(row["mean_ic_full"]), 5)
+        e["fullA_ic_t"] = round(float(row["t_full"]), 2)
+        e["fullA_q"] = None if pd.isna(row["q_full"]) else round(float(row["q_full"]), 4)
+        e["fullA_incremental_ic"] = None if pd.isna(row["incremental_ic_full"]) else round(float(row["incremental_ic_full"]), 5)
+        e["fullA_candidate"] = bool(row["candidate"])
+        e["fullA_audit"] = "fullA monthly 2020-2026-11; reports/all_factor_audit_v1.json"
+        e["fullA_data_quality_flag"] = str(row.get("data_quality_flag", "none"))
+        src = e.get("source")
+        if e.get("family") == "qlib_alpha360":
+            e["source"] = "qlib_alpha360_impl"
+            e["status"] = "pending_audit"
+            e["audit_status"] = "fullA_monthly_ic_and_truncation_pass"
+            e["notes"] = f"Qlib Alpha360 · {e['id'].split('_')[1]} lag {e['id'].rsplit('_', 1)[-1]}; 已全A月度构建与审计；研究候选，非白名单"
+        elif src in ("user_alpha_v1", "worldquant_alpha101_impl"):
+            if src == "user_alpha_v1":
+                # Preserve the existing sample-truncation audit status for
+                # compatibility; the fullA monthly result is recorded separately.
+                e["fullA_audit_status"] = "fullA_monthly_ic_and_sample_pit_pass"
+            else:
+                e["audit_status"] = "fullA_monthly_ic_and_truncation_pass"
+            e["notes"] = ("用户Alpha/PV：全A日频缓存抽月末；既有5股×4cutoff样例截断通过；fullA月度审计；研究候选，非白名单"
+                          if src == "user_alpha_v1" else
+                          "WorldQuant Alpha101已实现子集：全A日线重算月末快照；截断通过；研究候选，非白名单")
+        elif src == "derived_daily_bars_v2":
+            e["status"] = "pending_audit"
+            e["audit_status"] = "fullA_monthly_ic_and_truncation_pass"
+            e["notes"] = "全A日线派生的6项因子；缺失pctChg按0收益修正；fullA月度审计；研究候选，非白名单"
+        elif e.get("family") == "qlib_alpha158":
+            e["fullA_audit"] = "fullA monthly 2020-2026-11; reports/factor_library_ext_v1.json + all_factor_audit_v1.json"
+        elif e.get("source") == "announcement_pit_v1":
+            e["fullA_audit"] = "fullA monthly 2020-2026-11; reports/factor_library_ext_v1.json + all_factor_audit_v1.json"
+        elif e.get("source") == "self_fullA_v1":
+            e["notes"] = str(e.get("notes", "")) + "；fullA月度审计见 all_factor_audit_v1（既有复权缺陷另见data_quality）"
+    return
+
+
 def main() -> int:
     self_manifest, user_manifest, self_ic, user_ic, origin = sources()
     FACTORS.mkdir(parents=True, exist_ok=True)
@@ -275,10 +332,23 @@ def main() -> int:
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError("Invalid truncation audit") from exc
     _apply_fullA_extension(entries)
+    _apply_all_factor_extension(entries)
     representatives = annotations(entries)
     src_counts = pd.Series([e["source"] for e in entries]).value_counts().to_dict()
+    all_audit = {}
+    _all_json = ROOT / "reports" / "all_factor_audit_v1.json"
+    if _all_json.exists():
+        _aj = json.loads(_all_json.read_text(encoding="utf-8"))
+        all_audit = {
+            "report": "reports/all_factor_audit_v1.json",
+            "imported": _aj.get("n_imported"), "excluded": _aj.get("n_excluded"),
+            "catalog_total": _aj.get("catalog_total"),
+            "candidate_count": _aj.get("candidate_count"),
+            "candidate_rule": _aj.get("candidate_rule"),
+            "data_quality": "Known fullA_v2 defect: null pctChg is compounded as -100% in ret_*; existing 32 factors are audited as published, new factors use null->0.",
+        }
     registry = {
-        "schema": "factor_registry_v1", "catalog_version": "v2-open-source-expansion", "source_inventory": origin, "archive_asof": "2026-12-24", "policy": {
+        "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
             "baseline_use": "v2 legacy baseline only; not a new-research whitelist",
             "audit_required": ["truncated recompute", "no negative shift / full-sample reductions", "PIT check", "OOS IC", "walk-forward"],
@@ -289,8 +359,9 @@ def main() -> int:
         "open_source_basis": {"Qlib Alpha158": 158, "Qlib Alpha360": 360, "WorldQuant Alpha101": 101, "GTJA Alpha191": 191,
                               "classic literature": 16, "legacy platform builtin": 23, "canonical self": 38, "planned paper": 7},
         "count_policy": "COUNT = cataloged candidates, NOT validated factors; only active whitelist may be used; whitelist is empty",
+        "all_factor_audit": all_audit,
         "factors": entries, "market_channels": market,
-        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy."},
+        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy. Known defect (2027-01-01): fullA_factors_v2.py compounded null pctChg as -100% via greatest(1+NULL/100, 1e-6); this contaminates ret_1..ret_250 for up to 250 trading days after a no-trade day. Existing 32 factors and v6 are left as published; all new factors use null->0. See reports/all_factor_audit_v1.json data_quality."},
         "invalidated_experiments": ["deep_tcn_strategy_v3*", "deep_tcn_strategy_v4", "deep_tcn_strategy_v3_etf", "deep_tcn_daily_train_v1", "deep_tcn_structure_v1", "deep_tcn_multiscale_v1", "deep_tcn_multiscale_v2", "deep_tcn_strategy_v2 (fullA_v1 TTM)", "deep_tcn_strategy (v1 fullA_v1 TTM)"],
     }
     for record in entries:

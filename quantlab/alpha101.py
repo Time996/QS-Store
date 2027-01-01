@@ -7,6 +7,7 @@ from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
+from numpy.lib.stride_tricks import sliding_window_view
 
 from .config import load_settings
 from .scoring import load_market_frames
@@ -76,21 +77,63 @@ def _ts_max(x: pd.DataFrame, d: int) -> pd.DataFrame:
 
 
 def _ts_rank(x: pd.DataFrame, d: int) -> pd.DataFrame:
-    def last_rank(window: np.ndarray) -> float:
-        if not np.isfinite(window[-1]) or np.isfinite(window).sum() < max(2, d // 2):
-            return np.nan
-        return float(pd.Series(window).rank(pct=True).iloc[-1])
+    """Vectorised time-series percentile rank of the last finite value.
 
-    return x.rolling(d, min_periods=max(2, d // 2)).apply(last_rank, raw=True)
+    Equivalent to ``DataFrame.rolling(d, min_periods=max(2, d//2)).apply``
+    with pandas' average rank / pct=True: rank = (#less + (#equal+1)/2) / #finite.
+    The rolling-apply version was orders of magnitude slower on a 5,400-stock
+    daily panel, which made the full-A Alpha101 rebuild impractical.
+    """
+    arr_all = x.to_numpy(dtype=float)
+    t, n = arr_all.shape
+    out = np.full((t, n), np.nan, dtype=float)
+    minp = max(2, d // 2)
+    # Leading rows shorter than the full window: pandas rolling still emits a
+    # value once min_periods is met, using the available observations.
+    for i in range(minp - 1, min(t, d - 1)):
+        arr = arr_all[: i + 1]
+        last = arr[-1]
+        finite = np.isfinite(arr)
+        cnt = finite.sum(axis=0)
+        lt = ((arr < last) & finite).sum(axis=0)
+        eq = ((arr == last) & finite).sum(axis=0)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            val = (lt + (eq + 1.0) / 2.0) / cnt
+        out[i] = np.where(np.isfinite(last) & (cnt >= minp), val, np.nan)
+    if t >= d:
+        block = 256
+        for i in range(0, n, block):
+            arr = arr_all[:, i : i + block]
+            win = sliding_window_view(arr, d, axis=0)
+            last = win[..., -1]
+            finite = np.isfinite(win)
+            cnt = finite.sum(axis=-1)
+            lt = ((win < last[..., None]) & finite).sum(axis=-1)
+            eq = ((win == last[..., None]) & finite).sum(axis=-1)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                val = (lt + (eq + 1.0) / 2.0) / cnt
+            val = np.where(np.isfinite(last) & (cnt >= minp), val, np.nan)
+            out[d - 1 :, i : i + block] = val
+    return pd.DataFrame(out, index=x.index, columns=x.columns)
 
 
 def _ts_argmax(x: pd.DataFrame, d: int) -> pd.DataFrame:
-    def argmax(window: np.ndarray) -> float:
-        if np.isfinite(window).sum() < d:
-            return np.nan
-        return float(np.nanargmax(window) + 1)
-
-    return x.rolling(d, min_periods=d).apply(argmax, raw=True)
+    """Vectorised 1-based position of the maximum over a full finite window."""
+    arr_all = x.to_numpy(dtype=float)
+    t, n = arr_all.shape
+    out = np.full((t, n), np.nan, dtype=float)
+    if t < d:
+        return pd.DataFrame(out, index=x.index, columns=x.columns)
+    block = 512
+    for i in range(0, n, block):
+        arr = arr_all[:, i : i + block]
+        win = sliding_window_view(arr, d, axis=0)
+        finite = np.isfinite(win)
+        cnt = finite.sum(axis=-1)
+        # argmax of the first occurrence, matching np.nanargmax on all-finite windows.
+        val = np.argmax(np.where(finite, win, -np.inf), axis=-1).astype(float) + 1.0
+        out[d - 1 :, i : i + block] = np.where(cnt == d, val, np.nan)
+    return pd.DataFrame(out, index=x.index, columns=x.columns)
 
 
 def _signedpower(x: pd.DataFrame, a: float) -> pd.DataFrame:

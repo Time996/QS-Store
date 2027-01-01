@@ -23,7 +23,7 @@ def _load(name: str, default=None):
 def _dsr(v: dict) -> tuple[str, str]:
     d = v.get("dsr", {})
     a = d.get("n_trials_8")
-    b = d.get("n_trials_78")
+    b = d.get("n_trials_94", d.get("n_trials_86", d.get("n_trials_78")))
     return (f"{a:.3f}" if a is not None else "—", f"{b:.3f}" if b is not None else "—")
 
 
@@ -45,6 +45,8 @@ def _yearly_row(label: str, s: dict) -> dict:
 def render() -> str:
     d = _load("ml_selection_study.json") or {}
     v2 = _load("ml_selection_ext_study.json") or {}
+    v3 = _load("ml_selection_all_study.json") or {}
+    alla = _load("all_factor_audit_v1.json") or {}
     if not d.get("strategies"):
         raise RuntimeError("ml_selection_study.json missing; run python -X utf8 scripts/ml_selection_study.py first")
     s = d["strategies"]
@@ -118,6 +120,34 @@ def render() -> str:
             ("v2 MLP high", v2s["mlp_high"]),
         ):
             v2_rows.append(_row("", label, v))
+    v3_rows = []
+    v3_row = {}
+    v3_top_selected = []
+    if v3.get("strategies"):
+        v3s = v3["strategies"]
+        v3_row = {
+            "v6": _pct(v3s["v6_high"]["all"]["cagr"]),
+            "fusion": _pct(v3s["fusion_high"]["all"]["cagr"]),
+            "gbdt": _pct(v3s["gbdt_high"]["all"]["cagr"]),
+            "ridge": _pct(v3s["ridge_high"]["all"]["cagr"]),
+            "mlp": _pct(v3s["mlp_high"]["all"]["cagr"]),
+        }
+        for label, v in (
+            ("v6 high", v3s["v6_high"]),
+            ("v1 fusion high（32 因子）", s["fusion_high"]),
+            ("v2 fusion high（68 特征）", v2.get("strategies", {}).get("fusion_high", {})),
+            ("v3 fusion high（691→30 训练期选强，主比较）", v3s["fusion_high"]),
+            ("v3 GBDT high（事后最好）", v3s["gbdt_high"]),
+            ("v3 Ridge high", v3s["ridge_high"]),
+            ("v3 MLP high", v3s["mlp_high"]),
+        ):
+            if v:
+                row = _row("", label, v)
+                if label.startswith(("v1 ", "v2 ")):
+                    row["d8"] = "—"; row["d78"] = "—"  # reference rows use different DSR trial counts
+                v3_rows.append(row)
+        freq = v3.get("selection_frequency", {}).get("counts", {})
+        v3_top_selected = [{"factor": k, "count": c} for k, c in sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[:12]]
 
     def dsr_range(keys: list[str]) -> str:
         vals = []
@@ -152,10 +182,11 @@ def render() -> str:
 """
     html = Template("""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>横截面机器学习选股：v6 约束下的预注册对照</title>
 <style>{{ css }}</style></head><body><div class="wrap">
-<div class="hero"><div class="kick">CROSS-SECTIONAL ML SELECTION · PRE-REGISTERED · 2027-01-01</div><h1>横截面机器学习选股：v6 约束下的预注册对照</h1><div class="sub">fullA_v2 32 个 PIT 因子 + size · top250 / top30 · 市值权重 · 行业上限 · 季度调仓 · 年度 walk-forward · 2023–2026</div></div>
+<div class="hero"><div class="kick">CROSS-SECTIONAL ML SELECTION · PRE-REGISTERED · 2027-01-01</div><h1>横截面机器学习选股：v6 约束下的预注册对照</h1><div class="sub">v1 32 因子 · v2 68 特征 · v3 691 全池→训练期选30 · top250 / top30 · 市值权重 · 行业上限 · 季度调仓 · 年度 walk-forward · 2023–2026</div></div>
 <div class="banner"><b>结论：</b>ML 月度 IC 为正，但 <b>8 个 ML 策略全部低于同档 v6</b>。预注册主比较 <b>fusion_high 年化 {{ kpi.fusion_cagr }}</b> vs <b>v6 high {{ kpi.v6_cagr }}</b>；事后最好 GBDT high {{ kpi.gbdt_cagr }}，仍少 5.92pp；均衡档 ML 2.34%–10.59% vs v6 22.97%。<b>不晋升、不改 v6、白名单仍为空。</b></div>
 {% if v2 %}<div class="callout" style="border-left-color: var(--amber); background: rgba(251,191,36,.06); color:#fde68a"><b>更新 · 更宽信息集 ML v2（2027-01-01）：</b>加入全 A Alpha158 + 公告时点后，预注册主比较 <b>fusion_high 年化 {{ v2_row.fusion }} vs v6 high {{ v2_row.v6 }}</b>；GBDT high {{ v2_row.gbdt }}、Ridge {{ v2_row.ridge }}、MLP {{ v2_row.mlp }}。8 个策略仍全部低于 v6，也低于 v1；月度 IC 部分上升（Ridge 0.1074、融合 0.0886）但未转化为组合超额。<b>因子库候选增加 ≠ 组合变强</b>。详见 <a href="../docs/横截面机器学习选股研究_v2_宽信息集.md">v2 报告</a> · <a href="ml_selection_ext_study.json">v2 JSON</a>。</div>{% endif %}
 <div class="callout"><b>更正上一轮遗漏：</b>平台并非只有 002130 单股学习模型。仓库已有完整的 <b>crossmarket 横截面 ML</b>（2020–2026；Ridge/梯度提升树/门控网络/排名融合；融合组合成本/容量后年化 16.08%、Sharpe 0.701；门控 18.37%、Sharpe 0.750）。上一轮把学习型研究主要概括成单股 TCN/CNN/盘口，是不完整的；本轮是同 v6 构造的受控对照，口径不同，不能把两组收益直接排序。</div>
+{% if v3 %}<div class="callout" style="border-left-color: var(--rose); background: rgba(251,113,133,.08); color:#fecdd3"><b>更新 · 全因子池 ML v3（2023–2026）：</b>把 923 条目录中可复现的 <b>691 个</b>全 A 月度因子全部接入，每折仅用 trailing 24 个已到期训练月 top250 做 |IC| 排序 + 0.85 去重，最多选 30 个 + size。预注册主比较 <b>fusion_high 年化 {{ v3_row.fusion }} vs v6 high {{ v3_row.v6 }}</b>；事后最好 GBDT high {{ v3_row.gbdt }}，Ridge {{ v3_row.ridge }}，MLP {{ v3_row.mlp }}。8 个 ML 策略仍全部低于 v6；<b>全池选强没有改善组合</b>。详见 <a href="../docs/全因子导入与选强.md">全因子报告</a> · <a href="ml_selection_all_study.json">v3 JSON</a>。</div>{% endif %}
 <div class="kpis">
  <div class="kpi"><div class="k">v6 high 年化</div><div class="v good">{{ kpi.v6_cagr }}</div><div class="s">Sharpe 1.77 · 月度路径回撤 {{ kpi.v6_mdd }}</div></div>
  <div class="kpi"><div class="k">预注册主比较 · fusion high</div><div class="v bad">{{ kpi.fusion_cagr }}</div><div class="s">Sharpe 0.76 · 回撤 −18.07%</div></div>
@@ -179,6 +210,18 @@ def render() -> str:
 <div class="tablewrap"><table><tr><th>高年化档</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">月度路径回撤</th><th class="num">换手/季</th><th class="num">总成本</th><th class="num">DSR(8)</th></tr>
 {% for r in v2_rows %}<tr><td><b>{{ r.label }}</b></td><td class="num">{{ r.cagr }}</td><td class="num">{{ r.sharpe }}</td><td class="num bad">{{ r.mdd }}</td><td class="num">{{ r.turn }}</td><td class="num">{{ r.cost }}</td><td class="num">{{ r.d8 }}</td></tr>{% endfor %}</table></div>
 <div class="small mut" style="margin-top:6px">v2 特征 = 32 个既有 PIT 因子 + 每子族前 5 Alpha158（29 个）+ 6 个公告时点 + size = 68 个；年度折内仅用已到期训练数据筛选；四个年度折 fallback 均为 0。因子库审计见 <a href="factor_library_ext_v1.json">factor_library_ext_v1.json</a>。</div></div>{% endif %}
+{% if v3 %}<div class="card"><h2>2.6 · 全因子池 v3：691 个里选 30 个，仍没有击败 v6 <span class="tag">预注册 v3</span></h2>
+<div class="tablewrap"><table><tr><th>高年化档</th><th class="num">年化</th><th class="num">Sharpe</th><th class="num">月度路径回撤</th><th class="num">换手/季</th><th class="num">总成本</th><th class="num">DSR(8)</th><th class="num">DSR(94)</th></tr>
+{% for r in v3_rows %}<tr><td><b>{{ r.label }}</b></td><td class="num">{{ r.cagr }}</td><td class="num">{{ r.sharpe }}</td><td class="num bad">{{ r.mdd }}</td><td class="num">{{ r.turn }}</td><td class="num">{{ r.cost }}</td><td class="num">{{ r.d8 }}</td><td class="num">{{ r.d78 }}</td></tr>{% endfor %}</table></div>
+<div class="two" style="margin-top:10px"><div><div class="small" style="font-weight:700;margin-bottom:4px">跨折入选频次最高的因子（4 折；选强只用于训练期）</div><table><tr><th>因子</th><th class="num">入选折数</th></tr>
+{% for r in v3_top_selected %}<tr><td>{{r.factor}}</td><td class="num">{{r.count}}</td></tr>{% endfor %}</table></div>
+<div><div class="small" style="font-weight:700;margin-bottom:4px">选强审计</div><ul class="list">
+<li>每折 {{ v3.fold_details[0].n_selected }} 个因子 + size；四折均未触发 fallback；跨折唯一因子 {{ v3.selection_frequency.n_unique_selected }} 个，仅 8 个入选 3 折以上。</li>
+<li>选强基本跟着 |IC| 走：审计 top20 |IC| 全部入选，而增量 IC top20 只有 wq014 入选；gap_open_20、VWAP0、OPEN0 等增量强项没被选中。</li>
+<li><b>去重按“与全部已选因子的平均 |corr|”判定</b>，当已选因子变多时，高相关 q360 近重复项仍可通过；2024 折跳过 294 个、其余折仅跳过 2–3 个，30 个名额均填满。</li>
+<li>既有 fullA 的 6 个 ret_* 因子带有缺失 pctChg 复权缺陷（审计标记）；v3 在 2026 折选中了 ret_60。新因子/派生6已修正。</li>
+</ul></div></div>
+<div class="small mut" style="margin-top:6px">v3 = 32 既有 + Alpha158 158 + 公告 6 + Alpha360 360 + 用户 107 + Alpha101 22 + 派生 6 = 691 特征候选；在每折 trailing 24 个已到期训练月 top250 上选覆盖≥80% 的因子，按 |IC| 排序贪心去重（>0.85 跳过），最多 30 个，再加 log_float_mcap；模型/组合/成本与 v1/v2 相同。v3 月度 IC：Ridge 0.0753、GBDT 0.0722、MLP 0.0380、融合 0.0738（均低于 v2 的 Ridge/GBDT/融合）。预注册最终排名仍以 fusion_high vs v6 high 为准；GBDT 的 18.74% 是事后最好，不是预注册主结果。v1/v2 为参考行，DSR 试验数不同以 — 表示。2027 数据保留，无干净 OOS；不晋升、不改 v6、白名单为空。</div></div>{% endif %}
 
 <div class="card"><h2>3 · 分年：GBDT 2026 领先，2023 拖累全期 <span class="tag">不能事后剔除 2023</span></h2>
 {{ l_year|safe }}<div class="chart">{{ y_svg|safe }}</div>
@@ -213,6 +256,7 @@ def render() -> str:
 <div class="footer">数据：reports/ml_selection_study.json、fullA_v2、float_mcap；生成 {{ now }}。研究展示，不构成投资建议；白名单为空，不进生产。</div>
 </div></body></html>""").render(
         css=css, now=datetime.now().strftime("%Y-%m-%d %H:%M"), kpi=kpi, v2=v2, v2_row=v2_row, v2_rows=v2_rows,
+        v3=v3, v3_row=v3_row, v3_rows=v3_rows, v3_top_selected=v3_top_selected, alla=alla,
         high=high, balanced=balanced, ic_rows=ic_rows, yearly_high=yearly_high,
         monthly_rows=monthly_rows, y_svg=y_svg,
         l_year=_legend([("v6 high", C_GREEN), ("GBDT high", C_BLUE), ("融合 high", C_AMBER)]),
