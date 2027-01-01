@@ -30,6 +30,7 @@ body.ql-nav-on .topbar-right,body.ql-nav-on .topbar-back,body.ql-nav-on > .nav,b
 <div class="callout"><b>更正上一轮遗漏：</b>平台并非只有 002130 单股学习模型。仓库已有完整的 <b>crossmarket 横截面 ML</b>（2020–2026；Ridge/梯度提升树/门控网络/排名融合；融合组合成本/容量后年化 16.08%、Sharpe 0.701；门控 18.37%、Sharpe 0.750）。上一轮把学习型研究主要概括成单股 TCN/CNN/盘口，是不完整的；本轮是同 v6 构造的受控对照，口径不同，不能把两组收益直接排序。</div>
 <div class="callout" style="border-left-color: var(--rose); background: rgba(251,113,133,.08); color:#fecdd3"><b>更新 · 全因子池 ML v3（2023–2026）：</b>把 923 条目录中可复现的 <b>691 个</b>全 A 月度因子全部接入，每折仅用 trailing 24 个已到期训练月 top250 做 |IC| 排序 + 0.85 去重，最多选 30 个 + size。预注册主比较 <b>fusion_high 年化 10.47% vs v6 high 24.82%</b>；事后最好 GBDT high 18.74%，Ridge 12.02%，MLP −2.87%。8 个 ML 策略仍全部低于 v6；<b>全池选强没有改善组合</b>。详见 <a href="../docs/全因子导入与选强.md">全因子报告</a> · <a href="ml_selection_all_study.json">v3 JSON</a>。</div>
 <div class="callout" style="border-left-color: var(--green); background: rgba(52,211,153,.07); color:#bbf7d0"><b>数据修复敏感性（2027-01-02）：</b>fullA_repair_v1 修正缺失 pctChg 复权；v6 季度高年化 <b>25.07%</b>（原 24.82%，选股未变、2023Q2 错误复权修正）。修复后高年化档：v1 fusion 15.04% / GBDT 16.38%；v2 fusion 13.96% / GBDT 15.97%；v3 fusion 14.86% / GBDT 18.76%；所有 ML 策略仍低于 v6。详见 <a href="../docs/fullA复权修复与基线重跑.md">修复重跑报告</a>。</div>
+<div class="callout" style="border-left-color: var(--blue); background: rgba(96,165,250,.07); color:#bfdbfe"><b>信号增强（2027-01-02）：</b>隔夜跳空/日内反转/量价三族聚合 + 4 个新信号 + 正交化，E2 增量 IC <b>0.0323</b>（原始等权 0.0230），信号层增强成功。但纯信号组合仍远输 v6：E2 high <b>4.60%</b>、balanced 3.20%（E1 high 9.62%），v6 high 25.07%。不晋升、不改 v6；详见 <a href="../docs/信号增强_隔夜跳空与日内反转量价.md">信号增强报告</a> · <a href="signal_enhance_study.json">JSON</a>。</div>
 <div class="kpis">
  <div class="kpi"><div class="k">v6 high 年化</div><div class="v good">24.82%</div><div class="s">Sharpe 1.77 · 月度路径回撤 −6.06%</div></div>
  <div class="kpi"><div class="k">预注册主比较 · fusion high</div><div class="v bad">14.46%</div><div class="s">Sharpe 0.76 · 回撤 −18.07%</div></div>
@@ -96,5 +97,5 @@ body.ql-nav-on .topbar-right,body.ql-nav-on .topbar-back,body.ql-nav-on > .nav,b
 </ul>
 <div class="small" style="margin-top:8px"><a href="../docs/横截面机器学习选股研究.md">完整报告：方法、全部结果、预注册偏离与边界</a> · <a href="../docs/横截面机器学习选股研究_预注册.md">预注册方案</a> · <a href="ml_selection_study.json">结果 JSON</a> · <a href="ml_selection_predictions.csv">月度预测</a> · <a href="../reports/crossmarket/MODELS.md">已有 crossmarket ML</a></div></div>
 
-<div class="footer">数据：reports/ml_selection_study.json、fullA_v2、float_mcap；生成 2027-01-02 01:13。研究展示，不构成投资建议；白名单为空，不进生产。</div>
+<div class="footer">数据：reports/ml_selection_study.json、fullA_v2、float_mcap；生成 2027-01-02 01:42。研究展示，不构成投资建议；白名单为空，不进生产。</div>
 </div></body></html>
