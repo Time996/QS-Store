@@ -1,6 +1,6 @@
 # 系统量化研究平台
 
-[全市场与 5,348 股](reports/crossmarket/README.md) · [主线评估与优先级](docs/项目评估-fe8ad46.md) · [公告日期与收益到期](docs/公告与收益到期审计.md)
+[全市场与 5,348 股](reports/crossmarket/README.md) · [已有 crossmarket 横截面 ML](reports/crossmarket/MODELS.md) · [横截面 ML 选股（v6 约束）](docs/横截面机器学习选股研究.md) · [主线评估与优先级](docs/项目评估-fe8ad46.md) · [公告日期与收益到期](docs/公告与收益到期审计.md)
 
 用 Python 3.12 安装 `python -m pip install -e ".[research,dev]"`，运行 `python scripts/check_research.py`。离线检查覆盖核心研究和 ETF 研究台。仅在外部历史面板缺失时单列三项集成检查，`--require-archive` 要求全部通过。详见 [复现说明](docs/离线检查.md)。
 
@@ -173,6 +173,7 @@
 - **不稳健**：DSR 用 70 trials（10 变体 + 60 网格）季度档 **0.000**；仅按 10 变体计高年化季度 DSR 0.013。60 网格 + 邻域/因子频率/加权敏感性仍有明显选择偏差；修正后网格最高为 u220/25-90 约 26.29%，v6 未取最高点。**研究候选、不进白名单、不改生产**。
 - **部分调仓/缓冲带研究**：回应“不是所有都要调”，测试了 weekly/monthly/quarterly review、缓冲带 B、只换掉出者（权重保留）与目标权重再平衡。结论：缓冲带能明显降低高频全重建的换手并提高其净收益（周频全重建 20.75% → B=45 target 27.07%），但 B=45 是孤立峰值且回撤更大；纯 partial 不重置权重更差；修正口径下没有稳健超过季度主策略的更高频方案。详见 `docs/复合强化策略_部分调仓与缓冲带.md`、脚本 `scripts/composite_buffer_study.py`、结果 `reports/composite_enhance_buffer.json`。
 - **更高频过渡/部分调仓研究**：回应“更高频过渡部分调仓，因为实际上是择时”。季度目标拆分到未来 N 个交易日：N=2–5 年化 **25.6%–25.8%**（即时 24.80%），成本/换手几乎不变；但延迟启动变差（N=10 延迟 20 天 22.58%），平衡档 N=20 低于即时（22.66% vs 22.94%）；部分调仓 α<1 只对噪声大的周频 full 有帮助（23.00% vs 20.75%），缓冲带 B45/B60/B35 都是 α=1 最好。**结论：没有高度可靠/可外推的择时信号。** 分批执行只是执行价格摊平，不是择时 alpha；v5/v6 的 A 层市场状态只用于因子条件化与归因，exposure 恒为 1.0，不做仓位择时；平台旧核心评分体系另有环境分→仓位系数（1.0/0.65/0.25），但属于旧研究台、旧策略回测弱（ETF 轮动 CAGR −6.82%、个股多因子 +3.76%）且未验证，不能算高度可靠择时信号；早前短周期/傅里叶检查也没有稳健的 <1M 可交易周期。详见 `docs/复合强化策略_高频过渡与部分调仓.md`、结果 `reports/composite_enhance_transition.json`、脚本 `scripts/composite_buffer_study.py transition`。
+- **横截面机器学习选股研究（v6 约束，2027-01-01）**：**先更正：平台并非没有学习型研究，已有 crossmarket 横截面 ML（2020–2026；Ridge/LightGBM/门控网络/排名融合；融合组合成本/容量后年化 16.08%、Sharpe 0.701）。** 本轮在 v6 同一 top250/top30/市值权重/行业上限/季度调仓/成本下，对比 Ridge、HistGradientBoosting、MLP 和等权排名融合；ML 月度 OOS IC 为正（GBDT 0.096、Ridge 0.085、融合 0.084、MLP 0.033），但 8 个 ML 策略全部低于同档 v6：预注册主比较 fusion_high 年化 **14.46%** vs v6 high **24.82%**；事后最好的 GBDT high 18.90%，仍少 5.92pp（2024–2026 累计 111.13% vs v6 105.60%，但 2023 年 −5.34% vs +18.07%）；均衡档 ML 2.34%–10.59% vs v6 22.97%。DSR(8) 0.000–0.001；2027 保留为前瞻检验。详见 `docs/横截面机器学习选股研究.md`、预注册 `docs/横截面机器学习选股研究_预注册.md`、结果 `reports/ml_selection_study.json`。
 - **调仓可视化**：`reports/rebalance.html`（首页/全站导航“调仓可视化”）：v6 季度主策略逐季换手/换入只数时间线、频率×缓冲带收益矩阵、年化 vs 年化换手散点、partial vs target、2023–24/2025–26 分年对照，以及“更高频过渡：分批执行与部分调仓”一节；静态预览 `reports/rebalance_preview.png`；由 `python -X utf8 -m quantlab.standard rebalanceviz` 生成，`standard site` 自动重建（当前 15 页）。
 - **文件**：报告 `docs/复合强化策略_v6_集中度增强.md`；结果 `reports/composite_enhance_v6.json`、`_trades.csv`、`_selections.csv`；可视化 `reports/composite_enhance_v6.html`（导航“v6集中增强”，静态预览 `reports/composite_enhance_v6_preview.png`）；由 `python -X utf8 -m quantlab.pipeline.composite_enhance_v6` 与 `python -X utf8 -m quantlab.standard v6viz` 重建。
 
