@@ -39,6 +39,7 @@ versions are reported alongside; no mode is promoted to production.
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -51,8 +52,11 @@ from ..core import RunContext
 from ..core.paths import LAKE, REPORTS, ROOT
 from ..evaluation.metrics import deflated_sharpe_ratio, max_drawdown, sharpe
 
-PANEL = LAKE / "factors" / "fullA_v2" / "factor_panel.parquet"
-FLOAT_MCAP = LAKE / "factors" / "fullA_v2" / "float_mcap.parquet"
+# Optional override for repaired-panel sensitivity studies.  Defaults are the
+# published fullA_v2 panel; no existing report changes unless the environment
+# variables are explicitly set before import.
+PANEL = Path(os.environ.get("QL_FULLA_PANEL", str(LAKE / "factors" / "fullA_v2" / "factor_panel.parquet")))
+FLOAT_MCAP = Path(os.environ.get("QL_FULLA_FLOAT_MCAP", str(LAKE / "factors" / "fullA_v2" / "float_mcap.parquet")))
 LEGACY_DB = ROOT / "data" / "quant.db"
 OUT_JSON = REPORTS / "composite_enhance_v4.json"
 OUT_TRADES = REPORTS / "composite_enhance_v4_trades.csv"

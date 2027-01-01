@@ -347,6 +347,25 @@ def main() -> int:
             "candidate_rule": _aj.get("candidate_rule"),
             "data_quality": "Known fullA_v2 defect: null pctChg is compounded as -100% in ret_*; existing 32 factors are audited as published, new factors use null->0.",
         }
+    data_repair = {}
+    _rep_v6 = ROOT / "reports" / "fullA_repair_v6.json"
+    _rep_audit = ROOT / "reports" / "all_factor_audit_repair_v1.json"
+    if _rep_v6.exists():
+        try:
+            _rv6 = json.loads(_rep_v6.read_text(encoding="utf-8"))
+            _ra = json.loads(_rep_audit.read_text(encoding="utf-8")) if _rep_audit.exists() else {}
+            data_repair = {
+                "report": "docs/fullA复权修复与基线重跑.md",
+                "panel": "data_lake/factors/fullA_repair_v1/factor_panel.parquet",
+                "published_fullA_v2_unchanged": True,
+                "repair_audit": "reports/all_factor_audit_repair_v1.json",
+                "candidate_count": _ra.get("candidate_count"),
+                "v6_quarterly_high": _rv6.get("variants", {}).get("quarterly_high", {}).get("all", {}).get("cagr"),
+                "v6_quarterly_balanced": _rv6.get("variants", {}).get("quarterly_balanced", {}).get("all", {}).get("cagr"),
+                "conclusion": "Repair sensitivity: v6 quarterly high 24.82%->25.07%, balanced 22.97%->23.30%; repaired ML v1/v2/v3 all still below repaired v6. No promotion; whitelist empty.",
+            }
+        except (KeyError, TypeError, ValueError):
+            data_repair = {}
     registry = {
         "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
@@ -360,8 +379,9 @@ def main() -> int:
                               "classic literature": 16, "legacy platform builtin": 23, "canonical self": 38, "planned paper": 7},
         "count_policy": "COUNT = cataloged candidates, NOT validated factors; only active whitelist may be used; whitelist is empty",
         "all_factor_audit": all_audit,
+        "data_repair": data_repair,
         "factors": entries, "market_channels": market,
-        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy. Known defect (2027-01-01): fullA_factors_v2.py compounded null pctChg as -100% via greatest(1+NULL/100, 1e-6); this contaminates ret_1..ret_250 for up to 250 trading days after a no-trade day. Existing 32 factors and v6 are left as published; all new factors use null->0. See reports/all_factor_audit_v1.json data_quality."},
+        "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy. Known defect (2027-01-01): fullA_factors_v2.py compounded null pctChg as -100% via greatest(1+NULL/100, 1e-6); this contaminates ret_1..ret_250 and fwd_* for up to 250/20 trading days after a no-trade day. Repaired sensitivity panel fullA_repair_v1 (null->0) built 2027-01-02: v6 quarterly high 25.07% vs 24.82%, balanced 23.30% vs 22.97%; repaired ML v1/v2/v3 still all below repaired v6. Published fullA_v2 results remain unchanged and should be treated as defective historical baselines; see docs/fullA复权修复与基线重跑.md."},
         "invalidated_experiments": ["deep_tcn_strategy_v3*", "deep_tcn_strategy_v4", "deep_tcn_strategy_v3_etf", "deep_tcn_daily_train_v1", "deep_tcn_structure_v1", "deep_tcn_multiscale_v1", "deep_tcn_multiscale_v2", "deep_tcn_strategy_v2 (fullA_v1 TTM)", "deep_tcn_strategy (v1 fullA_v1 TTM)"],
     }
     for record in entries:

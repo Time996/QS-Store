@@ -47,6 +47,10 @@ def render() -> str:
     v2 = _load("ml_selection_ext_study.json") or {}
     v3 = _load("ml_selection_all_study.json") or {}
     alla = _load("all_factor_audit_v1.json") or {}
+    rv6 = _load("fullA_repair_v6.json") or {}
+    rv1 = _load("fullA_repair_ml_selection_study.json") or {}
+    rv2 = _load("fullA_repair_ml_selection_ext_study.json") or {}
+    rv3 = _load("fullA_repair_ml_selection_all_study.json") or {}
     if not d.get("strategies"):
         raise RuntimeError("ml_selection_study.json missing; run python -X utf8 scripts/ml_selection_study.py first")
     s = d["strategies"]
@@ -148,6 +152,13 @@ def render() -> str:
                 v3_rows.append(row)
         freq = v3.get("selection_frequency", {}).get("counts", {})
         v3_top_selected = [{"factor": k, "count": c} for k, c in sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[:12]]
+    repair = {}
+    if rv6.get("variants"):
+        repair["v6"] = _pct(rv6["variants"]["quarterly_high"]["all"]["cagr"])
+        for tag, obj, name in (("v1", rv1, "high"), ("v2", rv2, "high"), ("v3", rv3, "high")):
+            if obj.get("strategies", {}).get("fusion_high"):
+                repair[f"{tag}_fusion"] = _pct(obj["strategies"]["fusion_high"]["all"]["cagr"])
+                repair[f"{tag}_gbdt"] = _pct(obj["strategies"]["gbdt_high"]["all"]["cagr"])
 
     def dsr_range(keys: list[str]) -> str:
         vals = []
@@ -187,6 +198,7 @@ def render() -> str:
 {% if v2 %}<div class="callout" style="border-left-color: var(--amber); background: rgba(251,191,36,.06); color:#fde68a"><b>更新 · 更宽信息集 ML v2（2027-01-01）：</b>加入全 A Alpha158 + 公告时点后，预注册主比较 <b>fusion_high 年化 {{ v2_row.fusion }} vs v6 high {{ v2_row.v6 }}</b>；GBDT high {{ v2_row.gbdt }}、Ridge {{ v2_row.ridge }}、MLP {{ v2_row.mlp }}。8 个策略仍全部低于 v6，也低于 v1；月度 IC 部分上升（Ridge 0.1074、融合 0.0886）但未转化为组合超额。<b>因子库候选增加 ≠ 组合变强</b>。详见 <a href="../docs/横截面机器学习选股研究_v2_宽信息集.md">v2 报告</a> · <a href="ml_selection_ext_study.json">v2 JSON</a>。</div>{% endif %}
 <div class="callout"><b>更正上一轮遗漏：</b>平台并非只有 002130 单股学习模型。仓库已有完整的 <b>crossmarket 横截面 ML</b>（2020–2026；Ridge/梯度提升树/门控网络/排名融合；融合组合成本/容量后年化 16.08%、Sharpe 0.701；门控 18.37%、Sharpe 0.750）。上一轮把学习型研究主要概括成单股 TCN/CNN/盘口，是不完整的；本轮是同 v6 构造的受控对照，口径不同，不能把两组收益直接排序。</div>
 {% if v3 %}<div class="callout" style="border-left-color: var(--rose); background: rgba(251,113,133,.08); color:#fecdd3"><b>更新 · 全因子池 ML v3（2023–2026）：</b>把 923 条目录中可复现的 <b>691 个</b>全 A 月度因子全部接入，每折仅用 trailing 24 个已到期训练月 top250 做 |IC| 排序 + 0.85 去重，最多选 30 个 + size。预注册主比较 <b>fusion_high 年化 {{ v3_row.fusion }} vs v6 high {{ v3_row.v6 }}</b>；事后最好 GBDT high {{ v3_row.gbdt }}，Ridge {{ v3_row.ridge }}，MLP {{ v3_row.mlp }}。8 个 ML 策略仍全部低于 v6；<b>全池选强没有改善组合</b>。详见 <a href="../docs/全因子导入与选强.md">全因子报告</a> · <a href="ml_selection_all_study.json">v3 JSON</a>。</div>{% endif %}
+{% if repair %}<div class="callout" style="border-left-color: var(--green); background: rgba(52,211,153,.07); color:#bbf7d0"><b>数据修复敏感性（2027-01-02）：</b>fullA_repair_v1 修正缺失 pctChg 复权；v6 季度高年化 <b>{{ repair.v6 }}</b>（原 24.82%，选股未变、2023Q2 错误复权修正）。修复后高年化档：{% if repair.v1_fusion %}v1 fusion {{ repair.v1_fusion }} / GBDT {{ repair.v1_gbdt }}；{% endif %}{% if repair.v2_fusion %}v2 fusion {{ repair.v2_fusion }} / GBDT {{ repair.v2_gbdt }}；{% endif %}{% if repair.v3_fusion %}v3 fusion {{ repair.v3_fusion }} / GBDT {{ repair.v3_gbdt }}；{% endif %}所有 ML 策略仍低于 v6。详见 <a href="../docs/fullA复权修复与基线重跑.md">修复重跑报告</a>。</div>{% endif %}
 <div class="kpis">
  <div class="kpi"><div class="k">v6 high 年化</div><div class="v good">{{ kpi.v6_cagr }}</div><div class="s">Sharpe 1.77 · 月度路径回撤 {{ kpi.v6_mdd }}</div></div>
  <div class="kpi"><div class="k">预注册主比较 · fusion high</div><div class="v bad">{{ kpi.fusion_cagr }}</div><div class="s">Sharpe 0.76 · 回撤 −18.07%</div></div>
@@ -256,7 +268,7 @@ def render() -> str:
 <div class="footer">数据：reports/ml_selection_study.json、fullA_v2、float_mcap；生成 {{ now }}。研究展示，不构成投资建议；白名单为空，不进生产。</div>
 </div></body></html>""").render(
         css=css, now=datetime.now().strftime("%Y-%m-%d %H:%M"), kpi=kpi, v2=v2, v2_row=v2_row, v2_rows=v2_rows,
-        v3=v3, v3_row=v3_row, v3_rows=v3_rows, v3_top_selected=v3_top_selected, alla=alla,
+        v3=v3, v3_row=v3_row, v3_rows=v3_rows, v3_top_selected=v3_top_selected, alla=alla, repair=repair,
         high=high, balanced=balanced, ic_rows=ic_rows, yearly_high=yearly_high,
         monthly_rows=monthly_rows, y_svg=y_svg,
         l_year=_legend([("v6 high", C_GREEN), ("GBDT high", C_BLUE), ("融合 high", C_AMBER)]),
