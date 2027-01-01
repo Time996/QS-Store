@@ -174,9 +174,9 @@
     },
     "promotion_ready_strategies": 0,
     "minute_execution_verified_strategies": 0,
-    "minute_partial_evidence_strategies": 2,
+    "minute_partial_evidence_strategies": 42,
     "whitelist_active": [],
-    "minute_execution_addendum": "P4 added 2027-01-02 at user request; exact minute-level replay/capacity required for promotion; current 0 pass. This round's results are daily-close approximated.",
+    "minute_execution_addendum": "P4 added 2027-01-02 at user request; full 16Q/48M exact minute replay/capacity required for promotion; current 0 full pass. 42 strategies now have focused minute ledgers through 2026-11-30 as partial evidence.",
     "minute_evidence": {
       "status": "external_branch_pending_pr",
       "source_branch": "research/ml89-minute-review",
@@ -185,6 +185,77 @@
       "v6_high_annual": 0.271912,
       "v6_balanced_annual": 0.25252,
       "scope": "946 days 2023-01-03..2026-11-30, #89 frozen picks; partial v6-quarterly evidence only; not a P4 pass."
+    },
+    "minute_focus": {
+      "report": "docs/分钟级执行回放_扩展.md",
+      "protocol": "docs/分钟级执行回放_预注册.md",
+      "coverage": {
+        "symbols": 451,
+        "dates": 990,
+        "first": "2022-11-01",
+        "last": "2026-11-30",
+        "minute_rows_valid": 5340538,
+        "minute_rows_filtered": 5347944,
+        "stock_days_p610": 445078,
+        "stock_days_p600": 445206,
+        "shards": 174,
+        "history_shards": 166,
+        "recent_shards": 8,
+        "duplicate_rows_overwritten": 0
+      },
+      "scope": {
+        "first": "2022-12-30",
+        "last": "2026-11-30",
+        "ledger_end": "2026-11-30",
+        "monthly_models": 16,
+        "quarterly_models": 26,
+        "monthly_periods": 47,
+        "quarterly_complete_periods": 15,
+        "note": "Archive ends 2026-12-10; ledger stops 2026-11-30. Monthly 47/48 periods; quarterly 15 full quarters + partial Q4. Not full 16 quarters/48 months."
+      },
+      "v6_validation": {
+        "v6_quarterly_high": {
+          "codex_branch": {
+            "annual": 0.271912,
+            "sharpe": 1.5634,
+            "drawdown": -0.107334
+          },
+          "focused_replay": {
+            "annual": 0.27164413958497957,
+            "sharpe": 1.5606369797977524,
+            "drawdown": -0.10733244763848782
+          },
+          "delta": {
+            "annual": -0.0002678604150204156,
+            "sharpe": -0.0027630202022475014,
+            "drawdown": 1.5523615121831869e-06
+          }
+        },
+        "v6_quarterly_balanced": {
+          "codex_branch": {
+            "annual": 0.25252,
+            "sharpe": 1.492783,
+            "drawdown": -0.089577
+          },
+          "focused_replay": {
+            "annual": 0.2523182513116893,
+            "sharpe": 1.4906083852011613,
+            "drawdown": -0.08957427719335043
+          },
+          "delta": {
+            "annual": -0.00020174868831074333,
+            "sharpe": -0.0021746147988386255,
+            "drawdown": 2.7228066495771364e-06
+          }
+        }
+      },
+      "h20_high_annual": 0.24547458667907707,
+      "h20_balanced_annual": 0.22405280869197797,
+      "h10_high_annual": 0.2835199645445605,
+      "v6_quarterly_high_annual": 0.27164413958497957,
+      "v6_monthly_high_annual": 0.2895195785893998,
+      "best_ml_annual": 0.1815701158190295,
+      "conclusion": "Focused minute ledger: H20 high 24.55% vs v6 monthly high 28.95%; H20 balanced 22.41% vs 21.33%; H10 high 28.35% vs 28.95%; all ML/signal below same-frequency v6. Monthly 47/48, quarterly 15 full + partial Q4; partial evidence only; no P4 pass, no promotion."
     },
     "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false."
   },

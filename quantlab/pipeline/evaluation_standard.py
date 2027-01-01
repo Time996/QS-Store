@@ -44,6 +44,7 @@ SIGNAL_M_TRADES = REPORTS / "signal_enhance_monthly_trades.csv"
 HYBRID_JSON = REPORTS / "hybrid_enhance_study.json"
 HYBRID_TRADES = REPORTS / "hybrid_enhance_trades.csv"
 MINUTE_EVIDENCE = REPORTS / "minute_evidence_v1.json"
+MINUTE_FOCUS = REPORTS / "minute_focus_study.json"
 
 
 # ---------------------------------------------------------------------------
@@ -192,11 +193,12 @@ def build_rubric() -> dict:
                 "reason": "User constraint: evaluation/execution should not rely on quarterly/monthly close approximation; minute-level execution must be verified.",
                 "requirement": "Independent minute-level cash/position replay of the exact strategy: signal availability time, execution window (e.g. 10:06-10:15), limit-up/limit-down, suspension, T+1, lot size, minimum commission, participation and capacity.",
                 "applies_to": "all strategies equally; promotion-ready (A) requires P4. P4 does not change P1-P3 or any published number.",
-                "current_status": "No strategy has a full, merged, exact 16-quarter minute replay. Codex branch research/ml89-minute-review @60bd4ad1 provides a 946-day minute cash ledger for #89 frozen picks (v6 high/balanced + 8 ML): v6 high 27.19%/Sharpe 1.563/MDD -10.73%, v6 balanced 25.25%/1.493/-8.96%, all eight ML below same-profile v6. Because v6 quarterly picks/weights were unchanged by PR #98, this is partial P4 evidence for v6 quarterly high/balanced; but the ledger ends 2026-11-30 rather than 2026-12-31, the branch was unmerged when reviewed, repaired ML lists differ (only 6/128 targets match old #89 lists), and signal/hybrid are uncovered. P4 full-pass count stays 0.",
+                "current_status": "No strategy has a full, merged, exact 16-quarter/48-month minute replay. Codex branch research/ml89-minute-review @60bd4ad1 provides 946-day minute ledgers for #89 frozen picks (v6 high 27.19%/Sharpe 1.563/MDD -10.73%; v6 balanced 25.25%/1.493/-8.96%; all 8 old ML below v6). This round's focused replay extends exact minute cash ledgers to 42 strategies: v6 quarterly high 27.16% (reconciles to Codex 27.19%), v6 monthly high 28.95%, H10 high 28.35%, H20 high 24.55%, H20 balanced 22.41%, all ML and signal strategies below same-frequency v6. Monthly covers 47 full months, quarterly 15 full quarters + partial Q4 (to 2026-11-30). All 42 are partial evidence only; P4 full-pass count remains 0.",
                 "data_context": {
                     "external_minute_archive": "dwjoeikr/cn-ashare-1min pinned revision; ingest/store tooling in quantlab.intraday; ~29 GB input; not present in this local clone.",
                     "known_minute_evidence": "v5 fixed historical picks: 183 stocks, 174,492 stock-days, 10:06-10:15 execution windows, 21,529 child fills; not v6/hybrid.",
                     "codex_minute_branch": "research/ml89-minute-review @60bd4ad1 (no PR open when reviewed); report reports/crossmarket/ML_CASH.md; 946 days 2023-01-03..2026-11-30, 30 accounts, 33,247 child fills; snapshot reports/minute_evidence_v1.json. v6 high 27.19% / balanced 25.25%; all 8 ML below same-profile v6.",
+                    "focused_replay": "42 strategies (6 hybrid + 8 signal monthly + 24 repaired ML + 4 v6), 451 symbols, 990 dates, 174 remote archive shards, 5.34m valid minute rows; reports/minute_focus_study.json; v6 quarterly reconciliation annual high 27.164% vs 27.191%, balanced 25.232% vs 25.252%; 2x-cost and 1% participation stress for 18 primary/control strategies.",
                     "pr101_overnight_reference": "15 US stocks/ETFs aligned to A-share 10:00 clock; usable as overnight reference data, not A-share minute execution.",
                     "pr102_strict_returns": "explicit_halts_and_contiguous_returns_v1 rebuilds fullA returns; not applied to fullA_repair_v1 and not a minute dataset.",
                 },
@@ -668,18 +670,52 @@ def build_strategy_scorecard() -> dict:
 
     for rec in records.values():
         _apply_gates_and_rating(rec, records)
-    # Minute evidence: only a partial external snapshot exists for the v6
-    # quarterly lists; it is explicitly not counted as a P4 pass.
+    # Minute evidence: Codex's v6 snapshot + this round's focused replay for
+    # 42 strategies.  None of it is a full 16Q/48M P4 pass.
     minute = _read_json(MINUTE_EVIDENCE)
+    focus = _read_json(MINUTE_FOCUS)
     for rec in records.values():
         rec["minute_evidence_status"] = "none"
         rec["minute_evidence"] = None
     minute_models = {"v6_quarterly_high": "v6_high", "v6_quarterly_balanced": "v6_balanced"}
+    focus_std = {x["model"]: x for x in focus.get("results", []) if x.get("scenario") == "standard"}
+    focus_stress = {}
+    for x in focus.get("results", []):
+        if x.get("scenario") != "standard":
+            focus_stress.setdefault(x["model"], {})[x["scenario"]] = {
+                "annual": x.get("annual"), "sharpe": x.get("sharpe"), "drawdown": x.get("drawdown")}
+    if focus_std:
+        for key, m in focus_std.items():
+            rec = records.get(key)
+            if rec is None and key.startswith("signal_"):
+                rec = records.get("signal_monthly_" + key[len("signal_"):])
+            if rec is None:
+                continue
+            rec["minute_evidence_status"] = "partial"
+            rec["minute_evidence"] = {
+                "source": "focused_replay",
+                "protocol": focus.get("protocol"),
+                "window": "47 full months" if rec["frequency"] == "monthly" else "15 full quarters + partial Q4",
+                "ledger_end": focus.get("scope", {}).get("ledger_end"),
+                "annual": m.get("annual"), "sharpe": m.get("sharpe"), "drawdown": m.get("drawdown"),
+                "exposure": m.get("exposure"), "turnover": m.get("turnover"), "fees": m.get("fees"),
+                "parents": m.get("parents"), "fills": m.get("fills"), "complete": m.get("complete"),
+                "buy_ratio": m.get("buy_ratio"), "sell_ratio": m.get("sell_ratio"),
+                "blocked_buy": m.get("blocked_buy"), "blocked_sell": m.get("blocked_sell"),
+                "partial": m.get("partial"), "pending_days": m.get("pending_days"),
+                "min_cash": m.get("min_cash"), "without_2024": m.get("without_2024"),
+                "recent_2025": m.get("recent_2025"),
+                "stress": focus_stress.get(key, {}),
+                "v6_reconciliation": focus.get("validation", {}).get("v6_reconciliation", {}).get(key),
+                "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass.",
+            }
+            rec["execution"] = ("full-period result uses signal-day close approximation; focused minute cash ledger "
+                                "through 2026-11-30 is partial evidence (not full P4)")
     if minute.get("standard_results"):
         std = {x["model"]: x for x in minute["standard_results"]}
         for key, model in minute_models.items():
             rec = records.get(key)
-            if rec is not None and model in std:
+            if rec is not None and model in std and rec["minute_evidence_status"] == "none":
                 m = std[model]
                 rec["minute_evidence_status"] = "partial_external_branch"
                 rec["minute_evidence"] = {
@@ -747,10 +783,10 @@ def build_strategy_scorecard() -> dict:
             "family_counts": family_counts,
             "promotion_ready": _count(lambda r: r["promotion_ready"]),
             "minute_execution_verified": _count(lambda r: r["minute_execution_verified"]),
-            "minute_partial_evidence": _count(lambda r: r["minute_evidence_status"] == "partial_external_branch"),
+            "minute_partial_evidence": _count(lambda r: r["minute_evidence_status"] in ("partial", "partial_external_branch")),
             "minute_evidence_status_counts": {
                 k: sum(1 for r in rows if r["minute_evidence_status"] == k)
-                for k in ("none", "partial_external_branch", "verified")
+                for k in ("none", "partial", "partial_external_branch", "verified")
             },
             "a_rating": rating_counts["A"],
             "b_research_candidates": rating_counts["B"],
@@ -763,14 +799,18 @@ def build_strategy_scorecard() -> dict:
             "p4_pass": _count(lambda r: r["gates"]["P4_minute_execution"]),
         },
         "unified_table": rows,
-        "minute_evidence_source": minute.get("source") if minute else {},
+        "minute_evidence_source": {
+            "codex_branch": minute.get("source") if minute else {},
+            "focused_replay": focus.get("source") if focus else {},
+            "focused_validation": focus.get("validation") if focus else {},
+        },
         "flat_csv": str(OUT_CSV.name),
         "flat_columns": flat_cols,
         "caveats": [
-            "All metrics are retrospective and use daily-close approximated execution; no minute execution/capacity verification exists for these strategies.",
+            "All daily-close metrics are retrospective. 42 strategies now also have focused minute cash ledgers through 2026-11-30, but none has a full 16Q/48M P4 pass; signal-quarterly strategies remain without minute evidence.",
             "No 2027 OOS and no independent replication; conservative DSR is 0 for every strategy.",
             "P4 minute-execution addendum was requested on 2027-01-02 after the pre-registration; it only raises the promotion bar and changes no published number.",
-            "A Codex minute cash-ledger branch (research/ml89-minute-review @60bd4ad1) gives partial v6-quarterly evidence (946 days through 2026-11-30) but was unmerged/no PR when this scorecard ran; it is recorded as partial, not P4 pass. The full 16-quarter period and repaired ML/signal/hybrid lists are not minute-verified.",
+            "Codex branch research/ml89-minute-review @60bd4ad1 gives partial v6-quarterly evidence (946 days through 2026-11-30); this round's focused replay extends exact ledgers to 42 strategies (monthly 47/48, quarterly 15 full + partial Q4). Because the archive ends 2026-12-10, none covers the complete 16 quarters/48 months; all are partial, not P4 pass.",
             "v6 is B0 reference; it is not a promotion candidate. Signal-layer success (E2 incremental IC) does not make the signal portfolio a strong strategy.",
             "Quarterly signal results are historical context; the current constraint is no quarterly rebalancing.",
         ],
@@ -800,6 +840,7 @@ def main() -> int:
     whitelist = _read_json(REPORTS.parent / "data_lake" / "factors" / "factor_whitelist.json")
     registry = _read_json(REPORTS.parent / "data_lake" / "factors" / "FACTOR_REGISTRY.json")
     minute_evidence = _read_json(MINUTE_EVIDENCE)
+    minute_focus = _read_json(MINUTE_FOCUS)
     active = whitelist.get("active", []) if whitelist else []
     allowed = sum(1 for e in registry.get("factors", []) if e.get("allowed_in_new_research")) if registry else None
 
@@ -813,6 +854,8 @@ def main() -> int:
         "factor_scorecard": factor_sc,
         "strategy_scorecard": strategy_sc,
         "minute_evidence": minute_evidence,
+        "minute_focus": {k: minute_focus.get(k) for k in (
+            "schema", "generated_at", "protocol", "source", "coverage", "scope", "validation", "caveats")},
         "summary": {
             "factor_ratings": factor_sc["summary"]["ratings"],
             "factor_a_candidates": factor_sc["summary"]["a_candidates"],
@@ -823,13 +866,14 @@ def main() -> int:
             "registry_allowed_in_new_research": allowed,
             "minute_execution_verified_strategies": strategy_sc["summary"]["minute_execution_verified"],
             "minute_partial_evidence_strategies": strategy_sc["summary"]["minute_partial_evidence"],
+            "minute_focus_covered_strategies": strategy_sc["summary"]["minute_partial_evidence"],
             "oos_2027": "none (reserved)",
         },
         "caveats": [
             "Retrospective scoring only. 2023-2026 has been observed repeatedly; 2027 is reserved.",
             "The standard cannot manufacture OOS evidence; the correct current answer is no A-grade strategy and no promotion.",
             "Factor G0 is study-level; existing-32 truncation/PIT is inherited. Factor A candidates are not pairwise deduped and are not promotion-ready.",
-            "Minute-level execution is not verified for any scored strategy; P4 is an explicit addendum requested after pre-registration.",
+            "No strategy has a full 16-quarter/48-month P4 pass. 42 strategies have focused minute ledgers through 2026-11-30 (partial); signal-quarterly strategies remain without minute evidence.",
             "Data caveat: all numbers use fullA_repair_v1 (PR #98 minimal repair). PR #102 stricter explicit-halt/contiguous-return policy is not applied; PR #101 US overnight reference alignment is not used. Do not transfer these numbers to the stricter return policy.",
             "Do not interpret signal-layer IC or a B/B0 label as an investment recommendation.",
         ],
