@@ -23,6 +23,7 @@ def main() -> int:
     sub.add_parser("wealth", help="rebuild wealth/institutional dashboard and refresh A-layer data")
     sub.add_parser("factors", help="render canonical factor registry page reports/factors.html")
     sub.add_parser("v5viz", help="render composite enhancement v5 multi-cycle visualization page")
+    sub.add_parser("v6viz", help="render composite enhancement v6 concentration visualization page")
     sub.add_parser("audit", help="run static + truncated-recompute audit and update audit_status (not whitelist)")
     sub.add_parser("ic-audit", help="batch monthly IC + BH-FDR on fullA_v2 (research only; never whitelists)")
     sub.add_parser("factor-eval", help="canonical factor evaluation")
@@ -45,6 +46,7 @@ def main() -> int:
         from .factor_library import main as fl; fl()
         from .shorting_viz import main as sv; sv()
         from .v5_viz import main as v5v; v5v()
+        from .v6_viz import main as v6v; v6v()
         from ..wealth.dashboard import main as wd; wd(["--render-only"])
         from .navigation import normalize_reports, add_template_scripts
         print("normalized", len(normalize_reports()), "pages; templates", add_template_scripts()); return 0
@@ -54,6 +56,8 @@ def main() -> int:
         from .factor_library import main as f; return f()
     if a.cmd == "v5viz":
         from .v5_viz import main as f; return f()
+    if a.cmd == "v6viz":
+        from .v6_viz import main as f; return f()
     if a.cmd == "audit":
         from .audit import main as f; return f()
     if a.cmd == "ic-audit":
