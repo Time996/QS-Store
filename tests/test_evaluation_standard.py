@@ -153,7 +153,7 @@ class EvaluationStandardTests(unittest.TestCase):
             self.assertIn(key, self.registry)
         self.assertEqual(self.registry["evaluation_standard"]["promotion_ready_strategies"], 0)
         self.assertEqual(self.registry["evaluation_standard"]["minute_execution_verified_strategies"], 0)
-        self.assertEqual(self.registry["evaluation_standard"]["minute_partial_evidence_strategies"], 2)
+        self.assertEqual(self.registry["evaluation_standard"]["minute_partial_evidence_strategies"], 42)
         self.assertEqual(self.registry["evaluation_standard"]["whitelist_active"], [])
 
     def test_minute_evidence_is_partial_not_a_p4_pass(self) -> None:
@@ -177,22 +177,50 @@ class EvaluationStandardTests(unittest.TestCase):
         self.assertEqual(ev["p4_implication"]["full_p4_pass_count"], 0)
 
         rows = {r["key"]: r for r in self.d["strategy_scorecard"]["unified_table"]}
-        for key in ("v6_quarterly_high", "v6_quarterly_balanced"):
+        partial_keys = {k for k, r in rows.items() if r["minute_evidence_status"] == "partial"}
+        self.assertEqual(len(partial_keys), 42)
+        for key in ("v6_quarterly_high", "v6_quarterly_balanced", "hybrid_H20_high",
+                    "hybrid_H10_high", "signal_monthly_E2_family_res_high",
+                    "ml_v3_gbdt_high", "ml_v1_fusion_high"):
             rec = rows[key]
-            self.assertEqual(rec["minute_evidence_status"], "partial_external_branch")
+            self.assertEqual(rec["minute_evidence_status"], "partial")
             self.assertFalse(rec["minute_execution_verified"])
             self.assertFalse(rec["gates"]["P4_minute_execution"])
-            self.assertEqual(rec["minute_evidence"]["source_commit"], ev["source"]["commit"])
+            self.assertEqual(rec["minute_evidence"]["source"], "focused_replay")
             self.assertIn("not a P4 pass", rec["minute_evidence"]["note"])
+            self.assertIsNotNone(rec["minute_evidence"]["annual"])
+        self.assertAlmostEqual(rows["hybrid_H20_high"]["minute_evidence"]["annual"], 0.245475, places=5)
+        self.assertAlmostEqual(rows["hybrid_H10_high"]["minute_evidence"]["annual"], 0.283520, places=5)
+        self.assertAlmostEqual(rows["v6_quarterly_high"]["minute_evidence"]["annual"], 0.271644, places=5)
+        self.assertAlmostEqual(rows["signal_monthly_E2_family_res_high"]["minute_evidence"]["annual"], 0.081797, places=5)
         for key, rec in rows.items():
-            if key not in ("v6_quarterly_high", "v6_quarterly_balanced"):
+            if key not in partial_keys:
                 self.assertEqual(rec["minute_evidence_status"], "none", key)
+        for key in ("signal_quarterly_E2_family_res_high", "signal_quarterly_B0_raw_high"):
+            self.assertEqual(rows[key]["minute_evidence_status"], "none")
         ss = self.d["strategy_scorecard"]["summary"]
-        self.assertEqual(ss["minute_partial_evidence"], 2)
+        self.assertEqual(ss["minute_partial_evidence"], 42)
         self.assertEqual(ss["minute_execution_verified"], 0)
         self.assertEqual(ss["p4_pass"], 0)
         self.assertEqual(ss["minute_evidence_status_counts"],
-                         {"none": 48, "partial_external_branch": 2, "verified": 0})
+                         {"none": 8, "partial": 42, "partial_external_branch": 0, "verified": 0})
+        self.assertEqual(self.d["summary"]["minute_focus_covered_strategies"], 42)
+        mf = self.d["minute_focus"]
+        self.assertEqual(mf["coverage"]["symbols"], 451)
+        self.assertEqual(mf["coverage"]["dates"], 990)
+        self.assertEqual(mf["coverage"]["shards"], 174)
+        self.assertEqual(mf["scope"]["monthly_periods"], 47)
+        self.assertEqual(mf["scope"]["quarterly_complete_periods"], 15)
+        self.assertEqual(mf["scope"]["ledger_end"], "2026-11-30")
+        val = mf["validation"]["v6_reconciliation"]
+        self.assertEqual(set(val), {"v6_quarterly_high", "v6_quarterly_balanced"})
+        self.assertLess(abs(val["v6_quarterly_high"]["delta"]["annual"]), 0.001)
+        self.assertLess(abs(val["v6_quarterly_balanced"]["delta"]["annual"]), 0.001)
+        self.assertLess(abs(val["v6_quarterly_high"]["delta"]["sharpe"]), 0.01)
+        stress = rows["hybrid_H20_high"]["minute_evidence"]["stress"]
+        self.assertEqual(set(stress), {"double", "thin"})
+        self.assertGreater(stress["double"]["annual"], 0.0)
+        self.assertAlmostEqual(stress["double"]["annual"], 0.2275, places=3)
 
     def test_standard_does_not_rerun_or_mutate_history(self) -> None:
         # The standard reads published outputs only; scores must remain consistent with source summaries.

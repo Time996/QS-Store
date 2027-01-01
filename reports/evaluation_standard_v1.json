@@ -1,7 +1,7 @@
 {
   "schema": "evaluation_standard_v1",
   "version": "evaluation_standard_v1",
-  "generated_at": "2027-01-02T02:22:10+0800",
+  "generated_at": "2027-01-02T04:32:33+0800",
   "protocol": "docs/混合增强与统一评估标准_预注册.md",
   "scope": "Standard-setting + retrospective scoring; does not change historical conclusions.",
   "rubric": {
@@ -82,11 +82,12 @@
         "reason": "User constraint: evaluation/execution should not rely on quarterly/monthly close approximation; minute-level execution must be verified.",
         "requirement": "Independent minute-level cash/position replay of the exact strategy: signal availability time, execution window (e.g. 10:06-10:15), limit-up/limit-down, suspension, T+1, lot size, minimum commission, participation and capacity.",
         "applies_to": "all strategies equally; promotion-ready (A) requires P4. P4 does not change P1-P3 or any published number.",
-        "current_status": "No strategy has a full, merged, exact 16-quarter minute replay. Codex branch research/ml89-minute-review @60bd4ad1 provides a 946-day minute cash ledger for #89 frozen picks (v6 high/balanced + 8 ML): v6 high 27.19%/Sharpe 1.563/MDD -10.73%, v6 balanced 25.25%/1.493/-8.96%, all eight ML below same-profile v6. Because v6 quarterly picks/weights were unchanged by PR #98, this is partial P4 evidence for v6 quarterly high/balanced; but the ledger ends 2026-11-30 rather than 2026-12-31, the branch was unmerged when reviewed, repaired ML lists differ (only 6/128 targets match old #89 lists), and signal/hybrid are uncovered. P4 full-pass count stays 0.",
+        "current_status": "No strategy has a full, merged, exact 16-quarter/48-month minute replay. Codex branch research/ml89-minute-review @60bd4ad1 provides 946-day minute ledgers for #89 frozen picks (v6 high 27.19%/Sharpe 1.563/MDD -10.73%; v6 balanced 25.25%/1.493/-8.96%; all 8 old ML below v6). This round's focused replay extends exact minute cash ledgers to 42 strategies: v6 quarterly high 27.16% (reconciles to Codex 27.19%), v6 monthly high 28.95%, H10 high 28.35%, H20 high 24.55%, H20 balanced 22.41%, all ML and signal strategies below same-frequency v6. Monthly covers 47 full months, quarterly 15 full quarters + partial Q4 (to 2026-11-30). All 42 are partial evidence only; P4 full-pass count remains 0.",
         "data_context": {
           "external_minute_archive": "dwjoeikr/cn-ashare-1min pinned revision; ingest/store tooling in quantlab.intraday; ~29 GB input; not present in this local clone.",
           "known_minute_evidence": "v5 fixed historical picks: 183 stocks, 174,492 stock-days, 10:06-10:15 execution windows, 21,529 child fills; not v6/hybrid.",
           "codex_minute_branch": "research/ml89-minute-review @60bd4ad1 (no PR open when reviewed); report reports/crossmarket/ML_CASH.md; 946 days 2023-01-03..2026-11-30, 30 accounts, 33,247 child fills; snapshot reports/minute_evidence_v1.json. v6 high 27.19% / balanced 25.25%; all 8 ML below same-profile v6.",
+          "focused_replay": "42 strategies (6 hybrid + 8 signal monthly + 24 repaired ML + 4 v6), 451 symbols, 990 dates, 174 remote archive shards, 5.34m valid minute rows; reports/minute_focus_study.json; v6 quarterly reconciliation annual high 27.164% vs 27.191%, balanced 25.232% vs 25.252%; 2x-cost and 1% participation stress for 18 primary/control strategies.",
           "pr101_overnight_reference": "15 US stocks/ETFs aligned to A-share 10:00 clock; usable as overnight reference data, not A-share minute execution.",
           "pr102_strict_returns": "explicit_halts_and_contiguous_returns_v1 rebuilds fullA returns; not applied to fullA_repair_v1 and not a minute dataset."
         }
@@ -26350,10 +26351,11 @@
       },
       "promotion_ready": 0,
       "minute_execution_verified": 0,
-      "minute_partial_evidence": 2,
+      "minute_partial_evidence": 42,
       "minute_evidence_status_counts": {
-        "none": 48,
-        "partial_external_branch": 2,
+        "none": 8,
+        "partial": 42,
+        "partial_external_branch": 0,
         "verified": 0
       },
       "a_rating": 0,
@@ -26429,7 +26431,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "v6 repaired baseline; B0 reference, not a promotion candidate.",
         "relative_cagr_pp": null,
@@ -26465,8 +26467,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.21328379787881846,
+          "sharpe": 1.289937164815866,
+          "drawdown": -0.09835569313473425,
+          "exposure": 0.9936750198560276,
+          "turnover": 42.61590119894219,
+          "fees": 68490.10794298368,
+          "parents": 1884,
+          "fills": 2150,
+          "complete": 0.9846072186836518,
+          "buy_ratio": 0.9966470213226639,
+          "sell_ratio": 0.9813427003891909,
+          "blocked_buy": 1,
+          "blocked_sell": 16,
+          "partial": 12,
+          "pending_days": 16,
+          "min_cash": 3.622837957853335,
+          "without_2024": 0.1267544899909377,
+          "recent_2025": 0.1114838449981376,
+          "stress": {
+            "double": {
+              "annual": 0.1990999160090403,
+              "sharpe": 1.2104410659258025,
+              "drawdown": -0.10025279812609167
+            },
+            "thin": {
+              "annual": 0.21355524801037284,
+              "sharpe": 1.2950763521089719,
+              "drawdown": -0.09820804786278092
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "v6_monthly_high",
@@ -26530,7 +26569,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "v6 repaired baseline; B0 reference, not a promotion candidate.",
         "relative_cagr_pp": null,
@@ -26566,8 +26605,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.2895195785893998,
+          "sharpe": 1.6291789675467165,
+          "drawdown": -0.10368400334046945,
+          "exposure": 0.9948562951972078,
+          "turnover": 39.62562422968317,
+          "fees": 76660.56398813211,
+          "parents": 1815,
+          "fills": 2051,
+          "complete": 0.9785123966942149,
+          "buy_ratio": 0.9952831430387188,
+          "sell_ratio": 0.9827637868147279,
+          "blocked_buy": 2,
+          "blocked_sell": 16,
+          "partial": 21,
+          "pending_days": 16,
+          "min_cash": 15.26625953198527,
+          "without_2024": 0.18465463299619544,
+          "recent_2025": 0.16371469828289992,
+          "stress": {
+            "double": {
+              "annual": 0.27590740615469755,
+              "sharpe": 1.5600364313618524,
+              "drawdown": -0.1053790834942483
+            },
+            "thin": {
+              "annual": 0.2858495458761743,
+              "sharpe": 1.6169180024537004,
+              "drawdown": -0.10384661858707067
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "v6_quarterly_balanced",
@@ -26631,7 +26707,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "full-period result uses signal-day close approximation; partial minute cash ledger exists through 2026-11-30 (Codex branch, pending PR)",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "v6 repaired baseline; B0 reference, not a promotion candidate.",
         "relative_cagr_pp": null,
@@ -26667,25 +26743,60 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "partial_external_branch",
+        "minute_evidence_status": "partial",
         "minute_evidence": {
-          "source_branch": "research/ml89-minute-review",
-          "source_commit": "60bd4ad10ba7d61a3f7444f2398398fcf4a23394",
-          "pending_pr": true,
-          "model": "v6_balanced",
-          "period": [
-            "2023-01-03",
-            "2026-11-30"
-          ],
-          "days": 946,
-          "annual": 0.25252,
-          "sharpe": 1.492783,
-          "drawdown": -0.089577,
-          "fills": 861.0,
-          "total_child_fills": 33247,
-          "without_2024": 0.172915,
-          "calendar_annual": 0.24086,
-          "note": "Minute cash ledger through 2026-11-30 for the same v6 quarterly picks; not the full 16-quarter period; not a P4 pass."
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.2523182513116893,
+          "sharpe": 1.4906083852011613,
+          "drawdown": -0.08957427719335043,
+          "exposure": 0.994350658630231,
+          "turnover": 18.8192730883323,
+          "fees": 31400.498080461035,
+          "parents": 712,
+          "fills": 864,
+          "complete": 0.9929775280898876,
+          "buy_ratio": 0.9992767660677742,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 5,
+          "pending_days": 0,
+          "min_cash": 73.26610378362238,
+          "without_2024": 0.1726777458062729,
+          "recent_2025": 0.15246572006041959,
+          "stress": {
+            "double": {
+              "annual": 0.24622401418657214,
+              "sharpe": 1.4579684491822298,
+              "drawdown": -0.08972602955289732
+            },
+            "thin": {
+              "annual": 0.2482580869787987,
+              "sharpe": 1.4775799617809098,
+              "drawdown": -0.08780598885467161
+            }
+          },
+          "v6_reconciliation": {
+            "codex_branch": {
+              "annual": 0.25252,
+              "sharpe": 1.492783,
+              "drawdown": -0.089577
+            },
+            "focused_replay": {
+              "annual": 0.2523182513116893,
+              "sharpe": 1.4906083852011613,
+              "drawdown": -0.08957427719335043
+            },
+            "delta": {
+              "annual": -0.00020174868831074333,
+              "sharpe": -0.0021746147988386255,
+              "drawdown": 2.7228066495771364e-06
+            }
+          },
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
         }
       },
       {
@@ -26750,7 +26861,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "full-period result uses signal-day close approximation; partial minute cash ledger exists through 2026-11-30 (Codex branch, pending PR)",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "v6 repaired baseline; B0 reference, not a promotion candidate.",
         "relative_cagr_pp": null,
@@ -26786,25 +26897,60 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "partial_external_branch",
+        "minute_evidence_status": "partial",
         "minute_evidence": {
-          "source_branch": "research/ml89-minute-review",
-          "source_commit": "60bd4ad10ba7d61a3f7444f2398398fcf4a23394",
-          "pending_pr": true,
-          "model": "v6_high",
-          "period": [
-            "2023-01-03",
-            "2026-11-30"
-          ],
-          "days": 946,
-          "annual": 0.271912,
-          "sharpe": 1.5634,
-          "drawdown": -0.107334,
-          "fills": 789.0,
-          "total_child_fills": 33247,
-          "without_2024": 0.201881,
-          "calendar_annual": 0.259267,
-          "note": "Minute cash ledger through 2026-11-30 for the same v6 quarterly picks; not the full 16-quarter period; not a P4 pass."
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.27164413958497957,
+          "sharpe": 1.5606369797977524,
+          "drawdown": -0.10733244763848782,
+          "exposure": 0.9936511749966196,
+          "turnover": 16.705885435658537,
+          "fees": 29514.77233962533,
+          "parents": 671,
+          "fills": 793,
+          "complete": 0.9970193740685543,
+          "buy_ratio": 0.9995304092129835,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 2,
+          "pending_days": 0,
+          "min_cash": 133.55861511624317,
+          "without_2024": 0.2015675895871372,
+          "recent_2025": 0.19799375647486225,
+          "stress": {
+            "double": {
+              "annual": 0.26591681374040044,
+              "sharpe": 1.530852367378429,
+              "drawdown": -0.1074369356425281
+            },
+            "thin": {
+              "annual": 0.266053241796254,
+              "sharpe": 1.5390189568127854,
+              "drawdown": -0.10747509094083973
+            }
+          },
+          "v6_reconciliation": {
+            "codex_branch": {
+              "annual": 0.271912,
+              "sharpe": 1.5634,
+              "drawdown": -0.107334
+            },
+            "focused_replay": {
+              "annual": 0.27164413958497957,
+              "sharpe": 1.5606369797977524,
+              "drawdown": -0.10733244763848782
+            },
+            "delta": {
+              "annual": -0.0002678604150204156,
+              "sharpe": -0.0027630202022475014,
+              "drawdown": 1.5523615121831869e-06
+            }
+          },
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
         }
       },
       {
@@ -26869,7 +27015,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -13.0,
@@ -26907,8 +27053,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.127033237633565,
+          "sharpe": 0.7717813245837104,
+          "drawdown": -0.19199113240986432,
+          "exposure": 0.9794526985741222,
+          "turnover": 21.597506770372114,
+          "fees": 27956.052645281958,
+          "parents": 759,
+          "fills": 864,
+          "complete": 0.994729907773386,
+          "buy_ratio": 0.9978982130020954,
+          "sell_ratio": 0.9938261971047575,
+          "blocked_buy": 1,
+          "blocked_sell": 2,
+          "partial": 1,
+          "pending_days": 2,
+          "min_cash": 100.35304141529014,
+          "without_2024": 0.027334210947115613,
+          "recent_2025": 0.06338389363756734,
+          "stress": {
+            "double": {
+              "annual": 0.12088161346393345,
+              "sharpe": 0.7354379075601215,
+              "drawdown": -0.19379693753238625
+            },
+            "thin": {
+              "annual": 0.12665738338840793,
+              "sharpe": 0.776222534667518,
+              "drawdown": -0.18502467332041217
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v1_gbdt_balanced",
@@ -26972,7 +27155,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -14.05,
@@ -27010,8 +27193,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.09606226756148306,
+          "sharpe": 0.6038399444976622,
+          "drawdown": -0.2190120252789458,
+          "exposure": 0.9528048184847658,
+          "turnover": 21.255754455432992,
+          "fees": 24958.71265735077,
+          "parents": 774,
+          "fills": 876,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 82.47765830712058,
+          "without_2024": 0.031350146145187385,
+          "recent_2025": 0.08585195276242552,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v1_mlp_balanced",
@@ -27075,7 +27284,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -20.22,
@@ -27113,8 +27322,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.06972322721623914,
+          "sharpe": 0.41029593755025245,
+          "drawdown": -0.18841724663074066,
+          "exposure": 0.9486349910781509,
+          "turnover": 25.365097216993043,
+          "fees": 29112.138017064244,
+          "parents": 829,
+          "fills": 888,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 2184.9838796134354,
+          "without_2024": 0.00968642832732454,
+          "recent_2025": 0.07064611675433542,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v1_ridge_balanced",
@@ -27178,7 +27413,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -12.73,
@@ -27216,8 +27451,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.11722157986801651,
+          "sharpe": 0.7034779730450641,
+          "drawdown": -0.20825833438172037,
+          "exposure": 0.9850485532111561,
+          "turnover": 20.648986043356786,
+          "fees": 26453.410643807707,
+          "parents": 760,
+          "fills": 864,
+          "complete": 0.9947368421052631,
+          "buy_ratio": 0.9977833358904373,
+          "sell_ratio": 0.9938760405886665,
+          "blocked_buy": 1,
+          "blocked_sell": 2,
+          "partial": 1,
+          "pending_days": 2,
+          "min_cash": 65.74229812245176,
+          "without_2024": 0.03372357601987314,
+          "recent_2025": 0.05935372142913806,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_fusion_balanced",
@@ -27281,7 +27542,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -13.92,
@@ -27319,8 +27580,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.12334505714676025,
+          "sharpe": 0.7518441879674985,
+          "drawdown": -0.14589254357954962,
+          "exposure": 0.9722083727144903,
+          "turnover": 22.998688589700603,
+          "fees": 31006.654582946816,
+          "parents": 798,
+          "fills": 927,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 25.466565764053485,
+          "without_2024": 0.02926336546686812,
+          "recent_2025": 0.012829635057551933,
+          "stress": {
+            "double": {
+              "annual": 0.120419559673832,
+              "sharpe": 0.7385731543260193,
+              "drawdown": -0.14824587504717213
+            },
+            "thin": {
+              "annual": 0.12096070761755162,
+              "sharpe": 0.7405894797641418,
+              "drawdown": -0.14602867762360539
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_gbdt_balanced",
@@ -27384,7 +27682,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -14.5,
@@ -27422,8 +27720,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.11847855227103077,
+          "sharpe": 0.7442880343763005,
+          "drawdown": -0.16317960571414425,
+          "exposure": 0.9549538006527957,
+          "turnover": 22.85367232403267,
+          "fees": 28285.69311439108,
+          "parents": 798,
+          "fills": 918,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 94.1639971305267,
+          "without_2024": 0.027940731818728942,
+          "recent_2025": 0.0686637657751872,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_mlp_balanced",
@@ -27487,7 +27811,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -20.58,
@@ -27525,8 +27849,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.049955998475800234,
+          "sharpe": 0.3112439318832657,
+          "drawdown": -0.1742449742091826,
+          "exposure": 0.915161544661852,
+          "turnover": 25.26781227976751,
+          "fees": 28521.261180976056,
+          "parents": 822,
+          "fills": 896,
+          "complete": 0.9963503649635036,
+          "buy_ratio": 1.0,
+          "sell_ratio": 0.99391082505066,
+          "blocked_buy": 0,
+          "blocked_sell": 3,
+          "partial": 0,
+          "pending_days": 3,
+          "min_cash": 144.90378721459,
+          "without_2024": -0.024876703980819457,
+          "recent_2025": 0.0026859954820118216,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_ridge_balanced",
@@ -27590,7 +27940,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -16.19,
@@ -27628,8 +27978,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.09648795888402928,
+          "sharpe": 0.5738750650834944,
+          "drawdown": -0.1892465361335781,
+          "exposure": 0.965951299224983,
+          "turnover": 22.37030536575298,
+          "fees": 28741.180554956994,
+          "parents": 783,
+          "fills": 870,
+          "complete": 0.9948914431673053,
+          "buy_ratio": 0.9985535597066961,
+          "sell_ratio": 0.9948371128370697,
+          "blocked_buy": 1,
+          "blocked_sell": 2,
+          "partial": 1,
+          "pending_days": 2,
+          "min_cash": 205.61671122825283,
+          "without_2024": -0.004034148734068778,
+          "recent_2025": -0.00013930001939874178,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_fusion_balanced",
@@ -27693,7 +28069,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -11.8,
@@ -27731,8 +28107,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.12705445485615963,
+          "sharpe": 0.7612742200847554,
+          "drawdown": -0.18187470177543796,
+          "exposure": 0.9690369278919557,
+          "turnover": 23.336004873797258,
+          "fees": 29387.849651915367,
+          "parents": 792,
+          "fills": 893,
+          "complete": 0.9987373737373737,
+          "buy_ratio": 0.9983766991955558,
+          "sell_ratio": 1.0,
+          "blocked_buy": 1,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 190.6113955084329,
+          "without_2024": 0.05121136818579047,
+          "recent_2025": 0.06844925161951786,
+          "stress": {
+            "double": {
+              "annual": 0.12109430068107008,
+              "sharpe": 0.7265280962982918,
+              "drawdown": -0.1841928016058143
+            },
+            "thin": {
+              "annual": 0.12447313594100295,
+              "sharpe": 0.7478516585562317,
+              "drawdown": -0.1866920014389567
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_gbdt_balanced",
@@ -27796,7 +28209,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -3.15,
@@ -27834,8 +28247,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.1645207913027189,
+          "sharpe": 1.0263323009315823,
+          "drawdown": -0.13799368602191875,
+          "exposure": 0.9164173086891888,
+          "turnover": 21.767401096948987,
+          "fees": 26641.615684122116,
+          "parents": 781,
+          "fills": 867,
+          "complete": 0.998719590268886,
+          "buy_ratio": 0.9979649024227376,
+          "sell_ratio": 1.0,
+          "blocked_buy": 1,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 384.63821013432243,
+          "without_2024": 0.10118497590464111,
+          "recent_2025": 0.16381325268124672,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_mlp_balanced",
@@ -27899,7 +28338,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -15.81,
@@ -27937,8 +28376,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.07796423571799771,
+          "sharpe": 0.49523529577231173,
+          "drawdown": -0.18059797653241028,
+          "exposure": 0.917468776272114,
+          "turnover": 25.14224298325586,
+          "fees": 28352.60350857793,
+          "parents": 841,
+          "fills": 919,
+          "complete": 0.9964328180737217,
+          "buy_ratio": 0.9963403915145848,
+          "sell_ratio": 0.9955653196917309,
+          "blocked_buy": 2,
+          "blocked_sell": 1,
+          "partial": 0,
+          "pending_days": 1,
+          "min_cash": 41.03332756066902,
+          "without_2024": 0.06742726341740464,
+          "recent_2025": 0.10767834060736946,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_ridge_balanced",
@@ -28002,7 +28467,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -12.58,
@@ -28040,8 +28505,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.11942433420134702,
+          "sharpe": 0.6747967920898387,
+          "drawdown": -0.2227632425912277,
+          "exposure": 0.9696514981280231,
+          "turnover": 20.124941065240208,
+          "fees": 25005.84992907407,
+          "parents": 746,
+          "fills": 808,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 76.12540700829595,
+          "without_2024": 0.05175099727604797,
+          "recent_2025": 0.08487872970659241,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v1_fusion_high",
@@ -28105,7 +28596,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -10.03,
@@ -28143,8 +28634,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.17177064872922365,
+          "sharpe": 1.0146506144315202,
+          "drawdown": -0.1915342345622375,
+          "exposure": 0.982091999100225,
+          "turnover": 19.682788116293537,
+          "fees": 27320.702917586037,
+          "parents": 747,
+          "fills": 838,
+          "complete": 0.9959839357429718,
+          "buy_ratio": 0.9996794342201132,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 3,
+          "pending_days": 0,
+          "min_cash": 71.71170860633583,
+          "without_2024": 0.06676964079076543,
+          "recent_2025": 0.11644199095009052,
+          "stress": {
+            "double": {
+              "annual": 0.16572972334190794,
+              "sharpe": 0.9800271564583618,
+              "drawdown": -0.19448680464211843
+            },
+            "thin": {
+              "annual": 0.1710016889442345,
+              "sharpe": 1.0318628267931556,
+              "drawdown": -0.16748822339379066
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v1_gbdt_high",
@@ -28208,7 +28736,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -8.69,
@@ -28246,8 +28774,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.1770621523680438,
+          "sharpe": 1.0592348880912965,
+          "drawdown": -0.21952301300706822,
+          "exposure": 0.9669820154144514,
+          "turnover": 18.00780472327528,
+          "fees": 23425.530556988757,
+          "parents": 751,
+          "fills": 832,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 5.410358321125386,
+          "without_2024": 0.09981973174511415,
+          "recent_2025": 0.18879932003410294,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v1_mlp_high",
@@ -28311,7 +28865,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -18.68,
@@ -28349,8 +28903,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.10892455896705844,
+          "sharpe": 0.6461961133512306,
+          "drawdown": -0.19614796613054286,
+          "exposure": 0.947129647569714,
+          "turnover": 25.11735286876365,
+          "fees": 29738.48655391061,
+          "parents": 821,
+          "fills": 883,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 347.2706860661292,
+          "without_2024": 0.05203359138677633,
+          "recent_2025": 0.13504224982394764,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v1_ridge_high",
@@ -28414,7 +28994,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v1; data repaired; feature set differs by version.",
         "relative_cagr_pp": -10.71,
@@ -28452,8 +29032,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.15673568976107233,
+          "sharpe": 0.9296690258427659,
+          "drawdown": -0.20740574703974946,
+          "exposure": 0.9862332389018161,
+          "turnover": 19.251740641036413,
+          "fees": 26611.075104793807,
+          "parents": 730,
+          "fills": 811,
+          "complete": 0.9917808219178083,
+          "buy_ratio": 0.9986275874264368,
+          "sell_ratio": 0.9969281255922018,
+          "blocked_buy": 2,
+          "blocked_sell": 2,
+          "partial": 2,
+          "pending_days": 2,
+          "min_cash": 16.517261146584133,
+          "without_2024": 0.05635375574207838,
+          "recent_2025": 0.08841962299277978,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_fusion_high",
@@ -28517,7 +29123,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -11.11,
@@ -28555,8 +29161,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.1815701158190295,
+          "sharpe": 1.100387449694402,
+          "drawdown": -0.13382346684981627,
+          "exposure": 0.9730341508463556,
+          "turnover": 22.986516047089815,
+          "fees": 33753.424644674815,
+          "parents": 799,
+          "fills": 921,
+          "complete": 1.0,
+          "buy_ratio": 1.0,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 33.447670016346706,
+          "without_2024": 0.07741317536482649,
+          "recent_2025": 0.06843361557089435,
+          "stress": {
+            "double": {
+              "annual": 0.17432569862892677,
+              "sharpe": 1.056738755748679,
+              "drawdown": -0.13565105068678995
+            },
+            "thin": {
+              "annual": 0.17300609390356714,
+              "sharpe": 1.0642876631284233,
+              "drawdown": -0.1323089375894111
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_gbdt_high",
@@ -28620,7 +29263,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -9.1,
@@ -28658,8 +29301,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.17537126685965343,
+          "sharpe": 1.0509800214490042,
+          "drawdown": -0.1547175848151452,
+          "exposure": 0.9700155171336864,
+          "turnover": 20.598911319897624,
+          "fees": 26806.57854060625,
+          "parents": 780,
+          "fills": 878,
+          "complete": 0.9987179487179487,
+          "buy_ratio": 0.9997438922451292,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 1,
+          "pending_days": 0,
+          "min_cash": 409.4062082350756,
+          "without_2024": 0.09641590301795312,
+          "recent_2025": 0.1637511738652088,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_mlp_high",
@@ -28723,7 +29392,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -20.51,
@@ -28761,8 +29430,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.06348268835727255,
+          "sharpe": 0.4089859526191301,
+          "drawdown": -0.172905919643209,
+          "exposure": 0.9188805534890068,
+          "turnover": 25.34358542579393,
+          "fees": 28923.7801693205,
+          "parents": 819,
+          "fills": 892,
+          "complete": 0.9963369963369964,
+          "buy_ratio": 1.0,
+          "sell_ratio": 0.995026259232116,
+          "blocked_buy": 0,
+          "blocked_sell": 3,
+          "partial": 0,
+          "pending_days": 3,
+          "min_cash": 1474.9988664016564,
+          "without_2024": 0.007466904139007798,
+          "recent_2025": 0.03939142478797673,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v2_ridge_high",
@@ -28826,7 +29521,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v2; data repaired; feature set differs by version.",
         "relative_cagr_pp": -15.03,
@@ -28864,8 +29559,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.13301840188599434,
+          "sharpe": 0.7802637370181632,
+          "drawdown": -0.20964721455564284,
+          "exposure": 0.9649659089931775,
+          "turnover": 21.35317062320157,
+          "fees": 29175.545646556777,
+          "parents": 751,
+          "fills": 830,
+          "complete": 0.9946737683089214,
+          "buy_ratio": 0.998889426588963,
+          "sell_ratio": 0.9952026194243887,
+          "blocked_buy": 1,
+          "blocked_sell": 2,
+          "partial": 1,
+          "pending_days": 2,
+          "min_cash": 14.149055292022354,
+          "without_2024": 0.02147002967227889,
+          "recent_2025": 0.04291426119103305,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_fusion_high",
@@ -28929,7 +29650,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -10.21,
@@ -28967,8 +29688,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.15929756392819017,
+          "sharpe": 0.9516092928458321,
+          "drawdown": -0.18475309803905182,
+          "exposure": 0.968747704635743,
+          "turnover": 21.761797438663187,
+          "fees": 28848.994047500848,
+          "parents": 781,
+          "fills": 874,
+          "complete": 0.9974391805377721,
+          "buy_ratio": 0.9986732510169057,
+          "sell_ratio": 1.0,
+          "blocked_buy": 1,
+          "blocked_sell": 0,
+          "partial": 1,
+          "pending_days": 0,
+          "min_cash": 60.77148952568314,
+          "without_2024": 0.08465982681914402,
+          "recent_2025": 0.1122100219458205,
+          "stress": {
+            "double": {
+              "annual": 0.1513312775258966,
+              "sharpe": 0.906522338129492,
+              "drawdown": -0.18779833605767682
+            },
+            "thin": {
+              "annual": 0.15506190443944545,
+              "sharpe": 0.9317916883998822,
+              "drawdown": -0.1891626208007542
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_gbdt_high",
@@ -29032,7 +29790,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -6.31,
@@ -29070,8 +29828,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.17272085594001507,
+          "sharpe": 1.0566605604487158,
+          "drawdown": -0.14176290715269868,
+          "exposure": 0.9377784452889429,
+          "turnover": 20.879418653699,
+          "fees": 25863.58030713522,
+          "parents": 754,
+          "fills": 815,
+          "complete": 0.9986737400530504,
+          "buy_ratio": 0.9981439948018767,
+          "sell_ratio": 1.0,
+          "blocked_buy": 1,
+          "blocked_sell": 0,
+          "partial": 0,
+          "pending_days": 0,
+          "min_cash": 190.51306754032703,
+          "without_2024": 0.12675890081169008,
+          "recent_2025": 0.19381187278274659,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_mlp_high",
@@ -29135,7 +29919,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -16.67,
@@ -29173,8 +29957,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.0786510665553175,
+          "sharpe": 0.5041449510026962,
+          "drawdown": -0.17613472152587728,
+          "exposure": 0.9262690965669813,
+          "turnover": 24.688811564146416,
+          "fees": 27944.033333170257,
+          "parents": 828,
+          "fills": 897,
+          "complete": 0.9963768115942029,
+          "buy_ratio": 0.9965540980855693,
+          "sell_ratio": 0.9984711623539407,
+          "blocked_buy": 2,
+          "blocked_sell": 1,
+          "partial": 0,
+          "pending_days": 1,
+          "min_cash": 1140.8786069373573,
+          "without_2024": 0.06290831438620226,
+          "recent_2025": 0.10722650675468583,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "ml_v3_ridge_high",
@@ -29238,7 +30048,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "ML v3; data repaired; feature set differs by version.",
         "relative_cagr_pp": -11.84,
@@ -29276,8 +30086,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "15 full quarters + partial Q4",
+          "ledger_end": "2026-11-30",
+          "annual": 0.14729651239209995,
+          "sharpe": 0.8259693293270131,
+          "drawdown": -0.2308020639930417,
+          "exposure": 0.972306898454538,
+          "turnover": 20.136521153482118,
+          "fees": 26066.862774570072,
+          "parents": 738,
+          "fills": 803,
+          "complete": 0.9959349593495935,
+          "buy_ratio": 0.9993635501051037,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 3,
+          "pending_days": 0,
+          "min_cash": 11.927967051422456,
+          "without_2024": 0.08124450196356371,
+          "recent_2025": 0.12011723405261637,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_B0_raw_balanced",
@@ -29341,7 +30177,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -4.18,
@@ -29379,8 +30215,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.1612892829607151,
+          "sharpe": 0.8312678680484419,
+          "drawdown": -0.23328588933154992,
+          "exposure": 0.9091002963729703,
+          "turnover": 72.13672695486355,
+          "fees": 88079.56078588603,
+          "parents": 2424,
+          "fills": 2577,
+          "complete": 0.9971122112211221,
+          "buy_ratio": 0.9994673150084544,
+          "sell_ratio": 0.9980672106865911,
+          "blocked_buy": 1,
+          "blocked_sell": 6,
+          "partial": 0,
+          "pending_days": 6,
+          "min_cash": 625.7452010966717,
+          "without_2024": 0.13200554275508303,
+          "recent_2025": 0.23549728044265406,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_B0_res_balanced",
@@ -29444,7 +30306,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -14.98,
@@ -29482,8 +30344,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.0682582317386955,
+          "sharpe": 0.39617356867623194,
+          "drawdown": -0.2516480894775285,
+          "exposure": 0.9247808091610796,
+          "turnover": 76.59431013095003,
+          "fees": 95025.18228420286,
+          "parents": 2498,
+          "fills": 2660,
+          "complete": 0.9931945556445156,
+          "buy_ratio": 0.9990041057441484,
+          "sell_ratio": 0.9921906816725203,
+          "blocked_buy": 2,
+          "blocked_sell": 15,
+          "partial": 0,
+          "pending_days": 15,
+          "min_cash": 141.11195946261432,
+          "without_2024": 0.017132855022344247,
+          "recent_2025": 0.00894011697099667,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_E1_family_balanced",
@@ -29547,7 +30435,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -8.77,
@@ -29585,8 +30473,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.12413230486298632,
+          "sharpe": 0.629002913619575,
+          "drawdown": -0.3332974656739851,
+          "exposure": 0.9026394819909999,
+          "turnover": 69.71544517396782,
+          "fees": 85145.98995604637,
+          "parents": 2390,
+          "fills": 2514,
+          "complete": 0.9953974895397489,
+          "buy_ratio": 0.9994486526552138,
+          "sell_ratio": 0.9948099160811581,
+          "blocked_buy": 1,
+          "blocked_sell": 10,
+          "partial": 0,
+          "pending_days": 9,
+          "min_cash": 82.98911750476691,
+          "without_2024": 0.07609645568450915,
+          "recent_2025": 0.16232191837020565,
+          "stress": {
+            "double": {
+              "annual": 0.10272862263235094,
+              "sharpe": 0.5289857600226751,
+              "drawdown": -0.33065658524531927
+            },
+            "thin": {
+              "annual": 0.12404738194187637,
+              "sharpe": 0.6260053207321141,
+              "drawdown": -0.34097883431515996
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_E2_family_res_balanced",
@@ -29650,7 +30575,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -13.99,
@@ -29688,8 +30613,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.0938760898712534,
+          "sharpe": 0.5479750547425286,
+          "drawdown": -0.21259991944031986,
+          "exposure": 0.9071270801820686,
+          "turnover": 70.04753324515067,
+          "fees": 87603.97254467075,
+          "parents": 2386,
+          "fills": 2498,
+          "complete": 0.9949706621961442,
+          "buy_ratio": 0.9976840042576343,
+          "sell_ratio": 0.9937705769930024,
+          "blocked_buy": 3,
+          "blocked_sell": 9,
+          "partial": 0,
+          "pending_days": 9,
+          "min_cash": 6517.732575571672,
+          "without_2024": 0.030064704498241304,
+          "recent_2025": 0.07369625479598438,
+          "stress": {
+            "double": {
+              "annual": 0.07696691741359452,
+              "sharpe": 0.45492808302535676,
+              "drawdown": -0.20856800243393903
+            },
+            "thin": {
+              "annual": 0.09405692139295363,
+              "sharpe": 0.5497254900009456,
+              "drawdown": -0.21224143107938964
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_B0_raw_high",
@@ -29753,7 +30715,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -9.97,
@@ -29791,8 +30753,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.16364367701963567,
+          "sharpe": 0.8401595811361008,
+          "drawdown": -0.24253624482783165,
+          "exposure": 0.9208468008900884,
+          "turnover": 73.83602898574235,
+          "fees": 91724.55976513379,
+          "parents": 2425,
+          "fills": 2570,
+          "complete": 0.9975257731958763,
+          "buy_ratio": 1.0,
+          "sell_ratio": 0.9987604108196454,
+          "blocked_buy": 0,
+          "blocked_sell": 6,
+          "partial": 0,
+          "pending_days": 6,
+          "min_cash": 759.155518467378,
+          "without_2024": 0.13022947906670324,
+          "recent_2025": 0.22399026425897509,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_B0_res_high",
@@ -29856,7 +30844,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -19.47,
@@ -29894,8 +30882,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.07193023103854812,
+          "sharpe": 0.4157984872417654,
+          "drawdown": -0.26927705791550305,
+          "exposure": 0.9316362434573284,
+          "turnover": 78.18026229083901,
+          "fees": 99864.37693612975,
+          "parents": 2486,
+          "fills": 2641,
+          "complete": 0.9931617055510861,
+          "buy_ratio": 0.9992901988763552,
+          "sell_ratio": 0.9922862164782799,
+          "blocked_buy": 2,
+          "blocked_sell": 15,
+          "partial": 0,
+          "pending_days": 15,
+          "min_cash": 158.1539934827772,
+          "without_2024": 0.021948481501080388,
+          "recent_2025": 0.00071573096196532,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_E1_family_high",
@@ -29959,7 +30973,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -15.74,
@@ -29997,8 +31011,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.11708521141042705,
+          "sharpe": 0.5884471646336983,
+          "drawdown": -0.3487382638004627,
+          "exposure": 0.9168511483896343,
+          "turnover": 70.04882375546927,
+          "fees": 86761.26386691855,
+          "parents": 2382,
+          "fills": 2482,
+          "complete": 0.9953820319059614,
+          "buy_ratio": 0.9994576701478441,
+          "sell_ratio": 0.9959604877204066,
+          "blocked_buy": 1,
+          "blocked_sell": 10,
+          "partial": 0,
+          "pending_days": 9,
+          "min_cash": 1229.6761823501874,
+          "without_2024": 0.05616463712604248,
+          "recent_2025": 0.12378205299100709,
+          "stress": {
+            "double": {
+              "annual": 0.1007661639291797,
+              "sharpe": 0.5127382086314631,
+              "drawdown": -0.35028888978579276
+            },
+            "thin": {
+              "annual": 0.11870291963278112,
+              "sharpe": 0.5961781212399956,
+              "drawdown": -0.34956851389871446
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_monthly_E2_family_res_high",
@@ -30062,7 +31113,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Monthly signal rebalance; only frequency changed.",
         "relative_cagr_pp": -19.47,
@@ -30100,8 +31151,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.08179658665855682,
+          "sharpe": 0.4771327491111992,
+          "drawdown": -0.2082785677470922,
+          "exposure": 0.9146083502123326,
+          "turnover": 70.58773470200435,
+          "fees": 86621.30388664192,
+          "parents": 2382,
+          "fills": 2473,
+          "complete": 0.9949622166246851,
+          "buy_ratio": 0.9979437391098557,
+          "sell_ratio": 0.9946682333029545,
+          "blocked_buy": 3,
+          "blocked_sell": 9,
+          "partial": 0,
+          "pending_days": 9,
+          "min_cash": 1625.4425110751436,
+          "without_2024": 0.01462639374390438,
+          "recent_2025": 0.06662211982344617,
+          "stress": {
+            "double": {
+              "annual": 0.06831107906432976,
+              "sharpe": 0.3984338919052859,
+              "drawdown": -0.208433447982721
+            },
+            "thin": {
+              "annual": 0.07757651375262875,
+              "sharpe": 0.4529265341956037,
+              "drawdown": -0.2200086496899435
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "signal_quarterly_B0_raw_balanced",
@@ -30989,7 +32077,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Hybrid w=0.1; primary w=0.20; sensitivity w=0.10/0.30.",
         "relative_cagr_pp": 1.12,
@@ -31027,8 +32115,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.22501794145289877,
+          "sharpe": 1.3569351376965586,
+          "drawdown": -0.10355328811421993,
+          "exposure": 0.9936112783302111,
+          "turnover": 48.698688228918314,
+          "fees": 78409.32038949193,
+          "parents": 1971,
+          "fills": 2289,
+          "complete": 0.9969558599695586,
+          "buy_ratio": 0.9992588106520155,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 6,
+          "pending_days": 0,
+          "min_cash": 82.05414563394152,
+          "without_2024": 0.13070264103733045,
+          "recent_2025": 0.10562002606357054,
+          "stress": {
+            "double": {
+              "annual": 0.2092318389520642,
+              "sharpe": 1.2672740903164024,
+              "drawdown": -0.1061694637605669
+            },
+            "thin": {
+              "annual": 0.2221177928988074,
+              "sharpe": 1.3432192698526442,
+              "drawdown": -0.10355479513061872
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "hybrid_H20_balanced",
@@ -31092,7 +32217,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Hybrid w=0.2; primary w=0.20; sensitivity w=0.10/0.30.",
         "relative_cagr_pp": 1.08,
@@ -31130,8 +32255,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.22405280869197797,
+          "sharpe": 1.3537442691145667,
+          "drawdown": -0.10765169875755365,
+          "exposure": 0.9923265833463673,
+          "turnover": 54.81772445964306,
+          "fees": 86444.6968444698,
+          "parents": 2108,
+          "fills": 2457,
+          "complete": 0.9966793168880456,
+          "buy_ratio": 0.9995256732347656,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 7,
+          "pending_days": 0,
+          "min_cash": 26.69426722571734,
+          "without_2024": 0.13432096851350084,
+          "recent_2025": 0.12410311378533401,
+          "stress": {
+            "double": {
+              "annual": 0.20599622183478328,
+              "sharpe": 1.2531175655980404,
+              "drawdown": -0.11209829336416377
+            },
+            "thin": {
+              "annual": 0.22148477963464575,
+              "sharpe": 1.3421131779140645,
+              "drawdown": -0.10817709761149208
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "hybrid_H30_balanced",
@@ -31195,7 +32357,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Hybrid w=0.3; primary w=0.20; sensitivity w=0.10/0.30.",
         "relative_cagr_pp": -0.77,
@@ -31233,8 +32395,34 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.20390130887987645,
+          "sharpe": 1.2520927889765419,
+          "drawdown": -0.10477537888326582,
+          "exposure": 0.9861791730527993,
+          "turnover": 57.503871456124635,
+          "fees": 85926.5255130303,
+          "parents": 2166,
+          "fills": 2466,
+          "complete": 0.9990766389658357,
+          "buy_ratio": 0.9998086661442795,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 2,
+          "pending_days": 0,
+          "min_cash": 3.250794354309619,
+          "without_2024": 0.12040509617336889,
+          "recent_2025": 0.12149226390998222,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "hybrid_H10_high",
@@ -31298,7 +32486,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Hybrid w=0.1; primary w=0.20; sensitivity w=0.10/0.30.",
         "relative_cagr_pp": -0.02,
@@ -31336,8 +32524,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.2835199645445605,
+          "sharpe": 1.6269403106514044,
+          "drawdown": -0.09664271379164646,
+          "exposure": 0.994233781716921,
+          "turnover": 48.65836408450873,
+          "fees": 86598.60107412093,
+          "parents": 1945,
+          "fills": 2236,
+          "complete": 0.9933161953727506,
+          "buy_ratio": 0.998234929657881,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 13,
+          "pending_days": 0,
+          "min_cash": 11.446874774031357,
+          "without_2024": 0.1809442037457167,
+          "recent_2025": 0.182078086694557,
+          "stress": {
+            "double": {
+              "annual": 0.26677078387370345,
+              "sharpe": 1.5392042103341539,
+              "drawdown": -0.09838790311393786
+            },
+            "thin": {
+              "annual": 0.28093850076881344,
+              "sharpe": 1.6190628885188245,
+              "drawdown": -0.096513240020346
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "hybrid_H20_high",
@@ -31401,7 +32626,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Hybrid w=0.2; primary w=0.20; sensitivity w=0.10/0.30.",
         "relative_cagr_pp": -2.84,
@@ -31439,8 +32664,45 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.24547458667907707,
+          "sharpe": 1.4471606553835532,
+          "drawdown": -0.11022175938306,
+          "exposure": 0.9924396615581266,
+          "turnover": 53.40928493451289,
+          "fees": 86956.78169022177,
+          "parents": 2066,
+          "fills": 2379,
+          "complete": 0.9966118102613747,
+          "buy_ratio": 0.9990557078204004,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 7,
+          "pending_days": 0,
+          "min_cash": 11.581822974642137,
+          "without_2024": 0.14987345858491477,
+          "recent_2025": 0.16112806149843187,
+          "stress": {
+            "double": {
+              "annual": 0.22749353139034878,
+              "sharpe": 1.3481632061294004,
+              "drawdown": -0.11392678911797371
+            },
+            "thin": {
+              "annual": 0.24319405409732298,
+              "sharpe": 1.4385845707512124,
+              "drawdown": -0.10969422930161665
+            }
+          },
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       },
       {
         "key": "hybrid_H30_high",
@@ -31504,7 +32766,7 @@
         "oos_2027": "not_available_pending",
         "independent_replication": false,
         "minute_execution_verified": false,
-        "execution": "signal-day close (daily) approximation; no minute execution/capacity replay",
+        "execution": "full-period result uses signal-day close approximation; focused minute cash ledger through 2026-11-30 is partial evidence (not full P4)",
         "data_panel": "fullA_repair_v1",
         "extra_note": "Hybrid w=0.3; primary w=0.20; sensitivity w=0.10/0.30.",
         "relative_cagr_pp": -3.46,
@@ -31542,20 +32804,92 @@
           "P3: independent replication",
           "P4: minute execution/capacity verification"
         ],
-        "minute_evidence_status": "none",
-        "minute_evidence": null
+        "minute_evidence_status": "partial",
+        "minute_evidence": {
+          "source": "focused_replay",
+          "protocol": "docs/分钟级执行回放_预注册.md",
+          "window": "47 full months",
+          "ledger_end": "2026-11-30",
+          "annual": 0.23304334828924955,
+          "sharpe": 1.393756463275537,
+          "drawdown": -0.09916039996248249,
+          "exposure": 0.988554233356869,
+          "turnover": 57.52465643515376,
+          "fees": 89641.46898470356,
+          "parents": 2135,
+          "fills": 2421,
+          "complete": 0.9981264637002342,
+          "buy_ratio": 0.99985399052101,
+          "sell_ratio": 1.0,
+          "blocked_buy": 0,
+          "blocked_sell": 0,
+          "partial": 4,
+          "pending_days": 0,
+          "min_cash": 10.861480609455612,
+          "without_2024": 0.14794410623285978,
+          "recent_2025": 0.16297712583429716,
+          "stress": {},
+          "v6_reconciliation": null,
+          "note": "Focused minute cash ledger through 2026-11-30: monthly 47/48 or quarterly 15 full quarters + partial Q4. Not full 16Q/48M; not a P4 pass."
+        }
       }
     ],
     "minute_evidence_source": {
-      "repository": "Time996/QS-Store",
-      "branch": "research/ml89-minute-review",
-      "commit": "60bd4ad10ba7d61a3f7444f2398398fcf4a23394",
-      "report": "reports/crossmarket/ML_CASH.md",
-      "plan": "reports/crossmarket/ML_CASH_PLAN.md",
-      "results_csv": "reports/crossmarket/ml_cash_results.csv",
-      "url": "https://github.com/Time996/QS-Store/tree/60bd4ad10ba7d61a3f7444f2398398fcf4a23394/reports/crossmarket",
-      "pending_pr": true,
-      "note": "Snapshot of Codex's minute cash-ledger branch, read before any PR was opened/merged. This file is derived aggregate evidence only; raw minute data, per-fill tape and holdings are not included. Superseded by reports/crossmarket/ml_cash_results.csv if/when the branch is merged."
+      "codex_branch": {
+        "repository": "Time996/QS-Store",
+        "branch": "research/ml89-minute-review",
+        "commit": "60bd4ad10ba7d61a3f7444f2398398fcf4a23394",
+        "report": "reports/crossmarket/ML_CASH.md",
+        "plan": "reports/crossmarket/ML_CASH_PLAN.md",
+        "results_csv": "reports/crossmarket/ml_cash_results.csv",
+        "url": "https://github.com/Time996/QS-Store/tree/60bd4ad10ba7d61a3f7444f2398398fcf4a23394/reports/crossmarket",
+        "pending_pr": true,
+        "note": "Snapshot of Codex's minute cash-ledger branch, read before any PR was opened/merged. This file is derived aggregate evidence only; raw minute data, per-fill tape and holdings are not included. Superseded by reports/crossmarket/ml_cash_results.csv if/when the branch is merged."
+      },
+      "focused_replay": {
+        "dataset": "dwjoeikr/cn-ashare-1min",
+        "revision": "872912736ee7ff2925d3cb4dc382838877505d9f",
+        "mirror": "https://hf-mirror.com"
+      },
+      "focused_validation": {
+        "v6_reconciliation": {
+          "v6_quarterly_high": {
+            "codex_branch": {
+              "annual": 0.271912,
+              "sharpe": 1.5634,
+              "drawdown": -0.107334
+            },
+            "focused_replay": {
+              "annual": 0.27164413958497957,
+              "sharpe": 1.5606369797977524,
+              "drawdown": -0.10733244763848782
+            },
+            "delta": {
+              "annual": -0.0002678604150204156,
+              "sharpe": -0.0027630202022475014,
+              "drawdown": 1.5523615121831869e-06
+            }
+          },
+          "v6_quarterly_balanced": {
+            "codex_branch": {
+              "annual": 0.25252,
+              "sharpe": 1.492783,
+              "drawdown": -0.089577
+            },
+            "focused_replay": {
+              "annual": 0.2523182513116893,
+              "sharpe": 1.4906083852011613,
+              "drawdown": -0.08957427719335043
+            },
+            "delta": {
+              "annual": -0.00020174868831074333,
+              "sharpe": -0.0021746147988386255,
+              "drawdown": 2.7228066495771364e-06
+            }
+          }
+        },
+        "note": "Focused replay reproduces Codex's v6 quarterly high/balanced minute results to within ~0.03pp annual / ~0.003 Sharpe; the small gap is consistent with the focused market/factor reconstruction and minute-window validation. Do not claim bit-identical data."
+      }
     },
     "flat_csv": "evaluation_standard_v1_strategies.csv",
     "flat_columns": [
@@ -31595,10 +32929,10 @@
       "oos_2027"
     ],
     "caveats": [
-      "All metrics are retrospective and use daily-close approximated execution; no minute execution/capacity verification exists for these strategies.",
+      "All daily-close metrics are retrospective. 42 strategies now also have focused minute cash ledgers through 2026-11-30, but none has a full 16Q/48M P4 pass; signal-quarterly strategies remain without minute evidence.",
       "No 2027 OOS and no independent replication; conservative DSR is 0 for every strategy.",
       "P4 minute-execution addendum was requested on 2027-01-02 after the pre-registration; it only raises the promotion bar and changes no published number.",
-      "A Codex minute cash-ledger branch (research/ml89-minute-review @60bd4ad1) gives partial v6-quarterly evidence (946 days through 2026-11-30) but was unmerged/no PR when this scorecard ran; it is recorded as partial, not P4 pass. The full 16-quarter period and repaired ML/signal/hybrid lists are not minute-verified.",
+      "Codex branch research/ml89-minute-review @60bd4ad1 gives partial v6-quarterly evidence (946 days through 2026-11-30); this round's focused replay extends exact ledgers to 42 strategies (monthly 47/48, quarterly 15 full + partial Q4). Because the archive ends 2026-12-10, none covers the complete 16 quarters/48 months; all are partial, not P4 pass.",
       "v6 is B0 reference; it is not a promotion candidate. Signal-layer success (E2 incremental IC) does not make the signal portfolio a strong strategy.",
       "Quarterly signal results are historical context; the current constraint is no quarterly rebalancing."
     ]
@@ -32498,6 +33832,87 @@
       "Raw minute data, per-fill tape and holdings are not included here; only aggregate results derived from the Codex branch."
     ]
   },
+  "minute_focus": {
+    "schema": "minute_focus_study_v1",
+    "generated_at": "2027-01-02T04:31:07+0800",
+    "protocol": "docs/分钟级执行回放_预注册.md",
+    "source": {
+      "dataset": "dwjoeikr/cn-ashare-1min",
+      "revision": "872912736ee7ff2925d3cb4dc382838877505d9f",
+      "mirror": "https://hf-mirror.com"
+    },
+    "coverage": {
+      "symbols": 451,
+      "dates": 990,
+      "first": "2022-11-01",
+      "last": "2026-11-30",
+      "minute_rows_valid": 5340538,
+      "minute_rows_filtered": 5347944,
+      "stock_days_p610": 445078,
+      "stock_days_p600": 445206,
+      "shards": 174,
+      "history_shards": 166,
+      "recent_shards": 8,
+      "duplicate_rows_overwritten": 0
+    },
+    "scope": {
+      "first": "2022-12-30",
+      "last": "2026-11-30",
+      "ledger_end": "2026-11-30",
+      "monthly_models": 16,
+      "quarterly_models": 26,
+      "monthly_periods": 47,
+      "quarterly_complete_periods": 15,
+      "note": "Archive ends 2026-12-10; ledger stops 2026-11-30. Monthly 47/48 periods; quarterly 15 full quarters + partial Q4. Not full 16 quarters/48 months."
+    },
+    "validation": {
+      "v6_reconciliation": {
+        "v6_quarterly_high": {
+          "codex_branch": {
+            "annual": 0.271912,
+            "sharpe": 1.5634,
+            "drawdown": -0.107334
+          },
+          "focused_replay": {
+            "annual": 0.27164413958497957,
+            "sharpe": 1.5606369797977524,
+            "drawdown": -0.10733244763848782
+          },
+          "delta": {
+            "annual": -0.0002678604150204156,
+            "sharpe": -0.0027630202022475014,
+            "drawdown": 1.5523615121831869e-06
+          }
+        },
+        "v6_quarterly_balanced": {
+          "codex_branch": {
+            "annual": 0.25252,
+            "sharpe": 1.492783,
+            "drawdown": -0.089577
+          },
+          "focused_replay": {
+            "annual": 0.2523182513116893,
+            "sharpe": 1.4906083852011613,
+            "drawdown": -0.08957427719335043
+          },
+          "delta": {
+            "annual": -0.00020174868831074333,
+            "sharpe": -0.0021746147988386255,
+            "drawdown": 2.7228066495771364e-06
+          }
+        }
+      },
+      "note": "Focused replay reproduces Codex's v6 quarterly high/balanced minute results to within ~0.03pp annual / ~0.003 Sharpe; the small gap is consistent with the focused market/factor reconstruction and minute-window validation. Do not claim bit-identical data."
+    },
+    "caveats": [
+      "Archive only through 2026-12-10; ledger stops 2026-11-30. Monthly is 47 full months, quarterly is 15 full quarters + partial Q4; not full 16 quarters/48 months.",
+      "Focused market cache is rebuilt from local daily bars with factor derived from preclose; it is not the original back_factor cache and ignores repair shards because repair symbols do not overlap the 452 targets.",
+      "Minute tape extracts 10:00, 10:06-10:15 and 10:30 for target names only; validation follows the existing window code (OHLC/share/flag checks). No full-market minute store is rebuilt.",
+      "No promotion, no P4 full pass. Current evidence is partial execution validation; 2027 OOS and independent replication remain absent.",
+      "Focused replay must not be read as full 16-quarter/48-month P4 verification: monthly 47/48, quarterly 15 full + partial Q4.",
+      "P4 full-pass count is 0; all covered strategies are partial evidence only, no rating change."
+    ]
+  },
   "summary": {
     "factor_ratings": {
       "S": 0,
@@ -32519,16 +33934,17 @@
     "whitelist_active": [],
     "registry_allowed_in_new_research": 0,
     "minute_execution_verified_strategies": 0,
-    "minute_partial_evidence_strategies": 2,
+    "minute_partial_evidence_strategies": 42,
+    "minute_focus_covered_strategies": 42,
     "oos_2027": "none (reserved)"
   },
   "caveats": [
     "Retrospective scoring only. 2023-2026 has been observed repeatedly; 2027 is reserved.",
     "The standard cannot manufacture OOS evidence; the correct current answer is no A-grade strategy and no promotion.",
     "Factor G0 is study-level; existing-32 truncation/PIT is inherited. Factor A candidates are not pairwise deduped and are not promotion-ready.",
-    "Minute-level execution is not verified for any scored strategy; P4 is an explicit addendum requested after pre-registration.",
+    "No strategy has a full 16-quarter/48-month P4 pass. 42 strategies have focused minute ledgers through 2026-11-30 (partial); signal-quarterly strategies remain without minute evidence.",
     "Data caveat: all numbers use fullA_repair_v1 (PR #98 minimal repair). PR #102 stricter explicit-halt/contiguous-return policy is not applied; PR #101 US overnight reference alignment is not used. Do not transfer these numbers to the stricter return policy.",
     "Do not interpret signal-layer IC or a B/B0 label as an investment recommendation."
   ],
-  "elapsed_seconds": 5.7
+  "elapsed_seconds": 12.0
 }
