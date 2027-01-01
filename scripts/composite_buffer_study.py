@@ -192,7 +192,8 @@ def cap_partial(retained_w, entrant_weights, g, max_stock, max_ind, max_count):
 
 def simulate(review="quarterly", B=60, reset="quarter", weight_mode="partial", profile="high",
              label="", enforce_caps=False, max_ind_cap=True, hold_n=HOLD_N, verbose=False,
-             ret_mode="fwd1", replace="buffer", quarter_weight_reset=False, refresh="daily"):
+             ret_mode="fwd1", replace="buffer", quarter_weight_reset=False, refresh="daily",
+             blend=1.0):
     """Review frequency + replacement rule + weight rule.
 
     replace: 'buffer' keeps held names with rank <= B at non-reset reviews;
@@ -264,13 +265,27 @@ def simulate(review="quarterly", B=60, reset="quarter", weight_mode="partial", p
                     if c not in target:
                         target.append(c)
 
-        full_weight = (not old_w) or weight_mode == "target" or is_full or (quarter_weight_reset and is_q)
+        full_weight = (not old_w) or weight_mode == "target" or (
+            weight_mode != "blend" and (is_full or (quarter_weight_reset and is_q)))
         if full_weight:
             if target == target_picks:
                 new_w = dict(target_w)
             else:
                 w = cap_weight(g.reindex(target), max_stock, max_ind)
                 new_w = dict(zip(target, w))
+        elif weight_mode == "blend":
+            if target == target_picks:
+                tgt_w = dict(target_w)
+            else:
+                w = cap_weight(g.reindex(target), max_stock, max_ind)
+                tgt_w = dict(zip(target, w))
+            keys = set(old_w) | set(tgt_w)
+            new_w = {c: (1.0 - float(blend)) * float(old_w.get(c, 0.0)) + float(blend) * float(tgt_w.get(c, 0.0))
+                     for c in keys}
+            new_w = {c: v for c, v in new_w.items() if v > 1e-12 or c == "__cash__"}
+            tot = sum(new_w.values())
+            if tot > 0:
+                new_w = {c: v / tot for c, v in new_w.items()}
         else:
             old_names = [c for c in old_w if c != "__cash__"]
             retained = [c for c in old_names if c in set(target)]
@@ -373,7 +388,7 @@ def simulate(review="quarterly", B=60, reset="quarter", weight_mode="partial", p
     m2 = _metrics(r, ppy, cost_mult=2.0)
     boot = _block_bootstrap_p((r.net - r.hs300).to_numpy(), block=4 if review == "weekly" else max(1, len(r) // 4))
     out = {"label": label, "review": review, "B": B, "reset": reset, "weight_mode": weight_mode,
-           "replace": replace, "quarter_weight_reset": bool(quarter_weight_reset),
+           "replace": replace, "quarter_weight_reset": bool(quarter_weight_reset), "blend": float(blend),
            "profile": profile, "rows": len(r), "cagr": m.get("cagr"), "total": m.get("total"),
            "sharpe": m.get("sharpe"), "mdd": m.get("mdd"), "ex_hs": m.get("excess_hs_mean"),
            "t_hs": m.get("excess_hs_t"), "turnover": m.get("avg_turnover"), "cost": m.get("total_cost"),
@@ -390,6 +405,163 @@ def simulate(review="quarterly", B=60, reset="quarter", weight_mode="partial", p
     out["sub_2025_26"] = round(float((1 + r[r.year.astype(int) >= 2025].net).prod() - 1), 4)
     RESULTS.append(out)
     return out, r
+
+
+_QUARTER_TARGET_CACHE: dict[str, dict[str, dict[str, float]]] = {}
+
+
+def _quarterly_targets(profile: str) -> dict[str, dict[str, float]]:
+    """Quarterly top-N target weights for the execution-transition engine."""
+    if profile in _QUARTER_TARGET_CACHE:
+        return _QUARTER_TARGET_CACHE[profile]
+    cfg = PROFILES[profile]
+    out: dict[str, dict[str, float]] = {}
+    for sig, _end in build_grid("quarterly"):
+        selected, _fd = factor_set(sig)
+        g = signal_frame(sig)
+        _pool, picks = _score_and_select(
+            g, sig, selected, universe_top=UNIVERSE, hold_n=HOLD_N,
+            universe_col="float_mcap", neutralize_industry=False, apply_caps=True,
+            max_stock_weight=cfg["max_stock"], max_industry_weight=cfg["max_ind"])
+        out[sig] = {str(c): float(w) for c, w in zip(picks["code"], picks["weight"])}
+    _QUARTER_TARGET_CACHE[profile] = out
+    return out
+
+
+def simulate_execution_transition(profile="high", duration=1, delay=0, label=""):
+    """Daily execution of a quarterly target: trade 1/duration of the gap each day.
+
+    The target is fixed at the quarterly signal.  After `delay` trading days
+    without trading, weights are interpolated linearly from the first execution
+    day's close to the target over `duration` trading days.  Returns are daily
+    fwd_1 total returns; costs are charged on every daily trade.
+    """
+    targets = _quarterly_targets(profile)
+    dates = [d for d in all_dates if d >= "2022-12-30"]
+    if dates[-1] != FINAL:
+        dates = dates + [FINAL]
+    base_daily = base_idx.reindex(dates).ffill().fillna(1.0)
+    w: dict[str, float] = {}
+    pending = None
+    rows = []
+    first_sig = dates[0]
+    for i, d in enumerate(dates[:-1]):
+        nxt = dates[i + 1]
+        turnover, cost = 0.0, 0.0
+        if d in targets:
+            if d == first_sig:
+                target = dict(targets[d])
+                turnover, cost = _turnover_cost(w, target)
+                w = target
+                pending = None
+            else:
+                pending = {"target": dict(targets[d]), "start": None, "j": 0,
+                           "N": max(1, int(duration)), "delay_left": max(0, int(delay))}
+        if pending is not None:
+            if pending["delay_left"] > 0:
+                pending["delay_left"] -= 1
+            else:
+                if pending["start"] is None:
+                    pending["start"] = dict(w)
+                j = pending["j"] + 1
+                p0, p1 = pending["start"], pending["target"]
+                keys = set(p0) | set(p1)
+                sched = {c: p0.get(c, 0.0) + (j / pending["N"]) * (p1.get(c, 0.0) - p0.get(c, 0.0)) for c in keys}
+                sched = {c: v for c, v in sched.items() if v > 1e-12}
+                tot = sum(sched.values())
+                if tot > 0:
+                    sched = {c: v / tot for c, v in sched.items()}
+                turnover, cost = _turnover_cost(w, sched)
+                w = sched
+                pending["j"] = j
+                if j >= pending["N"]:
+                    pending = None
+        # daily total return from close of d to close of nxt
+        r = {}
+        miss = 0
+        for c in w:
+            if c in base_daily.columns and np.isfinite(base_daily.at[d, c]) and np.isfinite(base_daily.at[nxt, c]) and base_daily.at[d, c] > 0:
+                r[c] = float(base_daily.at[nxt, c] / base_daily.at[d, c] - 1.0)
+            else:
+                r[c] = 0.0
+                miss += 1
+        gross = float(sum(w[c] * r[c] for c in w))
+        net = (1.0 + gross) * (1.0 - cost) - 1.0
+        rows.append({"date": d, "end": nxt, "gross": gross, "net": net, "turnover": turnover, "cost": cost,
+                     "n": len(w), "missing": miss})
+        w = {c: w[c] * (1.0 + r[c]) / (1.0 + gross) for c in w} if (1.0 + gross) > 0 else dict(w)
+    r = pd.DataFrame(rows)
+    years = (pd.Timestamp(r["end"].iloc[-1]) - pd.Timestamp(r["date"].iloc[0])).days / 365.25
+    nav = (1.0 + r["net"]).cumprod()
+    total = float(nav.iloc[-1] - 1.0)
+    cagr = float(nav.iloc[-1] ** (1.0 / years) - 1.0) if years > 0 else np.nan
+    vol = float(r["net"].std(ddof=1) * np.sqrt(252.0)) if len(r) > 1 else np.nan
+    sharpe = float(r["net"].mean() * 252.0 / vol) if vol and vol > 0 else None
+    mdd = float((nav / np.maximum.accumulate(nav) - 1.0).min())
+    year = r["end"].str[:4]
+    hs_start = float(hs.loc[dates[0]]) if dates[0] in hs.index else np.nan
+    hs_end = float(hs.loc[dates[-1]]) if dates[-1] in hs.index else np.nan
+    out = {
+        "label": label, "profile": profile, "duration": int(duration), "delay": int(delay),
+        "rows": len(r), "cagr": round(cagr, 4), "total": round(total, 4), "vol": round(vol, 4) if np.isfinite(vol) else None,
+        "sharpe": round(sharpe, 2) if sharpe is not None else None, "mdd": round(mdd, 4),
+        "turnover_total": round(float(r["turnover"].sum()), 3), "total_cost": round(float(r["cost"].sum()), 4),
+        "avg_daily_turnover": round(float(r["turnover"].mean()), 5), "missing": int(r["missing"].sum()),
+        "hs300_total": round(float(hs_end / hs_start - 1.0), 4) if np.isfinite(hs_start) and np.isfinite(hs_end) else None,
+        "yearly": {str(k): round(float((1.0 + g["net"]).prod() - 1.0), 4) for k, g in r.groupby(year)},
+    }
+    print(json.dumps(out, ensure_ascii=False), flush=True)
+    return out
+
+
+def run_transition():
+    execution = []
+    print("## execution transition (quarterly target, daily partial trading)", flush=True)
+    for duration, delay in [(1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (10, 0), (20, 0), (40, 0),
+                            (10, 5), (10, 20), (20, 10), (20, 20)]:
+        execution.append(simulate_execution_transition(
+            profile="high", duration=duration, delay=delay, label=f"exec_N{duration}_D{delay}"))
+    for duration, delay in [(1, 0), (20, 0)]:
+        execution.append(simulate_execution_transition(
+            profile="balanced", duration=duration, delay=delay, label=f"exec_bal_N{duration}_D{delay}"))
+
+    fractional = []
+    print("## fractional review (blend toward target)", flush=True)
+    specs = [
+        ("weekly_full", dict(review="weekly", B=30, replace="full"), [0.25, 0.5, 0.75, 1.0]),
+        ("weekly_B45", dict(review="weekly", B=45, replace="buffer"), [0.25, 0.5, 0.75, 1.0]),
+        ("monthly_B60", dict(review="monthly", B=60, replace="buffer"), [0.25, 0.5, 0.75, 1.0]),
+        ("quarterly_B35", dict(review="quarterly", B=35, replace="buffer"), [0.25, 0.5, 0.75, 1.0]),
+    ]
+    for name, kw, alphas in specs:
+        for alpha in alphas:
+            out, r = simulate(weight_mode="blend", blend=alpha, reset="none", profile="high",
+                              label=f"{name}_a{alpha}", **kw)
+            if out is None:
+                continue
+            row = dict(out)
+            y = row.get("yearly", {})
+            row["sub_2023_24"] = round((1 + y.get("2023", 0.0)) * (1 + y.get("2024", 0.0)) - 1, 4)
+            row["sub_2025_26"] = round((1 + y.get("2025", 0.0)) * (1 + y.get("2026", 0.0)) - 1, 4)
+            fractional.append(row)
+
+    payload = {
+        "schema": "composite_enhance_transition_v1",
+        "generated_at": str(pd.Timestamp.now(tz="Asia/Shanghai")),
+        "source": "research-only transition / partial-rebalance study; v6 factor sets and construction caps",
+        "caveats": [
+            "Exact total returns: quarterly/daily execution uses daily fwd_1 compounded from signal-day close; review blends use exact interval total returns.",
+            "Execution transition: first signal builds target instantly for every duration; subsequent quarterly targets are traded linearly over `duration` trading days after `delay` trading days. Costs are charged on every daily trade.",
+            "Fractional review: each review moves `alpha` of the way from current drifted weights to target weights; alpha=1 is the target-weight baseline.",
+            "No clean OOS; many duration/delay/alpha combinations were inspected on 2023-2026. Results are research sensitivities, not validated strategies.",
+            "Daily-transition drawdown is a daily NAV MDD; review-blend drawdown is review-frequency NAV-point MDD. Not directly comparable.",
+        ],
+        "execution_transition": execution,
+        "fractional_review": fractional,
+    }
+    out_path = ROOT / "reports" / "composite_enhance_transition.json"
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("saved", out_path, "execution", len(execution), "fractional", len(fractional), flush=True)
 
 
 def validate():
@@ -486,6 +658,8 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "validate"
     if mode == "validate":
         validate()
+    elif mode == "transition":
+        run_transition()
     else:
         hold_b = HOLD_N
         run_batch()
