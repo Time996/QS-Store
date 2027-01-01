@@ -23,7 +23,7 @@ def verify_stack() -> dict:
         checks["original_backtest_importable"] = f"FAIL: {e}"
     checks["no_backtest_package_shadow"] = not (ROOT / "quantlab" / "backtest").exists()
     for mod in ("quantlab.core.run", "quantlab.standard.registry", "quantlab.standard.factor_eval", "quantlab.standard.inventory",
-                "quantlab.standard.v5_viz", "quantlab.standard.v6_viz"):
+                "quantlab.standard.v5_viz", "quantlab.standard.v6_viz", "quantlab.standard.rebalance_viz"):
         try:
             __import__(mod); checks[f"import:{mod}"] = True
         except Exception as e:
