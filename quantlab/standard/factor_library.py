@@ -29,6 +29,7 @@ def render() -> str:
     wl = _load("../data_lake/factors/factor_whitelist.json") or {}
     dq = _load("data_quality_gate.json") or {}
     audit = _load("factor_audit_v1.json") or {}
+    ext = _load("factor_library_ext_v1.json") or {}
     ic_audit = _load("factor_ic_audit_v1.json") or {}
     final_sel = _load("factor_final_selection_v1.json") or {}
     composite = _load("factor_composite_v1.json") or {}
@@ -77,7 +78,8 @@ def render() -> str:
 .two{display:grid;grid-template-columns:1fr 1fr;gap:15px}@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><div class="wrap">
 <div class="hero"><div><div class="kicker">FACTOR REGISTRY · STANDARD LIBRARY</div><h1>因子库 · 标准注册表</h1><div class="sub">唯一权威来源：fullA_v2 · <b>{{ reg.factor_count }} 条候选</b> · 白名单为空 · 旧 219 因子库已标 legacy</div></div><div class="small"><a href="standard.html">← 标准研究台</a> · <a href="library.html">旧219因子库（legacy）</a></div></div>
-<div class="banner"><b>候选项数量升级 ≠ 因子有效：</b>917 条中仅部分有实现；<b>白名单为空（active=0）</b>，不能选股。Alpha183 因全样本前视 <b>banned</b>；109 用户因子待逐个截断重算审计；Qlib Alpha158/Alpha360、WorldQuant Alpha101、GTJA Alpha191 等开源因子待移植/审计。数据已切 <b>fullA_v2</b>（TTM修复）；旧 v2/v3 结果作废。表中 IC 为 v1 全样本参考，TTM 字段已标“—（v1失效）”；不能当 OOS。</div>
+<div class="banner"><b>候选项数量升级 ≠ 因子有效：</b>{{ reg.factor_count }} 条中仅部分有实现；<b>白名单为空（active=0）</b>，不能选股。Alpha183 因全样本前视 <b>banned</b>；109 用户因子待逐个截断重算审计；Qlib Alpha158 已完成全 A 月度审计但仍是候选（见下方扩展），Alpha360、WorldQuant Alpha101、GTJA Alpha191 等仍待移植/审计。数据已切 <b>fullA_v2</b>（TTM修复）；旧 v2/v3 结果作废。表中 IC 为 v1 全样本参考，TTM 字段已标“—（v1失效）”；不能当 OOS。</div>
+{% if ext %}<div class="banner" style="border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05);color:#a7f3d0"><b>全A因子库扩展（{{ ext.generated_at }}）：</b>Alpha158 <b>{{ ext.n_alpha158 }}</b> 项 + 公告时点 <b>{{ ext.n_announcement }}</b> 项已在 fullA 月度面板完成覆盖率/IC/BH-FDR/相关性/增量审计；研究候选 <b>{{ ext.candidate_count }}</b> 个（<b>仍不是白名单</b>）；Q158 条目已写回 fullA 证据，公告因子作为新候选登记。详见 <a href="../docs/因子库增强_Alpha158与公告时点.md">因子库增强报告</a> · <a href="factor_library_ext_v1.json">JSON</a> · <a href="factor_library_ext_ic.csv">IC明细</a>。</div>{% endif %}
 {% if audit.get('user_truncation') %}<div class="banner" style="border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05);color:#a7f3d0"><b>审计进度（{{ audit.generated_at }}）：</b>用户因子截断重算抽样（{{ (audit.user_truncation.codes or [])|join(' / ') }}；{{ (audit.user_truncation.cutoffs or [])|join('、') }}）：<b>{{ audit.user_truncation.passed|length }} / {{ audit.user_truncation.tested }} 通过</b>，warned={{ audit.user_truncation.warned|join(', ') }}；<b>仍不是白名单</b>——还需全量截断/PIT/多重检验/walk-forward。源码静态扫描：Alpha158/101/classic 的 shift(-5) 是标签，需人工确认；user Alpha183 全样本 cumsum fail。</div>{% endif %}
 {% if ic_audit %}<div class="banner" style="border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.05);color:#bfdbfe"><b>IC/多重检验审计（{{ ic_audit.period }}）：</b>测试 <b>{{ ic_audit.n_factors }}</b>（自建{{ ic_audit.self_factors }}+用户{{ ic_audit.user_factors }}）；BH-FDR通过 <b>{{ ic_audit.fdr_pass_count }}</b>；stage2统计候选 <b>{{ ic_audit.stage2_candidate_count }}</b>；<b>仍不是白名单</b>（全样本、非OOS、相关性未去重、无walk-forward）。</div>{% endif %}
 <div class="kpis">
@@ -88,6 +90,13 @@ def render() -> str:
 <div class="kpi"><div class="k">旧库未审计</div><div class="v">{{ status_counts.legacy_unverified or 0 }}</div><div class="s">baseline 23个仅作参照</div></div>
 <div class="kpi"><div class="k">计划导入</div><div class="v">{{ status_counts.planned_import or 0 }}</div><div class="s">Alpha360/Alpha101/Alpha191待移植</div></div>
 </div>
+{% if ext %}<div class="card"><h2>0.5 · 全 A 因子库扩展：Alpha158 × 公告时点 <span class="tag">fullA monthly · 2020–2026-11</span></h2>
+<div class="small" style="margin-bottom:8px">158 项 Alpha158 + 6 项公告时点；全 A 月度审计 {{ ext.n_features }} 项，候选 <b>{{ ext.candidate_count }}</b> 项（预注册规则：覆盖≥80%、|IC|≥0.01、BH q≤0.10、两子期同号；<b>研究候选，不是白名单</b>）。Alpha158 与公告时点均通过截断/PIT 抽样核验；公告时点 <b>0/6</b> 候选。控制既有 32 因子后候选增量 IC 均值约 −0.0016，IC 数量不等于独立 alpha。Q158 条目已写回 fullA 证据，新增 6 条 ann_*；注册表 923 条、白名单仍为空。</div>
+<div class="two"><div><table><tr><th>子族</th><th class="num">因子数</th><th class="num">候选</th><th class="num">平均覆盖</th><th class="num">平均|IC|</th></tr>
+{% for sf,v in ext.subfamily_summary.items() %}<tr><td><b>{{sf}}</b></td><td class="num">{{v.factors}}</td><td class="num"><b>{{v.candidates}}</b></td><td class="num">{{ '%.1f'|format(v.coverage_mean*100) }}%</td><td class="num">{{ '%.4f'|format(v.abs_ic_mean) }}</td></tr>{% endfor %}</table></div>
+<div><div class="small" style="font-weight:700;margin-bottom:4px">全 A 月度 IC 最高的若干项（描述性）</div><table><tr><th>因子</th><th class="num">IC</th><th class="num">t</th><th class="num">q</th><th class="num">增量IC</th></tr>
+{% for r in ext.top_abs_ic[:8] %}<tr><td>{{r.factor}}</td><td class="num">{{ '%+.4f'|format(r.mean_ic_full) }}</td><td class="num">{{ '%.2f'|format(r.t_full) }}</td><td class="num">{{ '%.4f'|format(r.q_full) }}</td><td class="num">{{ '%+.4f'|format(r.incremental_ic_full) }}</td></tr>{% endfor %}</table>
+<div class="small" style="margin-top:5px">详见 <a href="../docs/因子库增强_Alpha158与公告时点.md">因子库增强报告</a> · <a href="factor_library_ext_v1.json">审计 JSON</a> · <a href="factor_library_ext_ic.csv">IC明细</a> · <a href="../docs/横截面机器学习选股研究_v2_宽信息集.md">ML v2 报告</a>。</div></div></div></div>{% endif %}
 <div class="card"><h2>0 · 开源候选来源（数量 ≠ 有效） <span class="tag">open-source expansion</span></h2>
 <div class="small" style="margin-bottom:8px">参考 Qlib Alpha158 / Qlib Alpha360、WorldQuant Alpha101（Kakushadze 2016）、国泰君安 Alpha191、文献经典 16、旧平台内置；已实现但未审计标 <b>pending_audit</b>，未实现标 <b>planned_import</b>。**只有 whitelist 中的因子可用于新研究，当前为空。**</div>
 <table><tr><th>来源</th><th class="num">候选数</th><th>状态</th></tr>{% for src,n in source_counts.items() %}<tr><td>{{src}}</td><td class="num">{{n}}</td><td class="mut">{{ '已实现待审计' if 'planned' not in src else '计划/未实现' }}{% if 'alpha360' in src %} · Qlib 60d×6字段{% endif %}</td></tr>{% endfor %}</table></div>
@@ -134,7 +143,7 @@ def render() -> str:
 const q=document.getElementById('fq'), st=document.getElementById('fstatus'), sc=document.getElementById('fsource'), rows=[...document.querySelectorAll('#ftable tbody tr')], cnt=document.getElementById('fcount');
 function apply(){const v=(q.value||'').toLowerCase(),s=st.value,c=sc.value;let n=0;rows.forEach(r=>{const ok=(!v||r.dataset.search.includes(v))&&(!s||r.dataset.status===s)&&(!c||r.dataset.source===c);r.style.display=ok?'':'none';if(ok)n++;});cnt.textContent=n+' / '+rows.length+' 条';}
 q.addEventListener('input',apply);st.addEventListener('change',apply);sc.addEventListener('change',apply);apply();
-</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ic_audit=ic_audit, final_sel=final_sel, composite=composite, v4=v4, v5=v5, v6=v6, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
+</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ext=ext, ic_audit=ic_audit, final_sel=final_sel, composite=composite, v4=v4, v5=v5, v6=v6, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
     out = REPORTS / "factors.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "library"); return str(out)
 
 
