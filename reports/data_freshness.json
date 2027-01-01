@@ -1,8 +1,8 @@
 {
   "schema": "data_freshness_v1",
-  "generated_at": "2027-01-01T04:32:49+08:00",
+  "generated_at": "2027-01-02T02:17:12+08:00",
   "expected_date": "2026-12-31",
-  "expected_source": "argument",
+  "expected_source": "stored",
   "local": {
     "legacy_prices": "2026-12-31",
     "legacy_index": "2026-12-31",

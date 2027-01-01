@@ -34,6 +34,9 @@ def render() -> str:
     repair_audit = _load("all_factor_audit_repair_v1.json") or {}
     repair_v6 = _load("fullA_repair_v6.json") or {}
     sig_enh = _load("signal_enhance_study.json") or {}
+    sig_monthly = _load("signal_enhance_monthly_study.json") or {}
+    hybrid = _load("hybrid_enhance_study.json") or {}
+    eval_std = _load("evaluation_standard_v1.json") or {}
     ic_audit = _load("factor_ic_audit_v1.json") or {}
     final_sel = _load("factor_final_selection_v1.json") or {}
     composite = _load("factor_composite_v1.json") or {}
@@ -42,6 +45,28 @@ def render() -> str:
     v6 = _load("composite_enhance_v6.json") or {}
     fe = _load("factor_eval_example.json") or []
     fe2 = _load("factor_eval_ttmfix_example.json") or []
+    mh = {}
+    try:
+        if sig_monthly and hybrid and eval_std:
+            ss, hs, es = sig_monthly["strategies"], hybrid["strategies"], eval_std["summary"]
+            mh = {
+                "e2_high": f"{ss['E2_family_res_high']['all']['cagr']*100:.2f}%",
+                "e2_bal": f"{ss['E2_family_res_balanced']['all']['cagr']*100:.2f}%",
+                "e2_win": f"{ss['E2_family_res_high']['win_stats']['win_rate']*100:.1f}%",
+                "v6_high": f"{ss['v6_high']['all']['cagr']*100:.2f}%",
+                "h10_high": f"{hs['H10_high']['all']['cagr']*100:.2f}%",
+                "h10_bal": f"{hs['H10_balanced']['all']['cagr']*100:.2f}%",
+                "h20_high": f"{hs['H20_high']['all']['cagr']*100:.2f}%",
+                "h20_bal": f"{hs['H20_balanced']['all']['cagr']*100:.2f}%",
+                "v6_bal": f"{hs['v6_balanced']['all']['cagr']*100:.2f}%",
+                "factor_a": es["factor_ratings"]["A"],
+                "strategy_a": es["strategy_ratings"]["A"],
+                "strategy_b": es["strategy_ratings"]["B"],
+                "strategy_b0": es["strategy_ratings"]["B0"],
+                "minute": es.get("minute_execution_verified_strategies"),
+            }
+    except (KeyError, TypeError, ValueError):
+        mh = {}
     factors = reg.get("factors", [])
     status_counts = reg.get("status_counts", {})
     source_counts = reg.get("source_counts", {})
@@ -87,6 +112,7 @@ def render() -> str:
 {% if allaudit %}<div class="banner" style="border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.06);color:#fecdd3"><b>数据质量警示 · fullA_v2 复权缺陷：</b>fullA_v2 把缺失的 <code>pctChg</code>（停牌/无成交日，{{ allaudit.data_quality.null_pctchg_daily_rows }} 行、{{ allaudit.data_quality.null_pctchg_codes }} 只）当作 −100% 复权，导致 <code>ret_1..ret_250</code> 在之后最多 250 个交易日被污染。审计样本 351,223 条 eligible 行中，<code>ret_250 &lt; −50%</code> 有 {{ allaudit.data_quality.audit_sample_affected.ret_250_below_minus_50pct_rows }} 行（{{ allaudit.data_quality.audit_sample_affected.affected_codes_ret_250 }} 只），<code>ret_20</code> 有 {{ allaudit.data_quality.audit_sample_affected.ret_20_below_minus_50pct_rows }} 行。<b>本轮未改既有 fullA_v2/v6；新因子与派生 6 已用缺失收益=0修正；既有 6 个 ret_* 因子仍带缺陷并在审计中标记。</b>详见 <a href="all_factor_audit_v1.json">审计 JSON data_quality</a>。</div>{% endif %}
 {% if repair_v6 %}<div class="banner" style="border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05);color:#a7f3d0"><b>复权修复敏感性重跑（2027-01-02）：</b>已构建 <code>fullA_repair_v1</code>（仅替换 ret_* 与 fwd_*；38 个非替换列哈希一致；fwd_1&lt;−50% eligible 月末由 123→0）。修复后 691 审计候选 <b>{{ repair_audit.candidate_count }}</b>（原 613）；v6 季度高 <b>{{ '%.2f'|format(repair_v6.variants.quarterly_high.all.cagr*100) }}%</b>（原 24.82%）、balanced <b>{{ '%.2f'|format(repair_v6.variants.quarterly_balanced.all.cagr*100) }}%</b>（原 22.97%），选股未变、2023Q2 复权错误修正；修复后 ML v1/v2/v3 仍全部低于 v6。详见 <a href="../docs/fullA复权修复与基线重跑.md">修复报告</a> · <a href="fullA_repair_v6.json">v6 修复 JSON</a> · <a href="all_factor_audit_repair_v1.json">修复审计 JSON</a>。已发布 fullA_v2 结果保留作历史对照。</div>{% endif %}
 {% if sig_enh %}<div class="banner" style="border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.05);color:#bfdbfe"><b>信号增强（2027-01-02）：</b>隔夜跳空/日内反转/量价三族聚合 + 4 个新平滑信号 + 正交化 E2 的增量 IC <b>{{ '%.4f'|format(sig_enh.signal_stats.E2_family_res.incremental_ic) }}</b>（原始等权 {{ '%.4f'|format(sig_enh.signal_stats.B0_raw.incremental_ic) }}、仅正交 {{ '%.4f'|format(sig_enh.signal_stats.B0_res.incremental_ic) }}、族聚合未正交 {{ '%.4f'|format(sig_enh.signal_stats.E1_family.incremental_ic) }}）；信号层预注册主端点通过。但纯信号组合仍远输 v6：E2 high <b>{{ '%.2f'|format(sig_enh.portfolio.strategies.E2_family_res_high.all.cagr*100) }}%</b> vs v6 high 25.07%。不晋升、不改 v6；详见 <a href="../docs/信号增强_隔夜跳空与日内反转量价.md">信号增强报告</a> · <a href="signal_enhance_study.json">JSON</a>。</div>{% endif %}
+{% if mh %}<div class="banner" style="border-color:rgba(251,191,36,.38);background:rgba(251,191,36,.06);color:#fde68a"><b>月度调仓、混合增强与统一评估标准（2027-01-02）：</b>按不能季度调仓，E2 月度 high <b>{{ mh.e2_high }}</b>（月度胜率 {{ mh.e2_win }}）、balanced {{ mh.e2_bal }}，仍低于 v6 月度 {{ mh.v6_high }}；混合 H20 high <b>{{ mh.h20_high }}</b>（−2.84pp）、H20 balanced {{ mh.h20_bal }}（+1.08pp）；H10 high {{ mh.h10_high }} 接近平手、H10 balanced {{ mh.h10_bal }}；预注册 <b>H1 未成立（H0）</b>。统一评估标准 v1：因子 <b>A {{ mh.factor_a }}</b>（独立研究候选，非晋升）、策略 <b>A {{ mh.strategy_a }}</b> / B {{ mh.strategy_b }} / B0 {{ mh.strategy_b0 }}；分钟执行核验 <b>{{ mh.minute }} 通过</b>，白名单仍空。详见 <a href="../docs/混合增强与统一评估标准.md">混合与评估报告</a> · <a href="evaluation_standard_v1.json">评估标准 JSON</a> · <a href="evaluation_standard_v1_strategies.csv">统一表 CSV</a> · <a href="hybrid_enhance_study.json">混合 JSON</a> · <a href="signal_enhance_monthly_study.json">月度 JSON</a>。</div>{% endif %}
 {% if audit.get('user_truncation') %}<div class="banner" style="border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.05);color:#a7f3d0"><b>审计进度（{{ audit.generated_at }}）：</b>用户因子截断重算抽样（{{ (audit.user_truncation.codes or [])|join(' / ') }}；{{ (audit.user_truncation.cutoffs or [])|join('、') }}）：<b>{{ audit.user_truncation.passed|length }} / {{ audit.user_truncation.tested }} 通过</b>，warned={{ audit.user_truncation.warned|join(', ') }}；<b>仍不是白名单</b>——还需全量截断/PIT/多重检验/walk-forward。源码静态扫描：Alpha158/101/classic 的 shift(-5) 是标签，需人工确认；user Alpha183 全样本 cumsum fail。</div>{% endif %}
 {% if ic_audit %}<div class="banner" style="border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.05);color:#bfdbfe"><b>IC/多重检验审计（{{ ic_audit.period }}）：</b>测试 <b>{{ ic_audit.n_factors }}</b>（自建{{ ic_audit.self_factors }}+用户{{ ic_audit.user_factors }}）；BH-FDR通过 <b>{{ ic_audit.fdr_pass_count }}</b>；stage2统计候选 <b>{{ ic_audit.stage2_candidate_count }}</b>；<b>仍不是白名单</b>（全样本、非OOS、相关性未去重、无walk-forward）。</div>{% endif %}
 <div class="kpis">
@@ -158,7 +184,7 @@ def render() -> str:
 const q=document.getElementById('fq'), st=document.getElementById('fstatus'), sc=document.getElementById('fsource'), rows=[...document.querySelectorAll('#ftable tbody tr')], cnt=document.getElementById('fcount');
 function apply(){const v=(q.value||'').toLowerCase(),s=st.value,c=sc.value;let n=0;rows.forEach(r=>{const ok=(!v||r.dataset.search.includes(v))&&(!s||r.dataset.status===s)&&(!c||r.dataset.source===c);r.style.display=ok?'':'none';if(ok)n++;});cnt.textContent=n+' / '+rows.length+' 条';}
 q.addEventListener('input',apply);st.addEventListener('change',apply);sc.addEventListener('change',apply);apply();
-</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ext=ext, allaudit=allaudit, repair_audit=repair_audit, repair_v6=repair_v6, sig_enh=sig_enh, ic_audit=ic_audit, final_sel=final_sel, composite=composite, v4=v4, v5=v5, v6=v6, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
+</script></body></html>""").render(reg=reg, wl=wl, dq=dq, audit=audit, ext=ext, allaudit=allaudit, repair_audit=repair_audit, repair_v6=repair_v6, sig_enh=sig_enh, mh=mh, ic_audit=ic_audit, final_sel=final_sel, composite=composite, v4=v4, v5=v5, v6=v6, eval_rows=eval_rows, rows=rows, status_counts=status_counts, source_counts=source_counts, status_labels=status_labels, now=datetime.now().strftime("%Y-%m-%d %H:%M"))
     out = REPORTS / "factors.html"; out.write_text(html, encoding="utf-8", newline="\n"); inject_file(out, "library"); return str(out)
 
 
