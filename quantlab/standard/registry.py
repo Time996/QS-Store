@@ -482,10 +482,57 @@ def main() -> int:
                     "best_ml_annual": max((v.get("annual", -9) for k, v in _mf_std.items() if k.startswith("ml_")), default=None),
                     "conclusion": "Focused minute ledger: H20 high 24.55% vs v6 monthly high 28.95%; H20 balanced 22.41% vs 21.33%; H10 high 28.35% vs 28.95%; all ML/signal below same-frequency v6. Monthly 47/48, quarterly 15 full + partial Q4; partial evidence only; no P4 pass, no promotion.",
                 },
+                "frontier_factor_ratings": _es_sum.get("frontier_factor_ratings"),
+                "frontier_factor_A_candidates": _es_sum.get("frontier_factor_A_candidates"),
+                "frontier_factor_f_all_rating": _es_sum.get("frontier_factor_f_all_rating"),
+                "frontier_factor_f_passed_constructed": _es_sum.get("frontier_factor_f_passed_constructed"),
+                "frontier_portfolio_primary": _es_sum.get("frontier_portfolio_primary"),
+                "frontier_portfolio_primary_pass": _es_sum.get("frontier_portfolio_primary_pass"),
+                "frontier_portfolio_primary_annual": _es_sum.get("frontier_portfolio_primary_annual"),
+                "frontier_portfolio_primary_benchmark_annual": _es_sum.get("frontier_portfolio_primary_benchmark_annual"),
+                "frontier_portfolio_primary_annual_diff_pp": _es_sum.get("frontier_portfolio_primary_annual_diff_pp"),
                 "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false.",
             }
         except (KeyError, TypeError, ValueError):
             evaluation_standard = {}
+    frontier_study = {}
+    frontier_portfolio = {}
+    _frontier_path = ROOT / "reports" / "frontier_factor_study.json"
+    _frontier_portfolio_path = ROOT / "reports" / "frontier_portfolio_study.json"
+    if _frontier_path.exists():
+        frontier_study = json.loads(_frontier_path.read_text(encoding="utf-8"))
+    if _frontier_portfolio_path.exists():
+        frontier_portfolio = json.loads(_frontier_portfolio_path.read_text(encoding="utf-8"))
+    frontier_factors = {}
+    if frontier_study:
+        frontier_entries = []
+        for r in frontier_study.get("factor_scorecard", []):
+            frontier_entries.append({
+                "id": r.get("factor"), "source": "frontier_literature_v1",
+                "family": r.get("group"), "label": r.get("label"),
+                "status": "frontier_research_candidate", "rating": r.get("rating"),
+                "expected_sign": r.get("expected_sign"), "formula": r.get("formula"),
+                "literature": r.get("literature"), "audit": "frontier_factor_study_v1",
+                "coverage_full": r.get("coverage_full"), "mean_ic_full": r.get("mean_ic_full"),
+                "t_full": r.get("t_full"), "q_full": r.get("q_full"),
+                "incremental_ic_full": r.get("incremental_ic_full"),
+                "incremental_ext_ic_full": r.get("incremental_ext_ic_full"),
+                "max_factor_mean_abs_corr_691": r.get("max_factor_mean_abs_corr_691"),
+                "novelty_pass": r.get("novelty_pass"), "gates": r.get("gates"),
+                "allowed_in_new_research": False, "promotion_ready": False,
+            })
+        frontier_factors = {
+            "schema": "frontier_factor_registry_v1",
+            "catalog_version": "frontier_v1",
+            "separate_from_691_and_923": True,
+            "factor_count": len(frontier_entries),
+            "summary": frontier_study.get("summary"),
+            "controls": frontier_study.get("controls"),
+            "f_all": frontier_study.get("f_all"),
+            "f_passed": frontier_study.get("f_passed"),
+            "factors": frontier_entries,
+            "note": "17 literature-based frontier factors; separate research layer, NOT counted in the 923 catalog or frozen 691 audit; all allowed_in_new_research=false, promotion_ready=false; whitelist active=[].",
+        }
     registry = {
         "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
@@ -504,6 +551,18 @@ def main() -> int:
         "signal_enhance_monthly": signal_enhance_monthly,
         "hybrid_enhance": hybrid_enhance,
         "evaluation_standard": evaluation_standard,
+        "frontier_factors": frontier_factors,
+        "frontier_portfolio": {
+            "schema": "frontier_portfolio_registry_v1",
+            "report": "docs/前沿因子库升级_v1.md",
+            "protocol": frontier_portfolio.get("protocol"),
+            "summary": frontier_portfolio.get("summary"),
+            "comparisons": frontier_portfolio.get("comparisons"),
+            "diagnostics": frontier_portfolio.get("diagnostics"),
+            "v6_benchmark_check": frontier_portfolio.get("v6_benchmark_check"),
+            "v6_reconstruction_check_w0": frontier_portfolio.get("v6_reconstruction_check_w0"),
+            "note": "6 exploratory accounts (4 tilt + 2 pure); daily-close only; separate from the 50-strategy scorecard; no P4, no promotion.",
+        } if frontier_portfolio else {},
         "factors": entries, "market_channels": market,
         "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy. Known defect (2027-01-01): fullA_factors_v2.py compounded null pctChg as -100% via greatest(1+NULL/100, 1e-6); this contaminates ret_1..ret_250 and fwd_* for up to 250/20 trading days after a no-trade day. Repaired sensitivity panel fullA_repair_v1 (null->0) built 2027-01-02: v6 quarterly high 25.07% vs 24.82%, balanced 23.30% vs 22.97%; repaired ML v1/v2/v3 still all below repaired v6. PR #102 (merged 2027-01-02) defines a stricter explicit-halt/contiguous-return policy (explicit_halts_and_contiguous_returns_v1); it is NOT applied to fullA_repair_v1 and monthly/hybrid results must not be transferred to that policy without a rebuild. Published fullA_v2 results remain unchanged and should be treated as defective historical baselines; see docs/fullA复权修复与基线重跑.md and docs/FULLA_RETURNS.md."},
         "invalidated_experiments": ["deep_tcn_strategy_v3*", "deep_tcn_strategy_v4", "deep_tcn_strategy_v3_etf", "deep_tcn_daily_train_v1", "deep_tcn_structure_v1", "deep_tcn_multiscale_v1", "deep_tcn_multiscale_v2", "deep_tcn_strategy_v2 (fullA_v1 TTM)", "deep_tcn_strategy (v1 fullA_v1 TTM)"],

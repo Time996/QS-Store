@@ -45,6 +45,8 @@ HYBRID_JSON = REPORTS / "hybrid_enhance_study.json"
 HYBRID_TRADES = REPORTS / "hybrid_enhance_trades.csv"
 MINUTE_EVIDENCE = REPORTS / "minute_evidence_v1.json"
 MINUTE_FOCUS = REPORTS / "minute_focus_study.json"
+FRONTIER_STUDY = REPORTS / "frontier_factor_study.json"
+FRONTIER_PORTFOLIO = REPORTS / "frontier_portfolio_study.json"
 
 
 # ---------------------------------------------------------------------------
@@ -217,6 +219,23 @@ def build_rubric() -> dict:
             "signal_quarterly": "8 new / 102 conservative.",
             "signal_monthly": "8 new / 110 conservative (corrects the pre-registered 102 that omitted the 8 prior quarterly signal trials).",
             "hybrid": "6 new / 116 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6).",
+            "frontier": "6 new / 122 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6 + frontier tilt/pure 6); factor family: 17 separate frontier tests, BH within the 17 only.",
+        },
+        "frontier_layer": {
+            "scope": "separate 17-factor research layer; does NOT change the frozen 691-factor scorecard, 50-strategy scorecard, v6, whitelist or promotion counts",
+            "g1": "coverage>=0.80, |IC|>=0.01, |t|>=2, BH q<=0.10, block p<=0.10, sign-consistent rate>=0.55, early/late same sign (BH across 17)",
+            "g2a": "oriented incremental IC vs existing32+size >0, t>=2, mean |corr existing32|<=0.85",
+            "g2b": "oriented incremental IC vs existing32+size+top30 prior incremental factors >0, t>=2",
+            "novelty": "max over 691 existing factors of mean |monthly rank corr|<=0.85 and max single-month |corr|<=0.98",
+            "ratings": {
+                "A": "G1 + sign_confirmed + G2a + G2b + novelty; independent research candidate only",
+                "B": "G1 + sign_confirmed + G2a but not A",
+                "C": "G1 but not A/B (including zero expected sign or failed independence)",
+                "D": "fails G1",
+                "S": 0,
+            },
+            "portfolio": "F_all = equal-weight oriented rank of 13 pre-registered non-zero-sign factors, min 8 finite; F10_high (w=10%, high caps) primary vs v6 monthly high daily-close; F20/balanced sensitivity; pure F_all exploratory; 48 monthly signals, same top250/top30/caps/costs.",
+            "promotion": "No A-grade factor and no promotion; F_passed not constructed (<3 A factors); full P4 remains 0; 2027 OOS reserved; whitelist active=[].",
         },
         "known_limitations": [
             "G1 is a weak discriminator here: overlapping 20-day labels over 83 months make 577/691 factors pass; independence G2 is the binding factor gate (37 pass, 27 also pass G1).",
@@ -224,6 +243,7 @@ def build_rubric() -> dict:
             "B is a broad 'statistical single-signal candidate' bucket, not a recommendation.",
             "No clean 2027 OOS, no independent replication, no minute execution/capacity for the scored strategies.",
             "Static industry, top250 proxy universe, no limit-up/suspension/T+1/lot/minimum-commission/tax/impact modelling in the scored backtests.",
+            "Frontier layer is separate: daily BNS is a coarse proxy; residual momentum is unavailable before 2020-07; top30 controls come from the same 2020-2026 sample; 17-family BH does not correct the full factor-mining history; F_all is not independent of existing 32+size and pure F_all fails; F10_high has no minute replay.",
         ],
     }
 
@@ -841,6 +861,8 @@ def main() -> int:
     registry = _read_json(REPORTS.parent / "data_lake" / "factors" / "FACTOR_REGISTRY.json")
     minute_evidence = _read_json(MINUTE_EVIDENCE)
     minute_focus = _read_json(MINUTE_FOCUS)
+    frontier_study = _read_json(FRONTIER_STUDY)
+    frontier_portfolio = _read_json(FRONTIER_PORTFOLIO)
     active = whitelist.get("active", []) if whitelist else []
     allowed = sum(1 for e in registry.get("factors", []) if e.get("allowed_in_new_research")) if registry else None
 
@@ -849,13 +871,40 @@ def main() -> int:
         "version": VERSION,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "protocol": PROTOCOL,
-        "scope": "Standard-setting + retrospective scoring; does not change historical conclusions.",
+        "scope": "Standard-setting + retrospective scoring; does not change historical conclusions. A separate 17-factor frontier layer and 6-account frontier portfolio are included; frozen 691-factor and 50-strategy counts are unchanged.",
         "rubric": rubric,
         "factor_scorecard": factor_sc,
         "strategy_scorecard": strategy_sc,
         "minute_evidence": minute_evidence,
         "minute_focus": {k: minute_focus.get(k) for k in (
             "schema", "generated_at", "protocol", "source", "coverage", "scope", "validation", "caveats")},
+        "frontier_factors": {
+            "report": "docs/前沿因子库升级_v1.md",
+            "protocol": frontier_study.get("protocol"),
+            "scope": frontier_study.get("scope"),
+            "summary": frontier_study.get("summary"),
+            "data_quality": frontier_study.get("data_quality"),
+            "controls": frontier_study.get("controls"),
+            "factor_scorecard": frontier_study.get("factor_scorecard"),
+            "f_all": frontier_study.get("f_all"),
+            "f_passed": frontier_study.get("f_passed"),
+            "novelty": frontier_study.get("novelty"),
+            "caveats": frontier_study.get("caveats"),
+        },
+        "frontier_portfolio": {
+            "report": "docs/前沿因子库升级_v1.md",
+            "protocol": frontier_portfolio.get("protocol"),
+            "scope": frontier_portfolio.get("scope"),
+            "data": frontier_portfolio.get("data"),
+            "design": frontier_portfolio.get("design"),
+            "v6_benchmark_check": frontier_portfolio.get("v6_benchmark_check"),
+            "v6_reconstruction_check_w0": frontier_portfolio.get("v6_reconstruction_check_w0"),
+            "accounts": frontier_portfolio.get("accounts"),
+            "comparisons": frontier_portfolio.get("comparisons"),
+            "diagnostics": frontier_portfolio.get("diagnostics"),
+            "summary": frontier_portfolio.get("summary"),
+            "caveats": frontier_portfolio.get("caveats"),
+        },
         "summary": {
             "factor_ratings": factor_sc["summary"]["ratings"],
             "factor_a_candidates": factor_sc["summary"]["a_candidates"],
@@ -867,6 +916,15 @@ def main() -> int:
             "minute_execution_verified_strategies": strategy_sc["summary"]["minute_execution_verified"],
             "minute_partial_evidence_strategies": strategy_sc["summary"]["minute_partial_evidence"],
             "minute_focus_covered_strategies": strategy_sc["summary"]["minute_partial_evidence"],
+            "frontier_factor_ratings": frontier_study.get("summary", {}).get("rating_counts"),
+            "frontier_factor_A_candidates": frontier_study.get("summary", {}).get("A_factors", []),
+            "frontier_factor_f_all_rating": frontier_study.get("summary", {}).get("f_all", {}).get("rating"),
+            "frontier_factor_f_passed_constructed": frontier_study.get("summary", {}).get("f_passed", {}).get("constructed"),
+            "frontier_portfolio_primary": frontier_portfolio.get("summary", {}).get("primary"),
+            "frontier_portfolio_primary_pass": frontier_portfolio.get("summary", {}).get("primary_pass"),
+            "frontier_portfolio_primary_annual": frontier_portfolio.get("summary", {}).get("primary_annual"),
+            "frontier_portfolio_primary_benchmark_annual": frontier_portfolio.get("summary", {}).get("primary_benchmark_annual"),
+            "frontier_portfolio_primary_annual_diff_pp": frontier_portfolio.get("summary", {}).get("primary_annual_diff_pp"),
             "oos_2027": "none (reserved)",
         },
         "caveats": [
@@ -876,6 +934,8 @@ def main() -> int:
             "No strategy has a full 16-quarter/48-month P4 pass. 42 strategies have focused minute ledgers through 2026-11-30 (partial); signal-quarterly strategies remain without minute evidence.",
             "Data caveat: all numbers use fullA_repair_v1 (PR #98 minimal repair). PR #102 stricter explicit-halt/contiguous-return policy is not applied; PR #101 US overnight reference alignment is not used. Do not transfer these numbers to the stricter return policy.",
             "Do not interpret signal-layer IC or a B/B0 label as an investment recommendation.",
+            "Frontier layer is separate: 17 factors, A=0/B=2/C=4/D=11; F_all=C; no A-grade factor and no promotion. Frozen 691-factor counts (A=27, S=0) and 50-strategy counts (A=0/B=2/B0=4/C=44) are unchanged; whitelist remains empty.",
+            "F10_high met only the pre-registered daily-close primary CAGR+Sharpe rule (27.79% vs v6 monthly high 25.14%, +2.65pp; Sharpe 1.53 vs 1.37); monthly difference t=1.63, pure F_all loses heavily, F_all is not independent of existing32+size, DSR=0, 2027 OOS is absent and F10_high has no minute replay. Do not compare 27.79% daily-close with v6 monthly 28.95% minute replay.",
         ],
         "elapsed_seconds": round(time.time() - t0, 1),
     }
