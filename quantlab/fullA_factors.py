@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from .config import load_settings
+from .fullA_factors_v2 import RETURN_POLICY, build_price_factors
 from .utils import now_iso, write_json
 
 
@@ -63,56 +64,7 @@ def main() -> int:
         FROM read_parquet('{bars}') b
         JOIN read_parquet('{uni}') u USING (date, code)
     """)
-    con.execute("""
-        CREATE OR REPLACE TABLE px AS
-        SELECT *,
-          exp(sum(ln(greatest(1 + pctChg/100.0, 0.000001))) OVER (
-                PARTITION BY code ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)) AS tr
-        FROM d0
-    """)
-    con.execute("""
-        CREATE OR REPLACE TABLE fac AS
-        SELECT *,
-          right(code, 6) AS code6,
-          tr/lag(tr,1) OVER w - 1 AS ret_1,
-          tr/lag(tr,5) OVER w - 1 AS ret_5,
-          tr/lag(tr,20) OVER w - 1 AS ret_20,
-          tr/lag(tr,60) OVER w - 1 AS ret_60,
-          tr/lag(tr,120) OVER w - 1 AS ret_120,
-          tr/lag(tr,250) OVER w - 1 AS ret_250,
-          CASE WHEN count(pctChg) OVER w19 >= 20 THEN stddev_samp(pctChg) OVER w19 * sqrt(252) END AS vol_20,
-          CASE WHEN count(pctChg) OVER w59 >= 60 THEN stddev_samp(pctChg) OVER w59 * sqrt(252) END AS vol_60,
-          CASE WHEN count(pctChg) OVER w19 >= 20 THEN sqrt(avg(power(greatest(-pctChg,0),2)) OVER w19) * sqrt(252) END AS downside_vol_20,
-          CASE WHEN count(pctChg) OVER w13 >= 14 AND avg(greatest(-pctChg,0)) OVER w13 > 0
-               THEN 100 * avg(greatest(pctChg,0)) OVER w13 / (avg(greatest(pctChg,0)) OVER w13 + avg(greatest(-pctChg,0)) OVER w13) END AS rsi_14,
-          CASE WHEN count(close) OVER w19 >= 20 THEN close / avg(close) OVER w19 - 1 END AS ma20_gap,
-          CASE WHEN count(close) OVER w59 >= 60 THEN close / avg(close) OVER w59 - 1 END AS ma60_gap,
-          CASE WHEN count(close) OVER w199 >= 200 THEN close / avg(close) OVER w199 - 1 END AS ma200_gap,
-          CASE WHEN count(close) OVER w19 >= 20 THEN (close - min(low) OVER w19) / nullif(max(high) OVER w19 - min(low) OVER w19, 0) END AS rsv_20,
-          CASE WHEN count(high) OVER w249 >= 250 THEN close / nullif(max(high) OVER w249, 0) - 1 END AS high_250_gap,
-          CASE WHEN count(high) OVER w19 >= 20 THEN avg((high - low) / nullif(preclose,0)) OVER w19 END AS range_20,
-          CASE WHEN high > low THEN (close - low) / (high - low) END AS close_pos,
-          (high - greatest(open, close)) / nullif(preclose,0) AS upper_wick,
-          (least(open, close) - low) / nullif(preclose,0) AS lower_wick,
-          CASE WHEN count(turn) OVER w19 >= 20 THEN avg(turn) OVER w19 END AS turn_20,
-          CASE WHEN count(turn) OVER w19 >= 20 AND avg(turn) OVER w19 > 0
-               THEN avg(turn) OVER w4 / avg(turn) OVER w19 END AS turn_ratio_5_20,
-          CASE WHEN count(amount) OVER w19 >= 20 THEN ln(1 + avg(amount) OVER w19) END AS amount_20,
-          CASE WHEN count(amount) OVER w19 >= 20 AND avg(amount) OVER w19 > 0 THEN amount / avg(amount) OVER w19 END AS amount_ratio_20,
-          CASE WHEN count(amount) OVER w19 >= 20 THEN avg(abs(pctChg/100.0) / nullif(amount,0)) OVER w19 * 1e9 END AS amihud_20,
-          lead(tr,1) OVER w / tr - 1 AS fwd_1,
-          lead(tr,5) OVER w / tr - 1 AS fwd_5,
-          lead(tr,20) OVER w / tr - 1 AS fwd_20,
-          lead(tr,2) OVER w / lead(tr,1) OVER w - 1 AS fwd_t1
-        FROM px
-        WINDOW w AS (PARTITION BY code ORDER BY date),
-               w4 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW),
-               w13 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 13 PRECEDING AND CURRENT ROW),
-               w19 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW),
-               w59 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 59 PRECEDING AND CURRENT ROW),
-               w199 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 199 PRECEDING AND CURRENT ROW),
-               w249 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 249 PRECEDING AND CURRENT ROW)
-    """)
+    build_price_factors(con)
     n_rows = con.execute("select count(*) from fac").fetchall()[0][0]
     print(f"[factors] price-volume done rows={n_rows} elapsed={time.time()-t0:.0f}s", flush=True)
     fin = _ttm_financials(lake)
@@ -156,6 +108,7 @@ def main() -> int:
                "min_date": str(stats[3]), "max_date": str(stats[4]), "eligible_ratio": round(float(stats[5]), 4),
                "st_ratio": round(float(stats[6]), 4), "financial_rows": int(n_fin),
                "factors": fcols, "labels": ["fwd_1", "fwd_5", "fwd_20", "fwd_t1"],
+               "return_policy": RETURN_POLICY,
                "notes": [
                    "Price-volume factors computed from full-A daily bars; Sina-sourced rows have approximate isST.",
                    "PIT merged via ASOF on effective_date=min(notice,legal_deadline); values may include restatements.",

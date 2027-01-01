@@ -74,41 +74,48 @@ def _ttm_financials(lake: Path) -> pd.DataFrame:
     return point_in_time_reports(pd.read_parquet(lake / "curated" / "fundamentals_pit.parquet"))
 
 
-def main() -> int:
-    s = load_settings()
-    repo = Path(s["paths"].root)
-    lake = repo / "data_lake"
-    t0 = time.time()
-    con = duckdb.connect()
-    con.execute("SET threads=8")
-    con.execute("SET memory_limit='10GB'")
-    bars = (lake / "curated" / "daily_bars.parquet").as_posix()
-    uni = (lake / "curated" / "daily_universe.parquet").as_posix()
-    con.execute(f"""
-        CREATE OR REPLACE TABLE d0 AS
-        SELECT b.date, b.code, b.open, b.high, b.low, b.close, b.preclose, b.volume, b.amount,
-               b.turn, b.tradestatus, b.pctChg, b.isST, COALESCE(b.source,'baostock') AS source,
-               u.eligible_ic, u.eligible_base, u.listing_days, u.is_st_eff, u.st_source
-        FROM read_parquet('{bars}') b
-        JOIN read_parquet('{uni}') u USING (date, code)
-    """)
+RETURN_POLICY = "explicit_halts_and_contiguous_returns_v1"
+
+
+def _return_sql(n: int, *, forward: bool) -> str:
+    """Compare two log-index levels only within the same uninterrupted chain."""
+    edge, name = ("lead", "fwd") if forward else ("lag", "ret")
+    other = f"{edge}(log_tr,{n}) OVER w"
+    delta = f"{other} - log_tr" if forward else f"log_tr - {other}"
+    return (f"CASE WHEN breaks = {edge}(breaks,{n}) OVER w "
+            f"THEN exp({delta}) - 1 END AS {name}_{n}")
+
+
+def build_price_factors(con: duckdb.DuckDBPyConnection) -> None:
+    """Build both panel versions' price factors from the joined daily table d0."""
+    # A skipped market session or unknown return increments breaks. The current
+    # close can still anchor a new interval. The empty log prefix is just its origin.
     con.execute("""
         CREATE OR REPLACE TABLE px AS
+        WITH calendar AS (
+            SELECT date, row_number() OVER (ORDER BY date) AS day_no FROM d0 GROUP BY date
+        ), clean AS (
+            SELECT d0.* REPLACE (
+                CASE WHEN pctChg IS NULL AND tradestatus = 0 AND volume = 0 AND amount = 0 THEN 0.0
+                     WHEN isfinite(pctChg) AND pctChg > -100 THEN pctChg
+                END AS pctChg
+            ), day_no
+            FROM d0 JOIN calendar USING (date)
+        )
         SELECT *,
-          exp(sum(ln(greatest(1 + pctChg/100.0, 0.000001))) OVER (
-                PARTITION BY code ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)) AS tr
-        FROM d0
+               CASE WHEN lag(day_no) OVER seq = day_no THEN error('Duplicate full-A code and date')
+                    ELSE day_no - count(pctChg) OVER seq END AS breaks,
+               coalesce(sum(ln(1.0 + pctChg/100.0)) OVER seq, 0.0) AS log_tr
+        FROM clean
+        WINDOW seq AS (PARTITION BY code ORDER BY day_no ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
     """)
-    con.execute("""
+    trailing = ",\n          ".join(_return_sql(n, forward=False) for n in (1, 5, 20, 60, 120, 250))
+    labels = ",\n          ".join(_return_sql(n, forward=True) for n in (1, 5, 20))
+    con.execute(f"""
         CREATE OR REPLACE TABLE fac AS
         SELECT *,
           right(code, 6) AS code6,
-          tr/lag(tr,1) OVER w - 1 AS ret_1,
-          tr/lag(tr,5) OVER w - 1 AS ret_5,
-          tr/lag(tr,20) OVER w - 1 AS ret_20,
-          tr/lag(tr,60) OVER w - 1 AS ret_60,
-          tr/lag(tr,120) OVER w - 1 AS ret_120,
-          tr/lag(tr,250) OVER w - 1 AS ret_250,
+          {trailing},
           CASE WHEN count(pctChg) OVER w19 >= 20 THEN stddev_samp(pctChg) OVER w19 * sqrt(252) END AS vol_20,
           CASE WHEN count(pctChg) OVER w59 >= 60 THEN stddev_samp(pctChg) OVER w59 * sqrt(252) END AS vol_60,
           CASE WHEN count(pctChg) OVER w19 >= 20 THEN sqrt(avg(power(greatest(-pctChg,0),2)) OVER w19) * sqrt(252) END AS downside_vol_20,
@@ -128,20 +135,45 @@ def main() -> int:
                THEN avg(turn) OVER w4 / avg(turn) OVER w19 END AS turn_ratio_5_20,
           CASE WHEN count(amount) OVER w19 >= 20 THEN ln(1 + avg(amount) OVER w19) END AS amount_20,
           CASE WHEN count(amount) OVER w19 >= 20 AND avg(amount) OVER w19 > 0 THEN amount / avg(amount) OVER w19 END AS amount_ratio_20,
-          CASE WHEN count(amount) OVER w19 >= 20 THEN avg(abs(pctChg/100.0) / nullif(amount,0)) OVER w19 * 1e9 END AS amihud_20,
-          lead(tr,1) OVER w / tr - 1 AS fwd_1,
-          lead(tr,5) OVER w / tr - 1 AS fwd_5,
-          lead(tr,20) OVER w / tr - 1 AS fwd_20,
-          lead(tr,2) OVER w / lead(tr,1) OVER w - 1 AS fwd_t1
+          CASE WHEN count(amount) OVER w19 = 20 AND count(pctChg) OVER w19 = 20
+               THEN avg(abs(pctChg/100.0) / nullif(amount,0)) OVER w19 * 1e9 END AS amihud_20,
+          {labels},
+          -- The T+1 return interval starts at the next close. Its own incoming
+          -- change is outside the interval, but both dates must be present.
+          CASE WHEN lead(day_no,2) OVER w = day_no + 2
+                    AND isfinite(lead(close,1) OVER w) AND lead(close,1) OVER w > 0
+                    AND isfinite(lead(close,2) OVER w) AND lead(close,2) OVER w > 0
+               THEN lead(pctChg,2) OVER w / 100.0 END AS fwd_t1
         FROM px
-        WINDOW w AS (PARTITION BY code ORDER BY date),
-               w4 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW),
-               w13 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 13 PRECEDING AND CURRENT ROW),
-               w19 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 19 PRECEDING AND CURRENT ROW),
-               w59 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 59 PRECEDING AND CURRENT ROW),
-               w199 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 199 PRECEDING AND CURRENT ROW),
-               w249 AS (PARTITION BY code ORDER BY date ROWS BETWEEN 249 PRECEDING AND CURRENT ROW)
+        WINDOW w AS (PARTITION BY code ORDER BY day_no),
+               w4 AS (PARTITION BY code ORDER BY day_no RANGE BETWEEN 4 PRECEDING AND CURRENT ROW),
+               w13 AS (PARTITION BY code ORDER BY day_no RANGE BETWEEN 13 PRECEDING AND CURRENT ROW),
+               w19 AS (PARTITION BY code ORDER BY day_no RANGE BETWEEN 19 PRECEDING AND CURRENT ROW),
+               w59 AS (PARTITION BY code ORDER BY day_no RANGE BETWEEN 59 PRECEDING AND CURRENT ROW),
+               w199 AS (PARTITION BY code ORDER BY day_no RANGE BETWEEN 199 PRECEDING AND CURRENT ROW),
+               w249 AS (PARTITION BY code ORDER BY day_no RANGE BETWEEN 249 PRECEDING AND CURRENT ROW)
     """)
+
+
+def main() -> int:
+    s = load_settings()
+    repo = Path(s["paths"].root)
+    lake = repo / "data_lake"
+    t0 = time.time()
+    con = duckdb.connect()
+    con.execute("SET threads=8")
+    con.execute("SET memory_limit='10GB'")
+    bars = (lake / "curated" / "daily_bars.parquet").as_posix()
+    uni = (lake / "curated" / "daily_universe.parquet").as_posix()
+    con.execute(f"""
+        CREATE OR REPLACE TABLE d0 AS
+        SELECT b.date, b.code, b.open, b.high, b.low, b.close, b.preclose, b.volume, b.amount,
+               b.turn, b.tradestatus, b.pctChg, b.isST, COALESCE(b.source,'baostock') AS source,
+               u.eligible_ic, u.eligible_base, u.listing_days, u.is_st_eff, u.st_source
+        FROM read_parquet('{bars}') b
+        JOIN read_parquet('{uni}') u USING (date, code)
+    """)
+    build_price_factors(con)
     n_rows = con.execute("select count(*) from fac").fetchall()[0][0]
     print(f"[factors] price-volume done rows={n_rows} elapsed={time.time()-t0:.0f}s", flush=True)
     fin = _ttm_financials(lake)
@@ -185,6 +217,7 @@ def main() -> int:
                "min_date": str(stats[3]), "max_date": str(stats[4]), "eligible_ratio": round(float(stats[5]), 4),
                "st_ratio": round(float(stats[6]), 4), "financial_rows": int(n_fin),
                "ttm_status": "fixed", "release_policy": "as_of_latest_known_v2", "factors": fcols, "labels": ["fwd_1", "fwd_5", "fwd_20", "fwd_t1"],
+               "return_policy": RETURN_POLICY,
                "notes": [
                    "Price-volume factors computed from full-A daily bars; Sina-sourced rows have approximate isST.",
                    "ASOF uses releases available through the previous calendar day. Latest-notice feeds can omit original values.",
