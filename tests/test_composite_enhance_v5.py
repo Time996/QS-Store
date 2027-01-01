@@ -134,6 +134,11 @@ class OutputTests(unittest.TestCase):
         self.assertLess(d["variants"]["quarterly_high"]["mdd_monthly_path"], 0.0)
         self.assertIn("2023-24", d["variants"]["two_year_high"]["yearly"])
         self.assertIn("2025-26", d["variants"]["two_year_high"]["yearly"])
+        # Monthly-path points are labeled by the month-end they value.
+        mp = d["variants"]["quarterly_high"]["monthly_path"]
+        self.assertEqual(mp[0]["date"], "2023-01-31")
+        self.assertEqual(mp[-1]["date"], "2026-12-31")
+        self.assertAlmostEqual(mp[-1]["nav"], 1 + d["variants"]["quarterly_high"]["all"]["total"], places=4)
         self.assertGreaterEqual(len(d["caveats"]), 5)
         self.assertIsNotNone(d["variants"]["quarterly_high"]["all"]["mdd"])
 

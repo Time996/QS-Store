@@ -151,6 +151,7 @@ def main() -> int:
             old: dict[str, float] = {}
             nav_global = 1.0
             monthly_path: list[dict] = []
+            ind_weight_rows: list[pd.Series] = []
             for sig in sigs:
                 i = me.index(sig)
                 if i + hold >= len(me):
@@ -177,7 +178,9 @@ def main() -> int:
                     continue
                 codes = picks["code"].tolist()
                 weights = dict(zip(picks["code"].astype(str), picks["weight"].astype(float)))
+                picks_ind = dict(zip(picks["code"].astype(str), picks["industry"].astype(str)))
                 ind_w = picks.groupby("industry")["weight"].sum().sort_values(ascending=False)
+                ind_weight_rows.append(ind_w)
                 rets, _ = _period_returns(d, sig, codes, weights, me, hold,
                                           universe_top=UNIVERSE_TOP, universe_col="float_mcap",
                                           fwd_panel=fwd_panel)
@@ -189,7 +192,10 @@ def main() -> int:
                 # period-end points only.  Cost is charged at period start.
                 gross_path = _period_monthly_path(fwd_panel, me, sig, codes, weights, hold)
                 base_nav = nav_global * (1.0 - cost)
-                for dt_m, g_nav in zip(me[me.index(sig):me.index(sig) + hold], gross_path):
+                # fwd_20 at month-end m covers the NEXT month; label the monthly
+                # path point by that next month-end, not by the signal date.
+                path_dates = me[me.index(sig) + 1:me.index(sig) + hold + 1]
+                for dt_m, g_nav in zip(path_dates, gross_path):
                     monthly_path.append({"date": dt_m, "nav": round(float(base_nav * g_nav), 8)})
                 nav_global = float(base_nav * gross_path[-1])
                 end_date = rets["end_date"]
@@ -237,6 +243,10 @@ def main() -> int:
             r = pd.DataFrame(rows)
             path_nav = np.array([1.0] + [p["nav"] for p in monthly_path], dtype=float)
             mdd_monthly_path = float((path_nav / np.maximum.accumulate(path_nav) - 1.0).min())
+            ind_avg = (pd.concat(ind_weight_rows, axis=1).fillna(0.0).mean(axis=1).sort_values(ascending=False)
+                       if ind_weight_rows else pd.Series(dtype=float))
+            bank_names = [k for k in ind_avg.index if "银行" in str(k)]
+            financial_names = [k for k in ind_avg.index if any(x in str(k) for x in ("银行", "证券", "保险"))]
             all_rows.append(r)
             all_sels.append(pd.DataFrame(sels))
             ppy = 12 / hold
@@ -263,9 +273,12 @@ def main() -> int:
                     "max_industry_weight_observed": round(float(r["max_industry_weight"].max()), 4),
                     "avg_max_industry_weight": round(float(r["max_industry_weight"].mean()), 4),
                     "top_industries": {str(k): int(v) for k, v in r["top_industry"].value_counts().head(6).items()},
+                    "industry_avg_top": {str(k): round(float(v), 4) for k, v in ind_avg.head(8).items()},
+                    "bank_avg_weight": round(float(ind_avg.reindex(bank_names).sum()), 4),
+                    "financial_avg_weight": round(float(ind_avg.reindex(financial_names).sum()), 4),
                 },
                 "top_holdings_last": [
-                    {"code": c, "weight": round(float(w), 4)}
+                    {"code": c, "industry": picks_ind.get(c), "weight": round(float(w), 4)}
                     for c, w in sorted(weights.items(), key=lambda kv: -kv[1])[:10]
                 ],
                 "last_signal_date": str(r["signal_date"].iloc[-1]),
