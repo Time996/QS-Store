@@ -309,6 +309,7 @@ def render() -> str:
             "t": _num(qh["all"]["excess_hs_t"]), "p": f"{qh['boot_p_excess_hs']:.3f}",
             "dsr": f"{qh['dsr']:.3f}", "stress": _spct(qh["cost_stress2_all"]["total"]),
             "turn": _num(qh["all"]["avg_turnover"]), "cost": _pct(qh["all"]["total_cost"]),
+            "hs": _pct(qh["all"].get("hs300_total", 0.0)), "pool": _pct(qh["all"].get("pool_total", 0.0)),
         },
         "bal": {
             "cagr": _pct(qb["all"]["cagr"]), "total": _spct(qb["all"]["total"]),
@@ -317,7 +318,9 @@ def render() -> str:
             "t": _num(qb["all"]["excess_hs_t"]), "p": f"{qb['boot_p_excess_hs']:.3f}",
             "dsr": f"{qb['dsr']:.3f}", "stress": _spct(qb["cost_stress2_all"]["total"]),
             "turn": _num(qb["all"]["avg_turnover"]), "cost": _pct(qb["all"]["total_cost"]),
+            "hs": _pct(qb["all"].get("hs300_total", 0.0)), "pool": _pct(qb["all"].get("pool_total", 0.0)),
         },
+        "gap_pp": f"{(qh['all']['cagr'] - qb['all']['cagr']) * 100:+.2f}",
     }
     conc = {
         "high": {
@@ -354,14 +357,14 @@ def render() -> str:
 """
     html = Template("""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>复合强化策略 v5 可视化 · Multi-cycle</title>
 <style>{{ css }}</style></head><body><div class="wrap">
-<div class="hero"><div class="kick">COMPOSITE ENHANCEMENT V5 · MULTI-CYCLE · 2027-01-01</div><h1>复合强化策略 v5：多周期、高年化与回撤</h1><div class="sub">value + low_risk 核心 · 年度选因子 · 1M/3M/6M/12M/24M · high / balanced 两档集中度 · 修复 FDR/BH/前向收益三处 bug 后</div></div>
-<div class="banner"><b>先说结论：</b>修复后季度高年化档 <b>2023Q1–2026Q4 年化 {{ kpis.high.cagr }}、累计 {{ kpis.high.total }}、Sharpe {{ kpis.high.sharpe }}、月度路径回撤 {{ kpis.high.path }}（期末回撤 {{ kpis.high.end }}）</b>；均衡档年化 {{ kpis.bal.cagr }}、月度路径回撤 {{ kpis.bal.path }}。高年化只比均衡高约 1.2 个百分点；<b>仍不显著、无干净 OOS、DSR=0、银行/金融集中度高、不进白名单</b>。<a href="../docs/复合强化策略_v5_多周期与高年化.md">完整报告</a> · <a href="composite_enhance_v5.json">JSON</a> · <a href="standard.html">标准台</a> · <a href="factors.html">因子页</a></div>
+<div class="hero"><div class="kick">COMPOSITE ENHANCEMENT V5 · MULTI-CYCLE · 2027-01-01</div><h1>复合强化策略 v5：多周期、高年化与回撤</h1><div class="sub">value + low_risk 核心 · 年度选因子 · 1M/3M/6M/12M/24M · high / balanced 两档集中度 · 修复 FDR/BH/前向收益三处 bug；多周期收益口径修正后</div></div>
+<div class="banner"><b>2027-01-01 口径修正：</b>持有期与月度路径改为日 fwd_1 复利的精确区间总收益，旧月末 fwd_20 连乘的数值已作废。<b>修正后季度高年化档 2023Q1–2026Q4 年化 {{ kpis.high.cagr }}、累计 {{ kpis.high.total }}、Sharpe {{ kpis.high.sharpe }}、月度路径回撤 {{ kpis.high.path }}（期末回撤 {{ kpis.high.end }}）</b>；均衡档年化 {{ kpis.bal.cagr }}、月度路径回撤 {{ kpis.bal.path }}。高年化与均衡年化差 {{ kpis.gap_pp }}pp，且高年化回撤更大；<b>仍不显著、无干净 OOS、DSR 接近 0、银行/金融集中度高、不进白名单</b>。<a href="../docs/复合强化策略_v5_多周期与高年化.md">完整报告</a> · <a href="composite_enhance_v5.json">JSON</a> · <a href="standard.html">标准台</a> · <a href="factors.html">因子页</a></div>
 
 <div class="profiles">
  <div class="profile high"><div class="ph"><b>季度高年化 · quarterly_high</b><span>单票≤10% / 行业≤50%</span></div>
  <div class="kpis">
   <div class="kpi"><div class="k">年化</div><div class="v good">{{ kpis.high.cagr }}</div><div class="s">2023Q1–2026Q4 · 16季</div></div>
-  <div class="kpi"><div class="k">累计净</div><div class="v">{{ kpis.high.total }}</div><div class="s">HS300 +2.95% · 池 +7.24%</div></div>
+  <div class="kpi"><div class="k">累计净</div><div class="v">{{ kpis.high.total }}</div><div class="s">HS300 {{ kpis.high.hs }} · 池 {{ kpis.high.pool }}</div></div>
   <div class="kpi"><div class="k">Sharpe</div><div class="v">{{ kpis.high.sharpe }}</div><div class="s">月度路径回撤 {{ kpis.high.path }}</div></div>
   <div class="kpi"><div class="k">期末回撤</div><div class="v bad">{{ kpis.high.end }}</div><div class="s">仅期末点，会低估期内</div></div>
   <div class="kpi"><div class="k">相对HS300/季</div><div class="v good">{{ kpis.high.ex }}</div><div class="s">t={{ kpis.high.t }} · boot p={{ kpis.high.p }}</div></div>
@@ -372,7 +375,7 @@ def render() -> str:
  <div class="profile bal"><div class="ph"><b>季度均衡 · quarterly_balanced</b><span>单票≤5% / 行业≤20%</span></div>
  <div class="kpis">
   <div class="kpi"><div class="k">年化</div><div class="v warn">{{ kpis.bal.cagr }}</div><div class="s">2023Q1–2026Q4 · 16季</div></div>
-  <div class="kpi"><div class="k">累计净</div><div class="v">{{ kpis.bal.total }}</div><div class="s">高年化只高约 1.2pp</div></div>
+  <div class="kpi"><div class="k">累计净</div><div class="v">{{ kpis.bal.total }}</div><div class="s">高年化只高约 {{ kpis.gap_pp }}pp</div></div>
   <div class="kpi"><div class="k">Sharpe</div><div class="v">{{ kpis.bal.sharpe }}</div><div class="s">月度路径回撤 {{ kpis.bal.path }}</div></div>
   <div class="kpi"><div class="k">期末回撤</div><div class="v bad">{{ kpis.bal.end }}</div><div class="s">仅期末点，会低估期内</div></div>
   <div class="kpi"><div class="k">相对HS300/季</div><div class="v good">{{ kpis.bal.ex }}</div><div class="s">t={{ kpis.bal.t }} · boot p={{ kpis.bal.p }}</div></div>
@@ -384,14 +387,14 @@ def render() -> str:
 
 <div class="card"><h2>1 · 月度净值路径：高年化 vs 均衡 vs HS300 <span class="tag">2022-12-30 起点=1 · 月度路径</span></h2>
 {{ legend_nav|safe }}<div class="chart">{{ nav_svg|safe }}</div>
-<div class="small mut">策略曲线来自 v5 的 `monthly_path`（与 `mdd_monthly_path` 同一条路径；买入持有权重、成本在持有期期初扣）；HS300 用同一月末收盘。高年化期末 2.42×、均衡 2.33×、HS300 约 1.03×。不是日频净值。</div></div>
+<div class="small mut">策略曲线来自 v5 的 `monthly_path`（与 `mdd_monthly_path` 同一条路径；买入持有权重、成本在持有期期初扣）；HS300 用同一月末收盘。修正后高年化期末约 2.05×、均衡约 2.05×、HS300 约 1.03×。不是日频净值。</div></div>
 
-<div class="card"><h2>2 · 月度路径回撤：期末回撤 −4.10% 低估了期内波动 <span class="tag">高年化月度路径 −5.10% · 均衡 −6.00% · HS300 约 −22.6%</span></h2>
+<div class="card"><h2>2 · 月度路径回撤：期末回撤 {{ kpis.high.end }} 低估了期内波动 <span class="tag">高年化月度路径 {{ kpis.high.path }} · 均衡 {{ kpis.bal.path }} · HS300 约 −22.6%</span></h2>
 <div class="two tight">
  <div><div class="small mut">策略月度路径回撤（独立纵轴，便于看清 −5%/−6%）</div>{{ legend_dd|safe }}<div class="chart">{{ dd_svg|safe }}</div></div>
  <div><div class="small mut">HS300 月度路径回撤（参考，纵轴不同）</div>{{ legend_hsdd|safe }}<div class="chart">{{ hs_dd_svg|safe }}</div></div>
 </div>
-<div class="small mut" style="margin-top:6px">两图纵轴不同：策略最大回撤约 −5.10%/−6.00%，HS300 约 −22.6%。annual/two_year 期末回撤 0% 只是“只看期末点”的假象；月度路径仍不是日频 MDD；高年化档回撤更小不等于未来不会出现更大回撤。</div></div>
+<div class="small mut" style="margin-top:6px">两图纵轴不同：策略最大回撤约 {{ kpis.high.path }}/{{ kpis.bal.path }}，HS300 约 −22.6%。annual/two_year 期末回撤 0% 只是“只看期末点”的假象；月度路径仍不是日频 MDD；修正后高年化档回撤反而大于均衡档，集中度没有改善风险。</div></div>
 
 <div class="card"><h2>3 · 周期矩阵：1M/3M/6M/12M/24M 年化与月度路径回撤</h2>
 <div class="two tight">
@@ -406,7 +409,7 @@ def render() -> str:
 {{ legend_yearly|safe }}<div class="chart">{{ yearly_svg|safe }}</div>
 <div class="tablewrap" style="margin-top:8px"><table><tr><th>年份</th><th class="num">quarterly_high</th><th class="num">quarterly_balanced</th><th class="num">HS300</th></tr>
 {% for r in yearly_rows %}<tr><td><b>{{ r.year }}</b></td><td class="num good">{{ r.high }}</td><td class="num warn">{{ r.bal }}</td><td class="num mut">{{ r.hs }}</td></tr>{% endfor %}</table></div>
-<div class="small mut" style="margin-top:6px">2024 高年化 +58.59% vs HS300 +14.68%；2025 +22.31% vs +17.66%（仅高约 4.6pp）；2026 +9.14% vs −13.91%。2023 段只有 4 个季度且设计受全样本影响，不是干净 OOS；2024–2026 是后验。</div></div>
+<div class="small mut" style="margin-top:6px">2024 高年化 {{ yearly_rows[1].high }} vs HS300 {{ yearly_rows[1].hs }}；2025 {{ yearly_rows[2].high }} vs {{ yearly_rows[2].hs }}；2026 {{ yearly_rows[3].high }} vs {{ yearly_rows[3].hs }}；2023 {{ yearly_rows[0].high }} vs {{ yearly_rows[0].hs }}。2023 段只有 4 个季度且设计受全样本影响，不是干净 OOS；2024–2026 是后验。</div></div>
 
 <div class="card"><h2>5 · 收益来源：银行/金融暴露，以及“集中度值不值” <span class="tag">行业平均权重</span></h2>
 <div class="three"><div>{{ legend_ind|safe }}<div class="chart">{{ ind_svg|safe }}</div></div>
@@ -416,7 +419,7 @@ def render() -> str:
  <div class="kv"><span>实际最大单票 / 行业</span><b>{{ conc.high.max_stock }} / {{ conc.high.max_ind }}</b><b>{{ conc.bal.max_stock }} / {{ conc.bal.max_ind }}</b></div>
  <div class="kv"><span>高年化 vs 均衡 年化</span><b class="good">{{ kpis.high.cagr }}</b><b class="warn">{{ kpis.bal.cagr }}</b></div>
  <div class="kv"><span>高年化 vs 均衡 月度路径回撤</span><b>{{ kpis.high.path }}</b><b>{{ kpis.bal.path }}</b></div>
- <div class="small mut" style="margin-top:8px">高年化档把银行平均权重从 18.6% 提到 41.5%，年化只多约 1.2pp；月度路径回撤 −5.10% 反而略好于 −6.00%，但期末回撤 −4.10% 高于 −3.52%。差距不足以证明高集中度更优。行业平均权重展示两档各自前 8 大行业的并集。</div>
+ <div class="small mut" style="margin-top:8px">高年化档把银行平均权重从 {{ conc.bal.bank }} 提到 {{ conc.high.bank }}，年化只多约 {{ kpis.gap_pp }}pp；月度路径回撤 {{ kpis.high.path }} 反而差于 {{ kpis.bal.path }}，期末回撤 {{ kpis.high.end }} 也高于 {{ kpis.bal.end }}。差距不足以证明高集中度更优。行业平均权重展示两档各自前 8 大行业的并集。</div>
 </div></div>
 <div class="two" style="margin-top:10px"><div class="small"><b>高年化 最新前五（2026-09-30 信号）：</b><br>{% for h in conc.high.holds %}<span class="chip">{{ h.code }} · {{ h.industry }} · {{ h.weight }}</span>{% endfor %}<div class="mut" style="margin-top:4px">最新一期已轮动到白酒/基建/航运，但 16 季中银行仍是 14 季第一大行业。</div></div>
 <div class="small"><b>均衡 最新前五：</b><br>{% for h in conc.bal.holds %}<span class="chip">{{ h.code }} · {{ h.industry }} · {{ h.weight }}</span>{% endfor %}<div class="mut" style="margin-top:4px">静态最新行业分类含全样本信息，是未来信息近似；行业权重是近似归因。</div></div></div></div>
@@ -430,9 +433,9 @@ def render() -> str:
 <div class="tablewrap"><table><tr><th>档位</th><th class="num">2023段 期数</th><th class="num">2023段 收益</th><th class="num">HS300</th><th class="num">相对HS/期</th><th class="num">2024–26 期数</th><th class="num">后验 收益</th><th class="num">HS300</th><th class="num">相对HS/期</th></tr>
 {% for r in val_rows %}<tr><td><b>{{ r.label }}</b></td><td class="num">{{ r.val_n }}</td><td class="num">{{ r.val }}</td><td class="num mut">{{ r.val_hs }}</td><td class="num good">{{ r.val_ex }}</td><td class="num">{{ r.post_n }}</td><td class="num">{{ r.post }}</td><td class="num mut">{{ r.post_hs }}</td><td class="num good">{{ r.post_ex }}</td></tr>{% endfor %}</table></div>
 <ul class="list" style="margin-top:10px">
-<li><b>不显著：</b>高年化 DSR=0.000、均衡 DSR=0.000（n_trials=10，未计因子筛选等隐含 trial）；高年化相对 HS300 季均 t=2.21、boot p=0.012，但 16 季、2024 主导、无干净 OOS。</li>
-<li><b>数据口径：</b>top300 float_mcap 是 HS300 大盘代理，不是官方历史成分；静态最新行业含全样本分类信息；按信号日收盘用 `fwd_20`（20 交易日，非严格 T+1）近似成交；HS300 用月末收盘。</li>
-<li><b>执行/成本：</b>买卖 7.5/12.5bp，2×成本后仍 +137.84%；无涨跌停/停牌/冲击/容量；无股息/全收益；换手按目标权重，未计期间漂移/期末清仓；季度变体各有 1 个持仓-月真实缺失并置 0。</li>
+<li><b>不显著：</b>高年化 DSR={{ kpis.high.dsr }}、均衡 DSR={{ kpis.bal.dsr }}（n_trials=10，未计因子筛选等隐含 trial）；高年化相对 HS300 季均 t={{ kpis.high.t }}、boot p={{ kpis.high.p }}，但 16 季、2024 主导、无干净 OOS。</li>
+<li><b>数据口径：</b>top300 float_mcap 是 HS300 大盘代理，不是官方历史成分；静态最新行业含全样本分类信息；按信号日收盘（非严格 T+1）；持有期为日 fwd_1 复利的精确区间总收益（含分红/拆股调整，旧月末 fwd_20 连乘口径已作废）；HS300 用月末收盘价格指数。</li>
+<li><b>执行/成本：</b>买卖 7.5/12.5bp，2×成本后仍 {{ kpis.high.stress }}；无涨跌停/停牌/冲击/容量；换手按目标权重，未计期间漂移/期末清仓；修正后缺失为 0。</li>
 <li><b>缺失层：</b>G/H/C/D 数据缺口没有编造信号；林义相讲话只作方法论参照；白名单 active=[]，研究候选，不进生产。</li>
 </ul>
 <div class="small" style="margin-top:8px">完整口径、周期设计、系统吸收与下一步：<a href="../docs/复合强化策略_v5_多周期与高年化.md">复合强化策略 v5 报告</a> · <a href="../docs/复合强化策略_v4_系统重建.md">修复后的 v4 报告</a> · <a href="composite_enhance_v5.json">JSON</a> · <a href="composite_enhance_v5_selections.csv">selections</a> · <a href="composite_enhance_v5_trades.csv">trades</a></div></div>

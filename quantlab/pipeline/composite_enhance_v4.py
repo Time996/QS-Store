@@ -17,8 +17,9 @@ Perception hierarchy (整体感知 -> 分层感知):
       refreshed annually or quarterly.
   L3 stock / industry (A/E): composite score, top-300 float-mcap large-cap
       proxy, top-50 float-mcap weighted (5% single-name cap, 20% industry cap),
-      signal-day-close execution approximation (fwd_20; not strict T+1);
-      equal-weight top-300 proxy is the selection benchmark.
+      signal-day-close execution (not strict T+1); holding-period returns are
+      exact total returns compounding daily fwd_1 from signal close to period
+      end, and the equal-weight top-300 proxy is the selection benchmark.
   L4 execution/cost (F): 7.5bp buy / 12.5bp sell, 2x cost stress, turnover.
   L5 evaluation (E): 2021-2022 training; 2023 validation segment (design
       contaminated); 2024-2026 post-hoc; no clean OOS; block-bootstrap
@@ -446,39 +447,86 @@ def _score_and_select(d: pd.DataFrame, signal_date: str, selected: list[dict],
     return pool, out
 
 
+_TOTAL_RETURN_INDEX_CACHE: dict[str, pd.DataFrame] = {}
+
+
+def _load_total_return_index(panel: Path = PANEL, start: str = "2022-12-01") -> pd.DataFrame:
+    """Daily total-return price index at close, built from unfiltered fwd_1.
+
+    The backtest needs the return of the *actual* holding interval
+    (signal-date close to period-end close).  Monthly ``fwd_20`` is a
+    20-trading-day label, not a calendar-month return; compounding it across
+    months drops month-end days and, in short months, reaches into the next
+    month.  This index compounds every daily fwd_1 in the interval instead, so
+    the interval return is exact total return (including dividends/splits as
+    encoded in fwd_1) and has no post-period leakage.
+
+    Index rows are trading dates; values are a total-return price level at the
+    close.  An interval return is ``index[end] / index[signal] - 1``.
+    """
+    key = f"{panel}|{start}"
+    cached = _TOTAL_RETURN_INDEX_CACHE.get(key)
+    if cached is not None:
+        return cached
+    con = duckdb.connect()
+    try:
+        df = con.execute(f"""
+            SELECT date, code, fwd_1 FROM read_parquet('{panel.as_posix()}')
+            WHERE date >= '{start}' AND date <= '2026-12-31'
+        """).df()
+    finally:
+        con.close()
+    df["date"] = df["date"].astype(str)
+    px = df.pivot(index="date", columns="code", values="fwd_1").sort_index()
+    cum = (1.0 + px.fillna(0.0)).cumprod()
+    base = cum.shift(1)
+    if len(base):
+        base.iloc[0] = 1.0
+    base = base.ffill().fillna(1.0)
+    _TOTAL_RETURN_INDEX_CACHE[key] = base
+    return base
+
+
 def _period_returns(d: pd.DataFrame, signal_date: str, picks: list[str],
                     weights: dict | None, month_ends: list[str], hold_months: int,
                     universe_top: int = UNIVERSE_TOP, universe_col: str = UNIVERSE_COL,
-                    fwd_panel: pd.DataFrame | None = None) -> tuple[dict, dict]:
-    """Return stock/pool/HS300 returns over the next hold_months using fwd_20.
+                    fwd_panel: pd.DataFrame | None = None,
+                    total_return_index: pd.DataFrame | None = None) -> tuple[dict, dict]:
+    """Exact holding-period total returns for stocks/pool/HS300.
 
-    ``fwd_panel`` must contain UNFILTERED forward returns (all codes, not only
-    eligible_ic=1).  If omitted, ``d`` is used for backward compatibility.
+    Stock and equal-weight-pool returns compound daily ``fwd_1`` from the
+    signal-date close to the period-end close (see
+    :func:`_load_total_return_index`).  ``fwd_20`` remains the label for factor
+    IC/selection, but it is no longer chained into a fake multi-month return.
+    ``fwd_panel`` is accepted for backward compatibility and ignored here.
     """
     i = month_ends.index(signal_date)
     if i + hold_months >= len(month_ends):
         raise ValueError("not enough forward months")
-    fwd_dates = month_ends[i:i + hold_months]
     end_date = month_ends[i + hold_months]
     g = d[d["date"] == signal_date].copy()
-    # monthly returns by stock for forward months
-    src = fwd_panel if fwd_panel is not None else d
-    fwd = src[src["date"].isin(fwd_dates)].pivot_table(index="code", columns="date", values="fwd_20", aggfunc="first")
-    fwd = fwd.reindex(columns=fwd_dates)
-    def compound(codes):
-        sub = fwd.reindex(codes)
-        r = (1.0 + sub.fillna(0.0)).prod(axis=1) - 1.0
-        return r
-    stock_r = compound(picks)
+    base = total_return_index if total_return_index is not None else _load_total_return_index()
+    if signal_date not in base.index or end_date not in base.index:
+        raise ValueError(f"total-return index missing {signal_date} or {end_date}")
+
+    def interval(codes: list[str]) -> pd.Series:
+        if not codes:
+            return pd.Series(dtype=float)
+        sub = base.reindex(columns=list(codes)).loc[[signal_date, end_date]]
+        r = sub.iloc[1].astype(float) / sub.iloc[0].astype(float) - 1.0
+        return r.replace([np.inf, -np.inf], np.nan)
+
+    stock_r = interval(picks)
+    missing = int(stock_r.isna().sum()) if len(stock_r) else 0
+    stock_r = stock_r.fillna(0.0)
     if weights:
         w = pd.Series({c: float(weights.get(c, 0.0)) for c in picks}, dtype=float)
         w = w / w.sum() if w.sum() > 0 else pd.Series(1.0 / max(1, len(picks)), index=picks)
         gross = float((w * stock_r.reindex(w.index)).sum()) if len(w) else 0.0
     else:
         gross = float(stock_r.mean()) if len(stock_r) else 0.0
-    missing = int(fwd.reindex(picks).isna().sum().sum()) if picks else 0
     pool_codes = g.sort_values(universe_col, ascending=False).head(universe_top)["code"].tolist()
-    pool_r = compound(pool_codes)
+    pool_r = interval(pool_codes).fillna(0.0)
     pool = float(pool_r.mean()) if len(pool_r) else 0.0
     # HS300 close-to-close over same period
     con = sqlite3.connect(str(LEGACY_DB))
@@ -725,7 +773,7 @@ def main() -> int:
                 "annual_update_quarterly": "year-end selection fixed for the year; quarterly rebalance (3-month hold), state check each quarter",
                 "quarterly": "quarter-end selection; hold 3 months; quarterly rebalance",
             },
-            "cost": "buy 7.5bp / sell 12.5bp; 2x stress; no impact/capacity; turnover/cost computed from adjacent target weights (no intra-period drift, no final liquidation); execution approximated at signal-day close using fwd_20 (20 trading-day forward return, not strict T+1); HS300 compared at month-end closes; missing forward months filled 0",
+            "cost": "buy 7.5bp / sell 12.5bp; 2x stress; no impact/capacity; turnover/cost computed from adjacent target weights (no intra-period drift, no final liquidation); execution at signal-day close (not strict T+1); holding-period returns compound daily fwd_1 over the exact interval (total return; no post-period leakage); HS300 compared at month-end closes; missing stock-period returns filled 0",
             "train": "2021-01..2022-11 for first signal; trailing 24m before each signal; 2023 validation segment (design-contaminated); 2024-2026 post-hoc; no clean OOS",
             "trial_count": TRIALS,
             "mdd_definition": "mdd is the max drawdown of period-end NAV points (quarterly mode: 16 quarter-end points); it understates intra-period drawdown and is not a daily MDD",
@@ -737,7 +785,7 @@ def main() -> int:
             "C investor returns": "not used for selection; no account-level data",
             "D macro/policy": "no M2/ETF-flow data; not used",
             "E evaluation": "walk-forward selection, 2023 validation segment (design-contaminated), post-hoc 2024-2026, block bootstrap, cost stress, DSR caveat, trial count",
-            "F execution/fairness": "signal-day-close fwd_20 approximate execution (not strict T+1), 7.5/12.5bp cost, 2x cost stress, turnover; no intraday capacity/impact; no fairness/microstructure data",
+            "F execution/fairness": "signal-day-close execution using exact interval total returns (not strict T+1), 7.5/12.5bp cost, 2x cost stress, turnover; no intraday capacity/impact; no fairness/microstructure data",
             "G capital liquidity": "data missing (0/4); used only as qualitative context; not a signal",
             "H supply/four forces": "data missing (0/6); external observations only; not a signal",
         },
@@ -746,8 +794,8 @@ def main() -> int:
         "caveats": [
             "RESEARCH ONLY; no whitelist, no production, not a validated strategy.",
             "2024-2026 is repeatedly observed post-hoc, not clean OOS; 2023 is a time-ordered validation segment but the design was chosen after inspecting the full sample; 2021-2022 is training.",
-            "Execution is approximated at signal-day close using fwd_20 (20 trading-day forward return, not strict T+1); HS300 is compared at month-end closes; no limit-up/suspension/impact/capacity; cost is linear.",
-            "Forward returns use the unfiltered fwd_20 panel (a held stock keeps earning its future return even if it becomes ineligible later); a small number of genuinely missing forward months are filled with 0 and recorded as missing_fwd.",
+            "Execution is at signal-day close (not strict T+1); holding-period returns compound daily unfiltered fwd_1 over the exact signal-to-end interval (total return), so the old month-end fwd_20 chain no longer drops month-end days or reaches into the next month; HS300 is compared at month-end closes; no limit-up/suspension/impact/capacity; cost is linear.",
+            "Factor IC/selection still uses the monthly fwd_20 label (20 trading-day forward return), which is a label choice and not the portfolio return calculation. A held stock keeps earning its future return even if it becomes ineligible later; genuinely missing stock-period returns are filled with 0 and recorded as missing_fwd.",
             "FDR q<=0.10 is now enforced with explicit parentheses; corrected results select 2-5 factors (2024 selected 3, with 5 candidates passing) and differ from the earlier buggy run.",
             "mdd is period-end NAV drawdown only (16 quarterly points in quarterly mode); it understates intra-period drawdown. Monthly-path MDD is reported for v5, not for v4.",
             "Static latest industry labels use full-sample classification (a future-information approximation); industry caps and attribution are approximate.",

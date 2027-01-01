@@ -17,6 +17,12 @@ comes from giving more weight to the large value/bank complex.  It reports the
 construction grid explicitly (60 combinations) and uses 70 trials in the
 deflated Sharpe ratio (10 reported variants + 60 grid cells).
 
+Holding-period returns are exact total returns: daily unfiltered fwd_1 is
+compounded from signal-date close to period-end close, and the monthly NAV path
+uses exact month-end total returns.  The earlier report chained month-end
+fwd_20 labels, which dropped month-end days and could reach into the next
+month; those numbers (e.g. 31.10% quarterly high) are superseded.
+
 RESEARCH ONLY — not a whitelist, not production, no clean future OOS.
 """
 
@@ -271,7 +277,7 @@ def main() -> int:
             "universe": f"top {UNIVERSE_TOP} float_mcap (large-cap proxy; v5 used top 300; not official HS300 constituents)",
             "portfolio": f"top {HOLD_N} by composite; float-mcap weighted; high single<=20%/industry<=80%; balanced single<=10%/industry<=35%; industry stock-count cap floor(30*industry_cap)=24/10; static latest industry",
             "cycles": CYCLES,
-            "cost": "same as v5: buy 7.5bp / sell 12.5bp; 2x stress; target-weight turnover; signal-day-close fwd_20 approximation (20 trading days, not strict T+1); unfiltered forward-return panel; no limit-up/suspension/impact/capacity; missing forward months filled 0",
+            "cost": "same as v5: buy 7.5bp / sell 12.5bp; 2x stress; target-weight turnover; signal-day-close execution (not strict T+1); holding-period and monthly-path returns compound daily unfiltered fwd_1 over the exact interval (total return; the old month-end fwd_20 chain was wrong for multi-month holds); no limit-up/suspension/impact/capacity; missing stock-period returns filled 0",
             "train": "trailing 24 months strictly before selection date; 2023 validation segment (design-contaminated); 2024-2026 post-hoc; no clean OOS",
             "validation_rule": "val_2023 = holding periods wholly inside calendar 2023; posthoc_2024_2026 = periods starting in 2024 or later; the two-year 2023-24 period is excluded from both",
             "trial_count": TRIALS,
@@ -300,8 +306,9 @@ def main() -> int:
             "The 60-cell construction grid was explored on 2023-2026; u250/20-80 and u250/10-35 are mid-plateau choices, not the single best cell (u220/25-90 reached higher headline CAGR). Multiple-testing/DSR=0 means this is not statistically validated alpha.",
             "2024 is the largest contribution; 2023 is only 4 quarters and its design is contaminated by full-sample exploration; 2024-2026 are post-hoc; no clean OOS.",
             "Factor evidence is weak in recent years: 2022/2023 select 4 factors all q<=0.10; 2024/2025 have zero factors passing q<=0.10 and use the 6-factor family fallback (q 0.265-0.880); 2025 ocf_to_eps sign flips.",
-            "Static latest industry (full-sample classification, a future-information approximation); top250 float_mcap proxy; mcap weights; no dividends/total-return adjustment for stocks; HS300 is a price index.",
-            "Execution approximated at signal-day close using fwd_20 (20 trading days, not strict T+1); HS300 month-end comparisons; no limit-up/suspension/impact/capacity; one holding-month in each quarterly variant has a genuinely missing forward return and is filled with 0.",
+            "Static latest industry (full-sample classification, a future-information approximation); top250 float_mcap proxy; mcap weights; stock returns use the fwd_1 total-return series (dividend/split adjusted), while HS300 is a price index.",
+            "Execution is at signal-day close (not strict T+1); holding-period and monthly-path returns compound daily fwd_1 over the exact interval; the earlier month-end fwd_20 chaining inflated multi-month results and is superseded; HS300 month-end comparisons; no limit-up/suspension/impact/capacity; genuinely missing stock-period returns are filled with 0.",
+            "2027-01-01 correction: all v4/v5/v6 holding-period returns were recomputed from exact daily total returns. v6 quarterly-high headline CAGR drops from the superseded 31.10% to 24.82% (balanced 27.07% to 22.97%); the old numbers must not be quoted.",
             "monthly_path points are labeled by the month-end they value; mdd_monthly_path is a monthly approximation, not daily MDD; annual/two-year period-end MDD=0 is an artifact.",
             "DSR uses 70 trials as a conservative floor (10 reported variants + 60 construction-grid cells); actual exploratory runs and factor-selection trials are higher; DSR=0 is expected and must not be read as evidence of no effect.",
             "G/H/C/D data remain missing; not fabricated into signals. The higher headline is not broad alpha and should not be sold as a validated strategy.",
