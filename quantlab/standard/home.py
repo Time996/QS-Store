@@ -23,6 +23,7 @@ MODULES = [
         {"href": "shorting_structure.html", "title": "做空生态图", "sub": "机构对冲 / 融券 / 合成空头 / 19因子多空证据", "tag": "可视化", "tone": "amber", "desc": "谁在做空、单股合成空头多不多、19因子多空+197.91%为什么多头拿不到；为什么“能做空≠能吸血”。"},
         {"href": "composite_enhance_v5.html", "title": "v5 多周期高年化可视化", "sub": "1M–24M · high / balanced · 净值/回撤/周期矩阵", "tag": "可视化", "tone": "amber", "desc": "修正多周期收益口径后（月末 fwd_20 连乘改为精确区间总收益）：季度高年化年化 19.72%、月度路径回撤 −7.36%，均衡 19.63%；同时展示周期矩阵、2024 集中贡献、银行暴露与失败边界。"},
         {"href": "composite_enhance_v6.html", "title": "v6 集中度增强可视化", "sub": "v5 → v6 · 24.82% 年化 · 银行 55.5%", "tag": "可视化", "tone": "green", "desc": "同因子引擎、top250 股票池与更高集中度上限：季度高年化 24.82%、均衡 22.97%；高年化档银行平均 55.5%、金融 64.9%，是集中度换收益而非新 alpha。旧版 31.10% 因 fwd_20 连乘口径高估已作废。"},
+        {"href": "rebalance.html", "title": "调仓与换手可视化", "sub": "频率 × 缓冲带 × 换手成本 · 只换人 vs 调权", "tag": "可视化", "tone": "amber", "desc": "v6 季度调仓时间线、换手/成本、频率×缓冲带收益矩阵、年化 vs 换手、partial vs target 对照：缓冲带把周频从 20.75% 拉回 27.07%，但周频 B45 是孤立峰值；只换人不调权更差；季度主策略仍是基准。"},
         {"href": "library.html", "title": "旧因子库（219）", "sub": "219 因子 / 9 族 / 22 文献", "tag": "legacy read-only", "tone": "gray", "desc": "原平台只读候选库；保留为文献/策略参考，不是 canonical 白名单。"},
         {"href": "daily.html", "title": "研究日报", "sub": "当日调仓 / 市场 / 策略", "tag": "旧平台", "tone": "gray", "desc": "原平台每日报告：市场概览、策略选择、当日调仓与 K 线。"},
     ]},

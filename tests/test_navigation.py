@@ -18,7 +18,7 @@ class NavigationTests(unittest.TestCase):
 
     def test_every_page_has_one_global_nav(self):
         for name in ["index.html", "dashboard.html", "standard.html", "wealth.html", "factors.html", "library.html", "full_market.html",
-                     "reference.html", "reference_strategy.html", "realtime.html", "daily.html", "composite_enhance_v5.html", "composite_enhance_v6.html"]:
+                     "reference.html", "reference_strategy.html", "realtime.html", "daily.html", "composite_enhance_v5.html", "composite_enhance_v6.html", "rebalance.html"]:
             txt = (REPORTS / name).read_text(encoding="utf-8")
             self.assertEqual(txt.count('id="ql-site-nav"'), 1, name)
             self.assertIn("ql-nav-on", txt, name)
@@ -29,7 +29,7 @@ class NavigationTests(unittest.TestCase):
     def test_index_links_all_modules(self):
         txt = (REPORTS / "index.html").read_text(encoding="utf-8")
         for href in ["dashboard.html", "standard.html", "wealth.html", "factors.html", "library.html", "full_market.html", "reference.html",
-                     "reference_strategy.html", "realtime.html", "daily.html", "composite_enhance_v5.html", "composite_enhance_v6.html"]:
+                     "reference_strategy.html", "realtime.html", "daily.html", "composite_enhance_v5.html", "composite_enhance_v6.html", "rebalance.html"]:
             self.assertIn(f'href="{href}"', txt)
 
     def test_templates_have_runtime_fallback(self):

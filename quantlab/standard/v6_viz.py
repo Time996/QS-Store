@@ -214,7 +214,7 @@ def render() -> str:
 <li><b>因子引擎未变：</b>与 v5 相同——2022/2023 各选 4 个因子且全部 q≤0.10；2024/2025 无因子通过 q≤0.10，fallback 6 个（q 0.265–0.880）；2025 ocf_to_eps 符号翻负。收益改善来自构造，不是选股因子变强。</li>
 <li><b>口径边界：</b>top250 float_mcap 是代理不是官方 HS300 成分；静态最新行业含全样本信息；按信号日收盘（非严格 T+1）；持有期与月度路径为日 fwd_1 复利的精确区间总收益（总收益含分红/拆股调整；旧月末 fwd_20 连乘口径已作废）；HS300 月末收盘（价格指数）；无涨跌停/停牌/冲击/容量；换手/成本按目标权重、未计漂移和期末清仓；修正后缺失为 0；月度路径回撤非日频。G/H/C/D 缺口未编造；白名单为空，不进生产。</li>
 </ul>
-<div class="small" style="margin-top:8px"><a href="../docs/复合强化策略_v6_集中度增强.md">完整报告：构造网格、选型规则、失效条件</a> · <a href="../docs/复合强化策略_部分调仓与缓冲带.md">部分调仓/缓冲带研究</a> · <a href="composite_enhance_v5.html">v5 可视化</a> · <a href="composite_enhance_v6.json">JSON</a> · <a href="composite_enhance_v6_selections.csv">selections</a> · <a href="composite_enhance_v6_trades.csv">trades</a></div></div>
+<div class="small" style="margin-top:8px"><a href="../docs/复合强化策略_v6_集中度增强.md">完整报告：构造网格、选型规则、失效条件</a> · <a href="rebalance.html">调仓可视化</a> · <a href="../docs/复合强化策略_部分调仓与缓冲带.md">部分调仓/缓冲带研究</a> · <a href="composite_enhance_v5.html">v5 可视化</a> · <a href="composite_enhance_v6.json">JSON</a> · <a href="composite_enhance_v6_selections.csv">selections</a> · <a href="composite_enhance_v6_trades.csv">trades</a></div></div>
 
 <div class="footer">数据：reports/composite_enhance_v6.json、reports/composite_enhance_v5.json、HS300 月末收盘；生成 {{ now }}。图示为研究重放，高年化档收益主要来自银行/金融价值低波周期暴露与集中度；不是广泛 alpha，不构成投资建议。</div>
 </div></body></html>""").render(

@@ -172,6 +172,7 @@
 - **代价**：这是**集中度换收益**，不是新 alpha。高年化档平均银行 **55.5%**、金融 **64.9%**（v5 high 41.5%/53.4%），最大单票 20%/行业 80%；均衡增强档银行 31.3%、金融 47.7%，最大单票 10%/行业 35%。没有杠杆；2023 段仍只有 4 季且设计受全样本影响；2024 仍贡献最大；无干净 OOS。
 - **不稳健**：DSR 用 70 trials（10 变体 + 60 网格）季度档 **0.000**；仅按 10 变体计高年化季度 DSR 0.013。60 网格 + 邻域/因子频率/加权敏感性仍有明显选择偏差；修正后网格最高为 u220/25-90 约 26.29%，v6 未取最高点。**研究候选、不进白名单、不改生产**。
 - **部分调仓/缓冲带研究**：回应“不是所有都要调”，测试了 weekly/monthly/quarterly review、缓冲带 B、只换掉出者（权重保留）与目标权重再平衡。结论：缓冲带能明显降低高频全重建的换手并提高其净收益（周频全重建 20.75% → B=45 target 27.07%），但 B=45 是孤立峰值且回撤更大；纯 partial 不重置权重更差；修正口径下没有稳健超过季度主策略的更高频方案。详见 `docs/复合强化策略_部分调仓与缓冲带.md`、脚本 `scripts/composite_buffer_study.py`、结果 `reports/composite_enhance_buffer.json`。
+- **调仓可视化**：`reports/rebalance.html`（首页/全站导航“调仓可视化”）：v6 季度主策略逐季换手/换入只数时间线、频率×缓冲带收益矩阵、年化 vs 年化换手散点、partial vs target 与 2023–24/2025–26 分年对照；静态预览 `reports/rebalance_preview.png`；由 `python -X utf8 -m quantlab.standard rebalanceviz` 生成，`standard site` 自动重建（当前 15 页）。
 - **文件**：报告 `docs/复合强化策略_v6_集中度增强.md`；结果 `reports/composite_enhance_v6.json`、`_trades.csv`、`_selections.csv`；可视化 `reports/composite_enhance_v6.html`（导航“v6集中增强”，静态预览 `reports/composite_enhance_v6_preview.png`）；由 `python -X utf8 -m quantlab.pipeline.composite_enhance_v6` 与 `python -X utf8 -m quantlab.standard v6viz` 重建。
 
 ## 目录结构

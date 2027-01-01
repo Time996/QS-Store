@@ -27,6 +27,7 @@ NAV = [
     {"id": "library", "label": "因子库", "href": "factors.html"},
     {"id": "v5", "label": "v5多周期", "href": "composite_enhance_v5.html"},
     {"id": "v6", "label": "v6集中增强", "href": "composite_enhance_v6.html"},
+    {"id": "rebalance", "label": "调仓可视化", "href": "rebalance.html"},
     {"id": "fullmarket", "label": "全市场", "href": "full_market.html"},
     {"id": "reference", "label": "参考组合", "href": "reference.html"},
     {"id": "realtime", "label": "实时", "href": "realtime.html"},
@@ -36,6 +37,7 @@ ACTIVE = {"index.html": "home", "dashboard.html": "dashboard", "standard.html": 
           "factors.html": "library", "library.html": "library",
           "composite_enhance_v5.html": "v5",
           "composite_enhance_v6.html": "v6",
+          "rebalance.html": "rebalance",
           "full_market.html": "fullmarket", "reference.html": "reference", "reference_strategy.html": "reference",
           "realtime.html": "realtime", "daily.html": "daily"}
 
