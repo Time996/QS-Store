@@ -1,0 +1,6877 @@
+{
+  "schema": "ml_selection_study_v1",
+  "generated_at": "2027-01-01T20:21:17+0800",
+  "protocol": "docs/横截面机器学习选股研究_预注册.md",
+  "data": {
+    "panel": "E:\\变现\\系统量化研究平台\\data_lake\\factors\\fullA_v2\\factor_panel.parquet",
+    "train_start": "2020-01-01",
+    "folds": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "universe": "top250 float_mcap",
+    "label": "fwd_20 (training only)",
+    "return_label": "daily fwd_1 compounded"
+  },
+  "instrument": {
+    "schema": "ml_selection_study_v1",
+    "status": "research only; historical annual extrapolation; 2024-2026 observed elsewhere; not clean OOS; not production",
+    "trial_count": 8,
+    "v6_trials_previously_disclosed": 70,
+    "dsr_trials": {
+      "new_ml": 8,
+      "conservative_ml_plus_v6": 78
+    },
+    "primary": "fusion_high",
+    "models": [
+      "ridge",
+      "gbdt",
+      "mlp",
+      "fusion"
+    ],
+    "profiles": {
+      "high": {
+        "max_stock": 0.2,
+        "max_industry": 0.8,
+        "label": "集中增强（单票≤20%/行业≤80%）"
+      },
+      "balanced": {
+        "max_stock": 0.1,
+        "max_industry": 0.35,
+        "label": "均衡增强（单票≤10%/行业≤35%）"
+      }
+    },
+    "features": [
+      "ret_1",
+      "ret_5",
+      "ret_20",
+      "ret_60",
+      "ret_120",
+      "ret_250",
+      "vol_20",
+      "vol_60",
+      "downside_vol_20",
+      "rsi_14",
+      "ma20_gap",
+      "ma60_gap",
+      "ma200_gap",
+      "rsv_20",
+      "high_250_gap",
+      "range_20",
+      "close_pos",
+      "upper_wick",
+      "lower_wick",
+      "turn_20",
+      "turn_ratio_5_20",
+      "amount_20",
+      "amount_ratio_20",
+      "amihud_20",
+      "ep_ttm",
+      "bp",
+      "roe_ttm",
+      "ocf_yield",
+      "ocf_to_eps",
+      "gross_margin",
+      "revenue_yoy",
+      "net_profit_yoy",
+      "log_float_mcap"
+    ],
+    "folds": [
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "seeds": [
+      19,
+      43,
+      71
+    ],
+    "hyperparameters": {
+      "ridge_alpha": 30.0,
+      "gbdt": {
+        "max_iter": 150,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 100,
+        "l2_regularization": 1.0,
+        "early_stopping": false,
+        "random_state": 42
+      },
+      "mlp": {
+        "hidden_layer_sizes": [
+          64,
+          32
+        ],
+        "activation": "relu",
+        "solver": "adam",
+        "alpha": 0.01,
+        "batch_size": 256,
+        "learning_rate_init": 0.001,
+        "max_iter": 300,
+        "early_stopping": false
+      }
+    }
+  },
+  "v6_benchmark_check": {
+    "high": {
+      "published_variant": "quarterly_high",
+      "ours": {
+        "cagr": 0.2482,
+        "total": 1.4276,
+        "sharpe": 1.77,
+        "mdd": -0.0566,
+        "mdd_monthly_path": -0.0606,
+        "avg_turnover": 1.04,
+        "total_cost": 0.0164,
+        "cost_stress2_cagr": 0.2431
+      },
+      "published": {
+        "cagr": 0.2482,
+        "total": 1.4276,
+        "sharpe": 1.77,
+        "mdd": -0.0566,
+        "mdd_monthly_path": -0.0606,
+        "avg_turnover": 1.04,
+        "total_cost": 0.0164,
+        "cost_stress2_cagr": 0.2431
+      },
+      "diff": {
+        "cagr": 0.0,
+        "total": 0.0,
+        "sharpe": 0.0,
+        "mdd": 0.0,
+        "mdd_monthly_path": 0.0,
+        "avg_turnover": 0.0,
+        "total_cost": 0.0,
+        "cost_stress2_cagr": 0.0
+      },
+      "max_abs_diff": 0.0,
+      "yearly_match": true
+    },
+    "balanced": {
+      "published_variant": "quarterly_balanced",
+      "ours": {
+        "cagr": 0.2297,
+        "total": 1.2867,
+        "sharpe": 1.44,
+        "mdd": -0.0576,
+        "mdd_monthly_path": -0.0594,
+        "avg_turnover": 1.166,
+        "total_cost": 0.0184,
+        "cost_stress2_cagr": 0.2241
+      },
+      "published": {
+        "cagr": 0.2297,
+        "total": 1.2867,
+        "sharpe": 1.44,
+        "mdd": -0.0576,
+        "mdd_monthly_path": -0.0594,
+        "avg_turnover": 1.166,
+        "total_cost": 0.0184,
+        "cost_stress2_cagr": 0.2241
+      },
+      "diff": {
+        "cagr": 0.0,
+        "total": 0.0,
+        "sharpe": 0.0,
+        "mdd": 0.0,
+        "mdd_monthly_path": 0.0,
+        "avg_turnover": 0.0,
+        "total_cost": 0.0,
+        "cost_stress2_cagr": 0.0
+      },
+      "max_abs_diff": 0.0,
+      "yearly_match": true
+    }
+  },
+  "fold_details": [
+    {
+      "fold_year": 2023,
+      "selection_date": "2022-12-30",
+      "train_months": 35,
+      "train_first": "2020-01-23",
+      "train_last": "2022-11-30",
+      "test_first": "2022-12-30",
+      "test_last": "2023-11-30",
+      "train_rows": 8750,
+      "fit_seconds": 15.98
+    },
+    {
+      "fold_year": 2024,
+      "selection_date": "2023-12-29",
+      "train_months": 47,
+      "train_first": "2020-01-23",
+      "train_last": "2023-11-30",
+      "test_first": "2023-12-29",
+      "test_last": "2024-11-29",
+      "train_rows": 11750,
+      "fit_seconds": 20.83
+    },
+    {
+      "fold_year": 2025,
+      "selection_date": "2024-12-31",
+      "train_months": 59,
+      "train_first": "2020-01-23",
+      "train_last": "2024-11-29",
+      "test_first": "2024-12-31",
+      "test_last": "2025-11-28",
+      "train_rows": 14750,
+      "fit_seconds": 22.6
+    },
+    {
+      "fold_year": 2026,
+      "selection_date": "2025-12-31",
+      "train_months": 71,
+      "train_first": "2020-01-23",
+      "train_last": "2025-11-28",
+      "test_first": "2025-12-31",
+      "test_last": "2026-11-30",
+      "train_rows": 17750,
+      "fit_seconds": 26.17
+    }
+  ],
+  "monthly_ic": {
+    "ridge": {
+      "months": 48,
+      "mean_ic": 0.0849,
+      "ic_t": 2.1,
+      "ic_block_p": 0.0010005002501250625,
+      "mean_top30_spread": 0.0115,
+      "years": {
+        "2023": {
+          "months": 12,
+          "mean_ic": 0.0937,
+          "mean_top30_spread": 0.0145
+        },
+        "2024": {
+          "months": 12,
+          "mean_ic": 0.1192,
+          "mean_top30_spread": 0.0138
+        },
+        "2025": {
+          "months": 12,
+          "mean_ic": 0.0314,
+          "mean_top30_spread": -0.0008
+        },
+        "2026": {
+          "months": 12,
+          "mean_ic": 0.0952,
+          "mean_top30_spread": 0.0184
+        }
+      },
+      "note": "monthly 20-day labels overlap; t and block p are descriptive"
+    },
+    "gbdt": {
+      "months": 48,
+      "mean_ic": 0.096,
+      "ic_t": 2.93,
+      "ic_block_p": 0.0,
+      "mean_top30_spread": 0.0102,
+      "years": {
+        "2023": {
+          "months": 12,
+          "mean_ic": 0.0779,
+          "mean_top30_spread": 0.0047
+        },
+        "2024": {
+          "months": 12,
+          "mean_ic": 0.1161,
+          "mean_top30_spread": 0.0105
+        },
+        "2025": {
+          "months": 12,
+          "mean_ic": 0.0707,
+          "mean_top30_spread": 0.001
+        },
+        "2026": {
+          "months": 12,
+          "mean_ic": 0.1194,
+          "mean_top30_spread": 0.0245
+        }
+      },
+      "note": "monthly 20-day labels overlap; t and block p are descriptive"
+    },
+    "mlp": {
+      "months": 48,
+      "mean_ic": 0.0334,
+      "ic_t": 1.71,
+      "ic_block_p": 0.029014507253626812,
+      "mean_top30_spread": 0.0026,
+      "years": {
+        "2023": {
+          "months": 12,
+          "mean_ic": 0.0239,
+          "mean_top30_spread": -0.0035
+        },
+        "2024": {
+          "months": 12,
+          "mean_ic": 0.0186,
+          "mean_top30_spread": -0.0037
+        },
+        "2025": {
+          "months": 12,
+          "mean_ic": 0.0236,
+          "mean_top30_spread": 0.0071
+        },
+        "2026": {
+          "months": 12,
+          "mean_ic": 0.0676,
+          "mean_top30_spread": 0.0106
+        }
+      },
+      "note": "monthly 20-day labels overlap; t and block p are descriptive"
+    },
+    "fusion": {
+      "months": 48,
+      "mean_ic": 0.0842,
+      "ic_t": 2.34,
+      "ic_block_p": 0.0,
+      "mean_top30_spread": 0.0108,
+      "years": {
+        "2023": {
+          "months": 12,
+          "mean_ic": 0.0848,
+          "mean_top30_spread": 0.0065
+        },
+        "2024": {
+          "months": 12,
+          "mean_ic": 0.1004,
+          "mean_top30_spread": 0.0124
+        },
+        "2025": {
+          "months": 12,
+          "mean_ic": 0.0446,
+          "mean_top30_spread": 0.0016
+        },
+        "2026": {
+          "months": 12,
+          "mean_ic": 0.1071,
+          "mean_top30_spread": 0.0225
+        }
+      },
+      "note": "monthly 20-day labels overlap; t and block p are descriptive"
+    }
+  },
+  "strategies": {
+    "v6_high": {
+      "all": {
+        "periods": 16,
+        "total": 1.4276,
+        "cagr": 0.2482,
+        "vol": 0.1243,
+        "sharpe": 1.77,
+        "mdd": -0.0566,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0536,
+        "excess_hs_t": 1.95,
+        "excess_hs_ir": 0.98,
+        "win_vs_hs": 0.875,
+        "excess_pool_mean": 0.0528,
+        "excess_pool_t": 1.94,
+        "excess_pool_ir": 0.97,
+        "win_vs_pool": 0.875,
+        "avg_turnover": 1.04,
+        "total_cost": 0.0164,
+        "total_cost_stress2": 0.0328,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 1.3881,
+        "cagr": 0.2431,
+        "vol": 0.1245,
+        "sharpe": 1.73,
+        "mdd": -0.0593,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0525,
+        "excess_hs_t": 1.91,
+        "excess_hs_ir": 0.96,
+        "win_vs_hs": 0.875,
+        "excess_pool_mean": 0.0517,
+        "excess_pool_t": 1.9,
+        "excess_pool_ir": 0.95,
+        "win_vs_pool": 0.875,
+        "avg_turnover": 1.04,
+        "total_cost": 0.0164,
+        "total_cost_stress2": 0.0328,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.0606,
+      "yearly": {
+        "2023": 0.1807,
+        "2024": 0.4726,
+        "2025": 0.2164,
+        "2026": 0.1478
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.02208812
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.02427725
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.07755492
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.14369227
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.15473394
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.14184906
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.24971453
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.17399425
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.19178444
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.18005542
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 1.18770814
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 1.18073281
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 1.26625705
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.31816864
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.31281796
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.35764781
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.3804319
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.40749515
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.47297705
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.46342592
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.6350673
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.57998497
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.6138775
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.73878135
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.71741578
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.70612426
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.72075185
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.73527572
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.79114276
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.89511617
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.96408698
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.98082937
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.89592882
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 2.04681706
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 2.08964531
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 2.11499219
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 2.03199141
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 2.06527636
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 2.09441179
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 2.12121313
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 2.06255604
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.9952968
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 2.33326144
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 2.3021448
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 2.31064133
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 2.29729433
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 2.34072329
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 2.4275937
+        }
+      ],
+      "avg_turnover_ex_first": 1.043,
+      "dsr": {
+        "n_trials_8": 0.035,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.5554,
+          "炼化及贸易": 0.0644,
+          "证券Ⅱ": 0.0627,
+          "铁路公路": 0.033,
+          "通信服务": 0.032,
+          "航运港口": 0.0315,
+          "保险Ⅱ": 0.031,
+          "电力": 0.0235
+        },
+        "bank_avg_weight": 0.5554,
+        "financial_avg_weight": 0.6491
+      },
+      "top_holdings_last": [
+        {
+          "code": "sz.000858",
+          "industry": "白酒Ⅱ",
+          "weight": 0.0825
+        },
+        {
+          "code": "sz.000651",
+          "industry": "白色家电",
+          "weight": 0.064
+        },
+        {
+          "code": "sh.601668",
+          "industry": "房屋建设Ⅱ",
+          "weight": 0.0544
+        },
+        {
+          "code": "sh.601766",
+          "industry": "轨交设备Ⅱ",
+          "weight": 0.0457
+        },
+        {
+          "code": "sh.601818",
+          "industry": "银行Ⅱ",
+          "weight": 0.0428
+        },
+        {
+          "code": "sh.601688",
+          "industry": "证券Ⅱ",
+          "weight": 0.0394
+        },
+        {
+          "code": "sh.600018",
+          "industry": "航运港口",
+          "weight": 0.0385
+        },
+        {
+          "code": "sz.000792",
+          "industry": "农化制品",
+          "weight": 0.0382
+        },
+        {
+          "code": "sz.000063",
+          "industry": "通信设备",
+          "weight": 0.0374
+        },
+        {
+          "code": "sh.601336",
+          "industry": "保险Ⅱ",
+          "weight": 0.0356
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "v6_balanced": {
+      "all": {
+        "periods": 16,
+        "total": 1.2867,
+        "cagr": 0.2297,
+        "vol": 0.1431,
+        "sharpe": 1.44,
+        "mdd": -0.0576,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0502,
+        "excess_hs_t": 1.96,
+        "excess_hs_ir": 0.98,
+        "win_vs_hs": 0.812,
+        "excess_pool_mean": 0.0493,
+        "excess_pool_t": 1.92,
+        "excess_pool_ir": 0.96,
+        "win_vs_pool": 0.875,
+        "avg_turnover": 1.166,
+        "total_cost": 0.0184,
+        "total_cost_stress2": 0.0368,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 1.245,
+        "cagr": 0.2241,
+        "vol": 0.1432,
+        "sharpe": 1.41,
+        "mdd": -0.0604,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.049,
+        "excess_hs_t": 1.92,
+        "excess_hs_ir": 0.96,
+        "win_vs_hs": 0.812,
+        "excess_pool_mean": 0.0481,
+        "excess_pool_t": 1.87,
+        "excess_pool_ir": 0.94,
+        "win_vs_pool": 0.875,
+        "avg_turnover": 1.166,
+        "total_cost": 0.0184,
+        "total_cost_stress2": 0.0368,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.0594,
+      "yearly": {
+        "2023": 0.1817,
+        "2024": 0.4715,
+        "2025": 0.1707,
+        "2026": 0.1233
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.03525108
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.04962626
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.15264925
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.19234878
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.17534604
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.15961561
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.25448659
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.19467011
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.21469357
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.19188164
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 1.18933713
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 1.1817353
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 1.23027738
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.28067511
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.2695248
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.30656893
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.34740347
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.33650221
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.39640644
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.38171485
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.63463628
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.5884443
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.65157711
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.73887465
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.71192657
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.70842967
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.71599592
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.70637904
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.75790772
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.83421649
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.90636375
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.93242867
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.85791223
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.96660857
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 2.00307727
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 2.03569532
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.964616
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.99696774
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 2.0138421
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 2.03948996
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.98309273
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.91842477
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 2.21845188
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 2.17262204
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 2.17635672
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 2.16398763
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 2.20489651
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 2.28672603
+        }
+      ],
+      "avg_turnover_ex_first": 1.177,
+      "dsr": {
+        "n_trials_8": 0.001,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.3133,
+          "证券Ⅱ": 0.1102,
+          "炼化及贸易": 0.0675,
+          "铁路公路": 0.055,
+          "保险Ⅱ": 0.0536,
+          "航运港口": 0.047,
+          "乘用车": 0.0425,
+          "电力": 0.0424
+        },
+        "bank_avg_weight": 0.3133,
+        "financial_avg_weight": 0.477
+      },
+      "top_holdings_last": [
+        {
+          "code": "sz.000858",
+          "industry": "白酒Ⅱ",
+          "weight": 0.0825
+        },
+        {
+          "code": "sz.000651",
+          "industry": "白色家电",
+          "weight": 0.064
+        },
+        {
+          "code": "sh.601668",
+          "industry": "房屋建设Ⅱ",
+          "weight": 0.0544
+        },
+        {
+          "code": "sh.601766",
+          "industry": "轨交设备Ⅱ",
+          "weight": 0.0457
+        },
+        {
+          "code": "sh.601818",
+          "industry": "银行Ⅱ",
+          "weight": 0.0428
+        },
+        {
+          "code": "sh.601688",
+          "industry": "证券Ⅱ",
+          "weight": 0.0394
+        },
+        {
+          "code": "sh.600018",
+          "industry": "航运港口",
+          "weight": 0.0385
+        },
+        {
+          "code": "sz.000792",
+          "industry": "农化制品",
+          "weight": 0.0382
+        },
+        {
+          "code": "sz.000063",
+          "industry": "通信设备",
+          "weight": 0.0374
+        },
+        {
+          "code": "sh.601336",
+          "industry": "保险Ⅱ",
+          "weight": 0.0356
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "ridge_high": {
+      "all": {
+        "periods": 16,
+        "total": 0.6462,
+        "cagr": 0.1327,
+        "vol": 0.1644,
+        "sharpe": 0.75,
+        "mdd": -0.1595,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0297,
+        "excess_hs_t": 0.98,
+        "excess_hs_ir": 0.49,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0288,
+        "excess_pool_t": 0.96,
+        "excess_pool_ir": 0.48,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.116,
+        "total_cost": 0.0176,
+        "total_cost_stress2": 0.0352,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.6175,
+        "cagr": 0.1277,
+        "vol": 0.1646,
+        "sharpe": 0.73,
+        "mdd": -0.162,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0285,
+        "excess_hs_t": 0.95,
+        "excess_hs_ir": 0.47,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0277,
+        "excess_pool_t": 0.92,
+        "excess_pool_ir": 0.46,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.116,
+        "total_cost": 0.0176,
+        "total_cost_stress2": 0.0352,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.1595,
+      "yearly": {
+        "2023": 0.0169,
+        "2024": 0.4586,
+        "2025": 0.156,
+        "2026": -0.0398
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.01043364
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.01796111
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.05412001
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.14279592
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.1241556
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.11439233
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.19193828
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.14269866
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.14681499
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.06388129
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 1.03921503
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 1.01686008
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 1.10145979
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.15460865
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.16556237
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.21231542
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.22718973
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.24495273
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.29017734
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.2785089
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.40187219
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.33810688
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.35630301
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.48315357
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.46547081
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.45417498
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.47749765
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.47871397
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.5386007
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.6148187
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.63464972
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.62644198
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.56028795
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.64668859
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.69817935
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.71448381
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.64509087
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.62550983
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.56525167
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.55604803
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.50466759
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.44110047
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.64404181
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.66127412
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.65525703
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.62294893
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 1.67404546
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.64624297
+        }
+      ],
+      "avg_turnover_ex_first": 1.123,
+      "dsr": {
+        "n_trials_8": 0.0,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.5197,
+          "保险Ⅱ": 0.0938,
+          "炼化及贸易": 0.0812,
+          "证券Ⅱ": 0.0411,
+          "电力": 0.034,
+          "铁路公路": 0.0241,
+          "通信服务": 0.0236,
+          "乘用车": 0.0196
+        },
+        "bank_avg_weight": 0.5197,
+        "financial_avg_weight": 0.6546
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.601988",
+          "industry": "银行Ⅱ",
+          "weight": 0.2
+        },
+        {
+          "code": "sh.600900",
+          "industry": "电力",
+          "weight": 0.102
+        },
+        {
+          "code": "sz.300502",
+          "industry": "通信设备",
+          "weight": 0.0712
+        },
+        {
+          "code": "sh.601728",
+          "industry": "通信服务",
+          "weight": 0.0711
+        },
+        {
+          "code": "sh.601658",
+          "industry": "银行Ⅱ",
+          "weight": 0.0578
+        },
+        {
+          "code": "sh.601166",
+          "industry": "银行Ⅱ",
+          "weight": 0.0558
+        },
+        {
+          "code": "sz.002142",
+          "industry": "银行Ⅱ",
+          "weight": 0.0341
+        },
+        {
+          "code": "sz.000001",
+          "industry": "银行Ⅱ",
+          "weight": 0.0328
+        },
+        {
+          "code": "sz.000725",
+          "industry": "光学光电子",
+          "weight": 0.0295
+        },
+        {
+          "code": "sh.601668",
+          "industry": "房屋建设Ⅱ",
+          "weight": 0.0262
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "ridge_balanced": {
+      "all": {
+        "periods": 16,
+        "total": 0.3593,
+        "cagr": 0.0798,
+        "vol": 0.1577,
+        "sharpe": 0.47,
+        "mdd": -0.165,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0172,
+        "excess_hs_t": 0.6,
+        "excess_hs_ir": 0.3,
+        "win_vs_hs": 0.625,
+        "excess_pool_mean": 0.0163,
+        "excess_pool_t": 0.58,
+        "excess_pool_ir": 0.29,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.286,
+        "total_cost": 0.0203,
+        "total_cost_stress2": 0.0406,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.3319,
+        "cagr": 0.0743,
+        "vol": 0.1578,
+        "sharpe": 0.44,
+        "mdd": -0.1673,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0159,
+        "excess_hs_t": 0.56,
+        "excess_hs_ir": 0.28,
+        "win_vs_hs": 0.625,
+        "excess_pool_mean": 0.015,
+        "excess_pool_t": 0.53,
+        "excess_pool_ir": 0.27,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.286,
+        "total_cost": 0.0203,
+        "total_cost_stress2": 0.0406,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.165,
+      "yearly": {
+        "2023": 0.0004,
+        "2024": 0.342,
+        "2025": 0.1201,
+        "2026": -0.0961
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.01653095
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.02490011
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.05839252
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.14727083
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.11082773
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.100165
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.17929021
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.1258224
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.11960417
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.03871991
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 1.02020929
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 1.00035457
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 1.06963862
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.12445192
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.12718733
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.16419381
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.1824712
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.17855616
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.18663565
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.14340579
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.32686423
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.24783654
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.25662557
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.3424624
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.29775127
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.28678155
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.30217992
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.29196988
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.3637193
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.42749294
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.44656169
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.44369373
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.38291013
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.4571004
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.48721472
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.50375283
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.44604409
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.43269305
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.37670162
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.36919363
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.31896574
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.25565626
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.41176059
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.42452269
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.411776
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.3390256
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 1.37854407
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.35931329
+        }
+      ],
+      "avg_turnover_ex_first": 1.305,
+      "dsr": {
+        "n_trials_8": 0.0,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.3164,
+          "保险Ⅱ": 0.1284,
+          "炼化及贸易": 0.0822,
+          "证券Ⅱ": 0.0571,
+          "电力": 0.0556,
+          "铁路公路": 0.0344,
+          "通信服务": 0.0313,
+          "航运港口": 0.0272
+        },
+        "bank_avg_weight": 0.3164,
+        "financial_avg_weight": 0.502
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.600900",
+          "industry": "电力",
+          "weight": 0.1
+        },
+        {
+          "code": "sz.300502",
+          "industry": "通信设备",
+          "weight": 0.0973
+        },
+        {
+          "code": "sh.601728",
+          "industry": "通信服务",
+          "weight": 0.0971
+        },
+        {
+          "code": "sh.601166",
+          "industry": "银行Ⅱ",
+          "weight": 0.0762
+        },
+        {
+          "code": "sh.601816",
+          "industry": "铁路公路",
+          "weight": 0.0464
+        },
+        {
+          "code": "sz.000001",
+          "industry": "银行Ⅱ",
+          "weight": 0.0448
+        },
+        {
+          "code": "sz.000725",
+          "industry": "光学光电子",
+          "weight": 0.0403
+        },
+        {
+          "code": "sh.601668",
+          "industry": "房屋建设Ⅱ",
+          "weight": 0.0358
+        },
+        {
+          "code": "sh.601985",
+          "industry": "电力",
+          "weight": 0.0342
+        },
+        {
+          "code": "sh.600176",
+          "industry": "玻璃玻纤",
+          "weight": 0.0312
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "gbdt_high": {
+      "all": {
+        "periods": 16,
+        "total": 0.9985,
+        "cagr": 0.189,
+        "vol": 0.1357,
+        "sharpe": 1.25,
+        "mdd": -0.089,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0412,
+        "excess_hs_t": 1.63,
+        "excess_hs_ir": 0.82,
+        "win_vs_hs": 0.75,
+        "excess_pool_mean": 0.0403,
+        "excess_pool_t": 1.59,
+        "excess_pool_ir": 0.79,
+        "win_vs_pool": 0.75,
+        "avg_turnover": 1.236,
+        "total_cost": 0.0195,
+        "total_cost_stress2": 0.039,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.9598,
+        "cagr": 0.1832,
+        "vol": 0.1357,
+        "sharpe": 1.22,
+        "mdd": -0.0935,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0399,
+        "excess_hs_t": 1.58,
+        "excess_hs_ir": 0.79,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0391,
+        "excess_pool_t": 1.54,
+        "excess_pool_ir": 0.77,
+        "win_vs_pool": 0.75,
+        "avg_turnover": 1.236,
+        "total_cost": 0.0195,
+        "total_cost_stress2": 0.039,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.1396,
+      "yearly": {
+        "2023": -0.0534,
+        "2024": 0.4495,
+        "2025": 0.2047,
+        "2026": 0.2091
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.02614596
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.02112217
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.03910975
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.09092226
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.05787821
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.02775492
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.10021413
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.03960489
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.03082763
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 0.96053063
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 0.95169181
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 0.9466036
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 0.98728316
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.05371935
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.05873201
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.09286238
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.11630044
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.12674645
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.15195431
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.14332462
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.32050412
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.24799463
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.2566211
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.37206568
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.36097009
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.34306381
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.35648985
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.38268583
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.40994228
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.48017416
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.53268785
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.56841627
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.5076988
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.59207313
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.61376797
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.65292815
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.66812522
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.64714682
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.65301334
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.72158377
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.69130825
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.64294831
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.85528435
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.88922273
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.90302409
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.95658312
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 2.01092715
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.99852115
+        }
+      ],
+      "avg_turnover_ex_first": 1.252,
+      "dsr": {
+        "n_trials_8": 0.001,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.4978,
+          "炼化及贸易": 0.0709,
+          "保险Ⅱ": 0.0643,
+          "证券Ⅱ": 0.0376,
+          "煤炭开采": 0.0346,
+          "电力": 0.0333,
+          "光伏设备": 0.0195,
+          "通信服务": 0.019
+        },
+        "bank_avg_weight": 0.4978,
+        "financial_avg_weight": 0.5996
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.601398",
+          "industry": "银行Ⅱ",
+          "weight": 0.2
+        },
+        {
+          "code": "sh.601288",
+          "industry": "银行Ⅱ",
+          "weight": 0.2
+        },
+        {
+          "code": "sh.601988",
+          "industry": "银行Ⅱ",
+          "weight": 0.1297
+        },
+        {
+          "code": "sh.600036",
+          "industry": "银行Ⅱ",
+          "weight": 0.0778
+        },
+        {
+          "code": "sh.600900",
+          "industry": "电力",
+          "weight": 0.0639
+        },
+        {
+          "code": "sh.601658",
+          "industry": "银行Ⅱ",
+          "weight": 0.0362
+        },
+        {
+          "code": "sh.601998",
+          "industry": "银行Ⅱ",
+          "weight": 0.0339
+        },
+        {
+          "code": "sz.002384",
+          "industry": "元件",
+          "weight": 0.0212
+        },
+        {
+          "code": "sh.600919",
+          "industry": "银行Ⅱ",
+          "weight": 0.0208
+        },
+        {
+          "code": "sz.000001",
+          "industry": "银行Ⅱ",
+          "weight": 0.0205
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "gbdt_balanced": {
+      "all": {
+        "periods": 16,
+        "total": 0.4955,
+        "cagr": 0.1059,
+        "vol": 0.1456,
+        "sharpe": 0.66,
+        "mdd": -0.1068,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0228,
+        "excess_hs_t": 1.09,
+        "excess_hs_ir": 0.54,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0219,
+        "excess_pool_t": 1.03,
+        "excess_pool_ir": 0.51,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.395,
+        "total_cost": 0.0221,
+        "total_cost_stress2": 0.0441,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.4628,
+        "cagr": 0.0998,
+        "vol": 0.1455,
+        "sharpe": 0.62,
+        "mdd": -0.111,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0213,
+        "excess_hs_t": 1.02,
+        "excess_hs_ir": 0.51,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0205,
+        "excess_pool_t": 0.96,
+        "excess_pool_ir": 0.48,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.395,
+        "total_cost": 0.0221,
+        "total_cost_stress2": 0.0441,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.15,
+      "yearly": {
+        "2023": -0.0744,
+        "2024": 0.4035,
+        "2025": 0.104,
+        "2026": 0.0427
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.02713618
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.02156475
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.0363579
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.07266125
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.04197647
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.01731434
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.08905906
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.02906434
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.02037607
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 0.93673512
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 0.92648651
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 0.92564766
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 0.94796382
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.02272142
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.03173848
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.06183947
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.07942655
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.07692937
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.09084692
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.06802921
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.27620578
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.18453405
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.20425861
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.29912404
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.25969749
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.23334441
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.23544944
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.24745305
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.28557204
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.32571523
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.36407612
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.38505392
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.33166555
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.39688469
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.40560779
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.43427984
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.46166375
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.44164328
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.38349553
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.49600748
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.47618127
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.45772043
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.61193169
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.63515937
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.60169427
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.49108999
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 1.55382433
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.49552296
+        }
+      ],
+      "avg_turnover_ex_first": 1.421,
+      "dsr": {
+        "n_trials_8": 0.0,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.3052,
+          "保险Ⅱ": 0.0876,
+          "证券Ⅱ": 0.0639,
+          "炼化及贸易": 0.06,
+          "电力": 0.0565,
+          "煤炭开采": 0.0361,
+          "乘用车": 0.0295,
+          "通信服务": 0.0267
+        },
+        "bank_avg_weight": 0.3052,
+        "financial_avg_weight": 0.4567
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.600900",
+          "industry": "电力",
+          "weight": 0.1
+        },
+        {
+          "code": "sh.601398",
+          "industry": "银行Ⅱ",
+          "weight": 0.0686
+        },
+        {
+          "code": "sh.601988",
+          "industry": "银行Ⅱ",
+          "weight": 0.0686
+        },
+        {
+          "code": "sz.002384",
+          "industry": "元件",
+          "weight": 0.0638
+        },
+        {
+          "code": "sh.601658",
+          "industry": "银行Ⅱ",
+          "weight": 0.0493
+        },
+        {
+          "code": "sh.600887",
+          "industry": "饮料乳品",
+          "weight": 0.0472
+        },
+        {
+          "code": "sh.601998",
+          "industry": "银行Ⅱ",
+          "weight": 0.0461
+        },
+        {
+          "code": "sh.601066",
+          "industry": "证券Ⅱ",
+          "weight": 0.0411
+        },
+        {
+          "code": "sh.600487",
+          "industry": "通信设备",
+          "weight": 0.037
+        },
+        {
+          "code": "sh.600050",
+          "industry": "通信服务",
+          "weight": 0.036
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "mlp_high": {
+      "all": {
+        "periods": 16,
+        "total": 0.1957,
+        "cagr": 0.0457,
+        "vol": 0.1825,
+        "sharpe": 0.25,
+        "mdd": -0.1497,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.01,
+        "excess_hs_t": 0.48,
+        "excess_hs_ir": 0.24,
+        "win_vs_hs": 0.562,
+        "excess_pool_mean": 0.0091,
+        "excess_pool_t": 0.46,
+        "excess_pool_ir": 0.23,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.699,
+        "total_cost": 0.0269,
+        "total_cost_stress2": 0.0539,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.1638,
+        "cagr": 0.0387,
+        "vol": 0.1822,
+        "sharpe": 0.21,
+        "mdd": -0.1555,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0083,
+        "excess_hs_t": 0.4,
+        "excess_hs_ir": 0.2,
+        "win_vs_hs": 0.562,
+        "excess_pool_mean": 0.0074,
+        "excess_pool_t": 0.38,
+        "excess_pool_ir": 0.19,
+        "win_vs_pool": 0.625,
+        "avg_turnover": 1.699,
+        "total_cost": 0.0269,
+        "total_cost_stress2": 0.0539,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.175,
+      "yearly": {
+        "2023": -0.0297,
+        "2024": 0.1245,
+        "2025": 0.2887,
+        "2026": -0.1497
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.03236986
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.03878331
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.06684361
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.0806676
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.03775292
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.05729922
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.10180243
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.04799017
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.06283774
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.02712722
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 0.99064151
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 0.97032132
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 1.01563585
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.08284793
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.10140117
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.1225348
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.13178275
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.13809736
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.11743975
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.02224495
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.22237711
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.07140807
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.0648082
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.09112793
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.08106044
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.06831272
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.0776525
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.06766468
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.09084981
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.10654402
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.20026231
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.31671098
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.33554145
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.41533682
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.4152444
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.40611917
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.44927845
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.44304128
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.31781287
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.34644596
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.34921129
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.29681707
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.38781371
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.44004015
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.40565056
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.23860255
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 1.25792677
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.19566969
+        }
+      ],
+      "avg_turnover_ex_first": 1.746,
+      "dsr": {
+        "n_trials_8": 0.0,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.2734,
+          "炼化及贸易": 0.065,
+          "白酒Ⅱ": 0.0527,
+          "保险Ⅱ": 0.0493,
+          "证券Ⅱ": 0.0349,
+          "煤炭开采": 0.0323,
+          "消费电子": 0.0311,
+          "电力": 0.0308
+        },
+        "bank_avg_weight": 0.2734,
+        "financial_avg_weight": 0.3575
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.601398",
+          "industry": "银行Ⅱ",
+          "weight": 0.2
+        },
+        {
+          "code": "sz.300308",
+          "industry": "通信设备",
+          "weight": 0.1453
+        },
+        {
+          "code": "sh.601899",
+          "industry": "贵金属",
+          "weight": 0.0994
+        },
+        {
+          "code": "sh.601728",
+          "industry": "通信服务",
+          "weight": 0.0789
+        },
+        {
+          "code": "sz.300394",
+          "industry": "通信设备",
+          "weight": 0.046
+        },
+        {
+          "code": "sh.601211",
+          "industry": "证券Ⅱ",
+          "weight": 0.0367
+        },
+        {
+          "code": "sh.601985",
+          "industry": "电力",
+          "weight": 0.0277
+        },
+        {
+          "code": "sh.601869",
+          "industry": "通信设备",
+          "weight": 0.0271
+        },
+        {
+          "code": "sh.600487",
+          "industry": "通信设备",
+          "weight": 0.0218
+        },
+        {
+          "code": "sh.600999",
+          "industry": "证券Ⅱ",
+          "weight": 0.0205
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "mlp_balanced": {
+      "all": {
+        "periods": 16,
+        "total": 0.097,
+        "cagr": 0.0234,
+        "vol": 0.1932,
+        "sharpe": 0.13,
+        "mdd": -0.1609,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0049,
+        "excess_hs_t": 0.25,
+        "excess_hs_ir": 0.12,
+        "win_vs_hs": 0.562,
+        "excess_pool_mean": 0.0041,
+        "excess_pool_t": 0.22,
+        "excess_pool_ir": 0.11,
+        "win_vs_pool": 0.5,
+        "avg_turnover": 1.663,
+        "total_cost": 0.0264,
+        "total_cost_stress2": 0.0527,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.0684,
+        "cagr": 0.0167,
+        "vol": 0.1929,
+        "sharpe": 0.1,
+        "mdd": -0.1665,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0033,
+        "excess_hs_t": 0.17,
+        "excess_hs_ir": 0.08,
+        "win_vs_hs": 0.562,
+        "excess_pool_mean": 0.0024,
+        "excess_pool_t": 0.13,
+        "excess_pool_ir": 0.06,
+        "win_vs_pool": 0.5,
+        "avg_turnover": 1.663,
+        "total_cost": 0.0264,
+        "total_cost_stress2": 0.0527,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.186,
+      "yearly": {
+        "2023": -0.0487,
+        "2024": 0.1045,
+        "2025": 0.2443,
+        "2026": -0.1609
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.03230132
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.03821901
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.06257233
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.07578536
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.03271936
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.04991884
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.09060626
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.03116006
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.03795745
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.00141023
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 0.96904347
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 0.95129092
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 0.99294357
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.06400623
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.06865589
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.08553557
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.09786054
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.08791023
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.07697247
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 0.98612425
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.17755569
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.0320434
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.02444498
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.05072167
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.03076236
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.00214122
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.00686217
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 0.99159395
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.01807902
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.02285704
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.11728219
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.24468721
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.27524462
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.32263265
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.31032382
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.30744024
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.34780417
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.34200371
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.22554343
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.25868314
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.26309385
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.21050914
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.29238642
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.33659993
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.29709275
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.12490597
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 1.14707633
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.097048
+        }
+      ],
+      "avg_turnover_ex_first": 1.707,
+      "dsr": {
+        "n_trials_8": 0.0,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.2128,
+          "保险Ⅱ": 0.0535,
+          "炼化及贸易": 0.0459,
+          "证券Ⅱ": 0.0441,
+          "白酒Ⅱ": 0.0389,
+          "煤炭开采": 0.0373,
+          "电力": 0.0372,
+          "通信设备": 0.0324
+        },
+        "bank_avg_weight": 0.2128,
+        "financial_avg_weight": 0.3104
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.601899",
+          "industry": "贵金属",
+          "weight": 0.1
+        },
+        {
+          "code": "sz.300308",
+          "industry": "通信设备",
+          "weight": 0.1
+        },
+        {
+          "code": "sh.601398",
+          "industry": "银行Ⅱ",
+          "weight": 0.1
+        },
+        {
+          "code": "sh.601728",
+          "industry": "通信服务",
+          "weight": 0.0995
+        },
+        {
+          "code": "sz.300394",
+          "industry": "通信设备",
+          "weight": 0.0579
+        },
+        {
+          "code": "sh.601211",
+          "industry": "证券Ⅱ",
+          "weight": 0.0463
+        },
+        {
+          "code": "sh.601985",
+          "industry": "电力",
+          "weight": 0.035
+        },
+        {
+          "code": "sh.601869",
+          "industry": "通信设备",
+          "weight": 0.0341
+        },
+        {
+          "code": "sh.600487",
+          "industry": "通信设备",
+          "weight": 0.0275
+        },
+        {
+          "code": "sh.600999",
+          "industry": "证券Ⅱ",
+          "weight": 0.0259
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "fusion_high": {
+      "all": {
+        "periods": 16,
+        "total": 0.7161,
+        "cagr": 0.1446,
+        "vol": 0.1802,
+        "sharpe": 0.76,
+        "mdd": -0.1283,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0329,
+        "excess_hs_t": 1.11,
+        "excess_hs_ir": 0.56,
+        "win_vs_hs": 0.75,
+        "excess_pool_mean": 0.0321,
+        "excess_pool_t": 1.08,
+        "excess_pool_ir": 0.54,
+        "win_vs_pool": 0.75,
+        "avg_turnover": 1.359,
+        "total_cost": 0.0215,
+        "total_cost_stress2": 0.043,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.6795,
+        "cagr": 0.1384,
+        "vol": 0.1803,
+        "sharpe": 0.73,
+        "mdd": -0.1297,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0315,
+        "excess_hs_t": 1.06,
+        "excess_hs_ir": 0.53,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0307,
+        "excess_pool_t": 1.03,
+        "excess_pool_ir": 0.52,
+        "win_vs_pool": 0.75,
+        "avg_turnover": 1.359,
+        "total_cost": 0.0215,
+        "total_cost_stress2": 0.043,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.1807,
+      "yearly": {
+        "2023": -0.0277,
+        "2024": 0.4527,
+        "2025": 0.211,
+        "2026": 0.0033
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.03101386
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.03601008
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.09041752
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.16556313
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.11703753
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.10129032
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.18672176
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.13044141
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.11544944
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.03146694
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 0.99807647
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 0.97233514
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 1.0583962
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.10993389
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.12325691
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.16286591
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.1679519
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.18680767
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.2176286
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.17892617
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.37931031
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.28897973
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.31811828
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.41249469
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.402924
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.39347225
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.40834878
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.43237908
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.47171534
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.53851389
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.58037808
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.57632301
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.51608748
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.65688358
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.70199161
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.71048006
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.6781915
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.6799011
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.62559258
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.62510141
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.57130354
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.50801398
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.72763761
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.75703395
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.77652968
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.73373608
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 1.78280988
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.71609923
+        }
+      ],
+      "avg_turnover_ex_first": 1.383,
+      "dsr": {
+        "n_trials_8": 0.0,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.4787,
+          "保险Ⅱ": 0.0748,
+          "炼化及贸易": 0.0748,
+          "证券Ⅱ": 0.0416,
+          "电力": 0.0333,
+          "煤炭开采": 0.0271,
+          "乘用车": 0.0225,
+          "通信服务": 0.0193
+        },
+        "bank_avg_weight": 0.4787,
+        "financial_avg_weight": 0.5951
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.601398",
+          "industry": "银行Ⅱ",
+          "weight": 0.2
+        },
+        {
+          "code": "sh.601988",
+          "industry": "银行Ⅱ",
+          "weight": 0.1507
+        },
+        {
+          "code": "sz.300308",
+          "industry": "通信设备",
+          "weight": 0.0954
+        },
+        {
+          "code": "sh.600900",
+          "industry": "电力",
+          "weight": 0.0742
+        },
+        {
+          "code": "sz.300502",
+          "industry": "通信设备",
+          "weight": 0.0519
+        },
+        {
+          "code": "sh.601728",
+          "industry": "通信服务",
+          "weight": 0.0518
+        },
+        {
+          "code": "sh.601658",
+          "industry": "银行Ⅱ",
+          "weight": 0.0421
+        },
+        {
+          "code": "sh.601166",
+          "industry": "银行Ⅱ",
+          "weight": 0.0406
+        },
+        {
+          "code": "sz.002142",
+          "industry": "银行Ⅱ",
+          "weight": 0.0248
+        },
+        {
+          "code": "sh.600919",
+          "industry": "银行Ⅱ",
+          "weight": 0.0241
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    },
+    "fusion_balanced": {
+      "all": {
+        "periods": 16,
+        "total": 0.4653,
+        "cagr": 0.1002,
+        "vol": 0.171,
+        "sharpe": 0.56,
+        "mdd": -0.1225,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0224,
+        "excess_hs_t": 0.85,
+        "excess_hs_ir": 0.42,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0215,
+        "excess_pool_t": 0.81,
+        "excess_pool_ir": 0.41,
+        "win_vs_pool": 0.688,
+        "avg_turnover": 1.452,
+        "total_cost": 0.023,
+        "total_cost_stress2": 0.046,
+        "avg_exposure": 1.0
+      },
+      "cost_stress2_all": {
+        "periods": 16,
+        "total": 0.4319,
+        "cagr": 0.0939,
+        "vol": 0.1709,
+        "sharpe": 0.52,
+        "mdd": -0.1238,
+        "hs300_total": 0.0295,
+        "pool_total": 0.0489,
+        "excess_hs_mean": 0.0209,
+        "excess_hs_t": 0.79,
+        "excess_hs_ir": 0.4,
+        "win_vs_hs": 0.688,
+        "excess_pool_mean": 0.0201,
+        "excess_pool_t": 0.76,
+        "excess_pool_ir": 0.38,
+        "win_vs_pool": 0.688,
+        "avg_turnover": 1.452,
+        "total_cost": 0.023,
+        "total_cost_stress2": 0.046,
+        "avg_exposure": 1.0
+      },
+      "mdd_monthly_path": -0.1752,
+      "yearly": {
+        "2023": -0.0319,
+        "2024": 0.4192,
+        "2025": 0.118,
+        "2026": -0.0461
+      },
+      "monthly_path": [
+        {
+          "date": "2023-01-31",
+          "nav": 1.03104055
+        },
+        {
+          "date": "2023-02-28",
+          "nav": 1.03562977
+        },
+        {
+          "date": "2023-03-31",
+          "nav": 1.08237041
+        },
+        {
+          "date": "2023-04-28",
+          "nav": 1.14629835
+        },
+        {
+          "date": "2023-05-31",
+          "nav": 1.09869094
+        },
+        {
+          "date": "2023-06-30",
+          "nav": 1.08912843
+        },
+        {
+          "date": "2023-07-31",
+          "nav": 1.17366723
+        },
+        {
+          "date": "2023-08-31",
+          "nav": 1.11800599
+        },
+        {
+          "date": "2023-09-28",
+          "nav": 1.10317894
+        },
+        {
+          "date": "2023-10-31",
+          "nav": 1.01687512
+        },
+        {
+          "date": "2023-11-30",
+          "nav": 0.99010992
+        },
+        {
+          "date": "2023-12-29",
+          "nav": 0.96808509
+        },
+        {
+          "date": "2024-01-31",
+          "nav": 1.04261946
+        },
+        {
+          "date": "2024-02-29",
+          "nav": 1.09818876
+        },
+        {
+          "date": "2024-03-29",
+          "nav": 1.0985273
+        },
+        {
+          "date": "2024-04-30",
+          "nav": 1.13023962
+        },
+        {
+          "date": "2024-05-31",
+          "nav": 1.14275126
+        },
+        {
+          "date": "2024-06-28",
+          "nav": 1.14649099
+        },
+        {
+          "date": "2024-07-31",
+          "nav": 1.17624495
+        },
+        {
+          "date": "2024-08-30",
+          "nav": 1.12904266
+        },
+        {
+          "date": "2024-09-30",
+          "nav": 1.35369496
+        },
+        {
+          "date": "2024-10-31",
+          "nav": 1.26129239
+        },
+        {
+          "date": "2024-11-29",
+          "nav": 1.28915759
+        },
+        {
+          "date": "2024-12-31",
+          "nav": 1.37390157
+        },
+        {
+          "date": "2025-01-27",
+          "nav": 1.33843449
+        },
+        {
+          "date": "2025-02-28",
+          "nav": 1.30920971
+        },
+        {
+          "date": "2025-03-31",
+          "nav": 1.32267347
+        },
+        {
+          "date": "2025-04-30",
+          "nav": 1.3307573
+        },
+        {
+          "date": "2025-05-30",
+          "nav": 1.37490251
+        },
+        {
+          "date": "2025-06-30",
+          "nav": 1.41505096
+        },
+        {
+          "date": "2025-07-31",
+          "nav": 1.45356274
+        },
+        {
+          "date": "2025-08-29",
+          "nav": 1.4548291
+        },
+        {
+          "date": "2025-09-30",
+          "nav": 1.40296033
+        },
+        {
+          "date": "2025-10-31",
+          "nav": 1.48711486
+        },
+        {
+          "date": "2025-11-28",
+          "nav": 1.50838479
+        },
+        {
+          "date": "2025-12-31",
+          "nav": 1.53608457
+        },
+        {
+          "date": "2026-01-30",
+          "nav": 1.50739738
+        },
+        {
+          "date": "2026-02-27",
+          "nav": 1.50893298
+        },
+        {
+          "date": "2026-03-31",
+          "nav": 1.46015159
+        },
+        {
+          "date": "2026-04-30",
+          "nav": 1.46506687
+        },
+        {
+          "date": "2026-05-29",
+          "nav": 1.43424918
+        },
+        {
+          "date": "2026-06-30",
+          "nav": 1.39094197
+        },
+        {
+          "date": "2026-07-31",
+          "nav": 1.57358496
+        },
+        {
+          "date": "2026-08-31",
+          "nav": 1.60346958
+        },
+        {
+          "date": "2026-09-30",
+          "nav": 1.59049577
+        },
+        {
+          "date": "2026-10-30",
+          "nav": 1.49059662
+        },
+        {
+          "date": "2026-11-30",
+          "nav": 1.54310461
+        },
+        {
+          "date": "2026-12-31",
+          "nav": 1.46525726
+        }
+      ],
+      "avg_turnover_ex_first": 1.482,
+      "dsr": {
+        "n_trials_8": 0.0,
+        "n_trials_78": 0.0
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.2998,
+          "保险Ⅱ": 0.0912,
+          "炼化及贸易": 0.0711,
+          "证券Ⅱ": 0.0686,
+          "电力": 0.0467,
+          "煤炭开采": 0.041,
+          "乘用车": 0.0291,
+          "白色家电": 0.0264
+        },
+        "bank_avg_weight": 0.2998,
+        "financial_avg_weight": 0.4595
+      },
+      "top_holdings_last": [
+        {
+          "code": "sh.600900",
+          "industry": "电力",
+          "weight": 0.1
+        },
+        {
+          "code": "sz.300308",
+          "industry": "通信设备",
+          "weight": 0.1
+        },
+        {
+          "code": "sh.601398",
+          "industry": "银行Ⅱ",
+          "weight": 0.0886
+        },
+        {
+          "code": "sh.601988",
+          "industry": "银行Ⅱ",
+          "weight": 0.0886
+        },
+        {
+          "code": "sz.300502",
+          "industry": "通信设备",
+          "weight": 0.078
+        },
+        {
+          "code": "sh.601728",
+          "industry": "通信服务",
+          "weight": 0.0778
+        },
+        {
+          "code": "sh.601658",
+          "industry": "银行Ⅱ",
+          "weight": 0.0481
+        },
+        {
+          "code": "sh.601211",
+          "industry": "证券Ⅱ",
+          "weight": 0.0362
+        },
+        {
+          "code": "sz.002142",
+          "industry": "银行Ⅱ",
+          "weight": 0.0284
+        },
+        {
+          "code": "sh.600887",
+          "industry": "饮料乳品",
+          "weight": 0.0274
+        }
+      ],
+      "last_signal_date": "2026-09-30"
+    }
+  },
+  "comparisons": {
+    "ridge_high": {
+      "benchmark": "v6_high",
+      "periods": 16,
+      "mean_delta_net": -0.02393,
+      "win_vs_v6": 0.125,
+      "delta_t": -2.87,
+      "delta_block_p": 0.0,
+      "delta_by_return_year": {
+        "2023": -0.03615,
+        "2024": -0.00268,
+        "2025": -0.01319,
+        "2026": -0.0437
+      },
+      "ml_minus_v6_cagr_pp": -11.55
+    },
+    "ridge_balanced": {
+      "benchmark": "v6_balanced",
+      "periods": 16,
+      "mean_delta_net": -0.03301,
+      "win_vs_v6": 0.188,
+      "delta_t": -2.83,
+      "delta_block_p": 0.0,
+      "delta_by_return_year": {
+        "2023": -0.04251,
+        "2024": -0.02598,
+        "2025": -0.01049,
+        "2026": -0.05307
+      },
+      "ml_minus_v6_cagr_pp": -14.99
+    },
+    "gbdt_high": {
+      "benchmark": "v6_high",
+      "periods": 16,
+      "mean_delta_net": -0.01243,
+      "win_vs_v6": 0.375,
+      "delta_t": -1.61,
+      "delta_block_p": 0.19309654827413708,
+      "delta_by_return_year": {
+        "2023": -0.05555,
+        "2024": -0.00385,
+        "2025": -0.00305,
+        "2026": 0.01271
+      },
+      "ml_minus_v6_cagr_pp": -5.92
+    },
+    "gbdt_balanced": {
+      "benchmark": "v6_balanced",
+      "periods": 16,
+      "mean_delta_net": -0.0274,
+      "win_vs_v6": 0.188,
+      "delta_t": -2.09,
+      "delta_block_p": 0.0050025012506253125,
+      "delta_by_return_year": {
+        "2023": -0.06273,
+        "2024": -0.01312,
+        "2025": -0.01469,
+        "2026": -0.01908
+      },
+      "ml_minus_v6_cagr_pp": -12.38
+    },
+    "mlp_high": {
+      "benchmark": "v6_high",
+      "periods": 16,
+      "mean_delta_net": -0.04363,
+      "win_vs_v6": 0.188,
+      "delta_t": -1.93,
+      "delta_block_p": 0.01900950475237619,
+      "delta_by_return_year": {
+        "2023": -0.0489,
+        "2024": -0.0685,
+        "2025": 0.01683,
+        "2026": -0.07395
+      },
+      "ml_minus_v6_cagr_pp": -20.25
+    },
+    "mlp_balanced": {
+      "benchmark": "v6_balanced",
+      "periods": 16,
+      "mean_delta_net": -0.04525,
+      "win_vs_v6": 0.188,
+      "delta_t": -1.82,
+      "delta_block_p": 0.03901950975487744,
+      "delta_by_return_year": {
+        "2023": -0.05582,
+        "2024": -0.07445,
+        "2025": 0.02045,
+        "2026": -0.07116
+      },
+      "ml_minus_v6_cagr_pp": -20.63
+    },
+    "fusion_high": {
+      "benchmark": "v6_high",
+      "periods": 16,
+      "mean_delta_net": -0.02069,
+      "win_vs_v6": 0.375,
+      "delta_t": -2.03,
+      "delta_block_p": 0.0,
+      "delta_by_return_year": {
+        "2023": -0.04668,
+        "2024": -0.00276,
+        "2025": -0.00095,
+        "2026": -0.03238
+      },
+      "ml_minus_v6_cagr_pp": -10.36
+    },
+    "fusion_balanced": {
+      "benchmark": "v6_balanced",
+      "periods": 16,
+      "mean_delta_net": -0.02778,
+      "win_vs_v6": 0.25,
+      "delta_t": -2.48,
+      "delta_block_p": 0.0,
+      "delta_by_return_year": {
+        "2023": -0.05,
+        "2024": -0.00996,
+        "2025": -0.01136,
+        "2026": -0.03979
+      },
+      "ml_minus_v6_cagr_pp": -12.95
+    }
+  },
+  "exploratory_posthoc_monthly": {
+    "note": "POST-HOC, not pre-registered; only a diagnostic for the 20-day IC vs 3-month holding gap. Not used for promotion or primary inference.",
+    "strategies": {
+      "v6_monthly_high": {
+        "all": {
+          "periods": 48,
+          "total": 1.3493,
+          "cagr": 0.238,
+          "vol": 0.1581,
+          "sharpe": 1.34,
+          "mdd": -0.0888,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0171,
+          "excess_hs_t": 1.97,
+          "excess_hs_ir": 0.99,
+          "win_vs_hs": 0.646,
+          "excess_pool_mean": 0.0168,
+          "excess_pool_t": 1.84,
+          "excess_pool_ir": 0.92,
+          "win_vs_pool": 0.646,
+          "avg_turnover": 0.847,
+          "total_cost": 0.0404,
+          "total_cost_stress2": 0.0809,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 1.2561,
+          "cagr": 0.2256,
+          "vol": 0.1582,
+          "sharpe": 1.28,
+          "mdd": -0.097,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0162,
+          "excess_hs_t": 1.87,
+          "excess_hs_ir": 0.93,
+          "win_vs_hs": 0.625,
+          "excess_pool_mean": 0.016,
+          "excess_pool_t": 1.74,
+          "excess_pool_ir": 0.87,
+          "win_vs_pool": 0.646,
+          "avg_turnover": 0.847,
+          "total_cost": 0.0404,
+          "total_cost_stress2": 0.0809,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.0888,
+        "yearly": {
+          "2023": 0.2223,
+          "2024": 0.522,
+          "2025": 0.1641,
+          "2026": 0.0848
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.02208812
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.02498278
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.07907989
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.14514834
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.15213902
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.15466525
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.26373535
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.21802806
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.25062355
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 1.23892259
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 1.22823169
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 1.22233084
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 1.310959
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.37285477
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.36001204
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.40684515
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.42689872
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.45280611
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.52026945
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.49829414
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.72383295
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.66506454
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.71128052
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.86035724
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.83769719
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.8193235
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.85248242
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.86725915
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.93733667
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 2.0181612
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 2.09184262
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 2.12670139
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 2.0348723
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 2.1974529
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 2.15221063
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 2.16569536
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 2.08118988
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 2.05674502
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 2.16101827
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 2.18771332
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 2.1059669
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 2.00230446
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 2.34253148
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 2.29147002
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 2.25277156
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 2.24192209
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 2.29008043
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 2.34932997
+          }
+        ],
+        "avg_turnover_ex_first": 0.844,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.5593,
+            "炼化及贸易": 0.0649,
+            "证券Ⅱ": 0.0595,
+            "航运港口": 0.0304,
+            "乘用车": 0.0298,
+            "保险Ⅱ": 0.0298,
+            "电力": 0.0274,
+            "基础建设": 0.0266
+          },
+          "bank_avg_weight": 0.5593,
+          "financial_avg_weight": 0.6486
+        },
+        "top_holdings_last": [
+          {
+            "code": "sh.601166",
+            "industry": "银行Ⅱ",
+            "weight": 0.1322
+          },
+          {
+            "code": "sz.000858",
+            "industry": "白酒Ⅱ",
+            "weight": 0.0894
+          },
+          {
+            "code": "sz.000651",
+            "industry": "白色家电",
+            "weight": 0.0703
+          },
+          {
+            "code": "sh.601668",
+            "industry": "房屋建设Ⅱ",
+            "weight": 0.0598
+          },
+          {
+            "code": "sh.600018",
+            "industry": "航运港口",
+            "weight": 0.0434
+          },
+          {
+            "code": "sh.600016",
+            "industry": "银行Ⅱ",
+            "weight": 0.04
+          },
+          {
+            "code": "sh.600999",
+            "industry": "证券Ⅱ",
+            "weight": 0.0382
+          },
+          {
+            "code": "sz.000776",
+            "industry": "证券Ⅱ",
+            "weight": 0.0372
+          },
+          {
+            "code": "sh.601600",
+            "industry": "工业金属",
+            "weight": 0.0328
+          },
+          {
+            "code": "sz.000166",
+            "industry": "证券Ⅱ",
+            "weight": 0.0321
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "v6_monthly_balanced": {
+        "all": {
+          "periods": 48,
+          "total": 0.9008,
+          "cagr": 0.1742,
+          "vol": 0.1476,
+          "sharpe": 1.06,
+          "mdd": -0.0961,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0125,
+          "excess_hs_t": 1.57,
+          "excess_hs_ir": 0.79,
+          "win_vs_hs": 0.667,
+          "excess_pool_mean": 0.0122,
+          "excess_pool_t": 1.44,
+          "excess_pool_ir": 0.72,
+          "win_vs_pool": 0.604,
+          "avg_turnover": 0.909,
+          "total_cost": 0.0434,
+          "total_cost_stress2": 0.0867,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.82,
+          "cagr": 0.1615,
+          "vol": 0.1477,
+          "sharpe": 0.99,
+          "mdd": -0.103,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0116,
+          "excess_hs_t": 1.45,
+          "excess_hs_ir": 0.73,
+          "win_vs_hs": 0.646,
+          "excess_pool_mean": 0.0113,
+          "excess_pool_t": 1.33,
+          "excess_pool_ir": 0.67,
+          "win_vs_pool": 0.604,
+          "avg_turnover": 0.909,
+          "total_cost": 0.0434,
+          "total_cost_stress2": 0.0867,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.0961,
+        "yearly": {
+          "2023": 0.1569,
+          "2024": 0.404,
+          "2025": 0.096,
+          "2026": 0.0677
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.03525108
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.04638118
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.10097675
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.13866583
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.12518623
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.12645389
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.21863914
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.17604269
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.20992105
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 1.18735819
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 1.16228914
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 1.15692476
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 1.20445268
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.26391194
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.25087634
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.28767791
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.32114027
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.31993373
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.37919917
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.33693989
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.54006005
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.49685582
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.52636042
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.62428
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.59846833
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.5834532
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.61006825
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.60104066
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.65952261
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.70654309
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.77393965
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.78700527
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.71427323
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.81518849
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.76900581
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.78017572
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.71838769
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.72840559
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.77514227
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.79779097
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.732445
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.64072748
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.89834017
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.85419489
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.82292616
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.81414685
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.85311622
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.90075902
+          }
+        ],
+        "avg_turnover_ex_first": 0.907,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.3107,
+            "证券Ⅱ": 0.0985,
+            "炼化及贸易": 0.0696,
+            "保险Ⅱ": 0.0509,
+            "航运港口": 0.0509,
+            "电力": 0.0503,
+            "铁路公路": 0.0492,
+            "乘用车": 0.0484
+          },
+          "bank_avg_weight": 0.3107,
+          "financial_avg_weight": 0.4601
+        },
+        "top_holdings_last": [
+          {
+            "code": "sh.601166",
+            "industry": "银行Ⅱ",
+            "weight": 0.1
+          },
+          {
+            "code": "sz.000858",
+            "industry": "白酒Ⅱ",
+            "weight": 0.0927
+          },
+          {
+            "code": "sz.000651",
+            "industry": "白色家电",
+            "weight": 0.0729
+          },
+          {
+            "code": "sh.601668",
+            "industry": "房屋建设Ⅱ",
+            "weight": 0.062
+          },
+          {
+            "code": "sh.600018",
+            "industry": "航运港口",
+            "weight": 0.045
+          },
+          {
+            "code": "sh.600016",
+            "industry": "银行Ⅱ",
+            "weight": 0.0415
+          },
+          {
+            "code": "sh.600999",
+            "industry": "证券Ⅱ",
+            "weight": 0.0396
+          },
+          {
+            "code": "sz.000776",
+            "industry": "证券Ⅱ",
+            "weight": 0.0386
+          },
+          {
+            "code": "sh.601600",
+            "industry": "工业金属",
+            "weight": 0.034
+          },
+          {
+            "code": "sz.000166",
+            "industry": "证券Ⅱ",
+            "weight": 0.0332
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "ridge_monthly_high": {
+        "all": {
+          "periods": 48,
+          "total": 0.7442,
+          "cagr": 0.1492,
+          "vol": 0.1485,
+          "sharpe": 0.91,
+          "mdd": -0.1202,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0107,
+          "excess_hs_t": 1.19,
+          "excess_hs_ir": 0.6,
+          "win_vs_hs": 0.604,
+          "excess_pool_mean": 0.0104,
+          "excess_pool_t": 1.11,
+          "excess_pool_ir": 0.56,
+          "win_vs_pool": 0.583,
+          "avg_turnover": 0.958,
+          "total_cost": 0.0458,
+          "total_cost_stress2": 0.0915,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.6661,
+          "cagr": 0.1361,
+          "vol": 0.1487,
+          "sharpe": 0.83,
+          "mdd": -0.1247,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0097,
+          "excess_hs_t": 1.08,
+          "excess_hs_ir": 0.54,
+          "win_vs_hs": 0.604,
+          "excess_pool_mean": 0.0095,
+          "excess_pool_t": 1.01,
+          "excess_pool_ir": 0.5,
+          "win_vs_pool": 0.583,
+          "avg_turnover": 0.958,
+          "total_cost": 0.0458,
+          "total_cost_stress2": 0.0915,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.1202,
+        "yearly": {
+          "2023": 0.0493,
+          "2024": 0.4428,
+          "2025": 0.1215,
+          "2026": 0.0273
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.01043364
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.01580672
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.04478236
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.13256442
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.11282147
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.11478197
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.19259711
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.14574321
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.18324759
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 1.0979419
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 1.06511383
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 1.04928112
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 1.13678256
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.19678081
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.21232837
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.26066031
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.26811835
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.28045084
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.32719884
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.31812476
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.43674195
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.37156005
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.39238284
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.5139211
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.49609999
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.48314666
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.50002816
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.50151511
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.56012223
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.59826154
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.61862752
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.64869796
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.55809604
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.64433933
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.69571469
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.69784438
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.62888634
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.60225694
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.67847678
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.66993894
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.608805
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.50022652
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.71143436
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.73357318
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.75493841
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.72098863
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.72310533
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.74422387
+          }
+        ],
+        "avg_turnover_ex_first": 0.958,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.5298,
+            "炼化及贸易": 0.1017,
+            "保险Ⅱ": 0.0852,
+            "证券Ⅱ": 0.033,
+            "电力": 0.0277,
+            "煤炭开采": 0.0247,
+            "通信服务": 0.024,
+            "航运港口": 0.0185
+          },
+          "bank_avg_weight": 0.5298,
+          "financial_avg_weight": 0.648
+        },
+        "top_holdings_last": [
+          {
+            "code": "sh.601988",
+            "industry": "银行Ⅱ",
+            "weight": 0.2
+          },
+          {
+            "code": "sh.601318",
+            "industry": "保险Ⅱ",
+            "weight": 0.0894
+          },
+          {
+            "code": "sh.601658",
+            "industry": "银行Ⅱ",
+            "weight": 0.063
+          },
+          {
+            "code": "sh.601998",
+            "industry": "银行Ⅱ",
+            "weight": 0.0575
+          },
+          {
+            "code": "sh.600030",
+            "industry": "证券Ⅱ",
+            "weight": 0.0481
+          },
+          {
+            "code": "sh.601225",
+            "industry": "煤炭开采",
+            "weight": 0.0396
+          },
+          {
+            "code": "sh.600919",
+            "industry": "银行Ⅱ",
+            "weight": 0.0374
+          },
+          {
+            "code": "sz.000001",
+            "industry": "银行Ⅱ",
+            "weight": 0.0357
+          },
+          {
+            "code": "sz.002142",
+            "industry": "银行Ⅱ",
+            "weight": 0.034
+          },
+          {
+            "code": "sz.000651",
+            "industry": "白色家电",
+            "weight": 0.0332
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "ridge_monthly_balanced": {
+        "all": {
+          "periods": 48,
+          "total": 0.4419,
+          "cagr": 0.0958,
+          "vol": 0.1527,
+          "sharpe": 0.58,
+          "mdd": -0.1414,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0067,
+          "excess_hs_t": 0.84,
+          "excess_hs_ir": 0.42,
+          "win_vs_hs": 0.583,
+          "excess_pool_mean": 0.0065,
+          "excess_pool_t": 0.77,
+          "excess_pool_ir": 0.39,
+          "win_vs_pool": 0.542,
+          "avg_turnover": 1.082,
+          "total_cost": 0.0517,
+          "total_cost_stress2": 0.1033,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.3692,
+          "cagr": 0.0817,
+          "vol": 0.1528,
+          "sharpe": 0.49,
+          "mdd": -0.1483,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0057,
+          "excess_hs_t": 0.7,
+          "excess_hs_ir": 0.35,
+          "win_vs_hs": 0.583,
+          "excess_pool_mean": 0.0054,
+          "excess_pool_t": 0.64,
+          "excess_pool_ir": 0.32,
+          "win_vs_pool": 0.542,
+          "avg_turnover": 1.082,
+          "total_cost": 0.0517,
+          "total_cost_stress2": 0.1033,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.1414,
+        "yearly": {
+          "2023": 0.0539,
+          "2024": 0.338,
+          "2025": 0.0771,
+          "2026": -0.0506
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.01653095
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.02271446
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.05280648
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.14128209
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.10511823
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.11128997
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.19149704
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.14409923
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.17850779
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 1.09387655
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 1.06820182
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 1.05389597
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 1.12751258
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.18875078
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.19391535
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.23291689
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.24441475
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.23119039
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.24034945
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.22666308
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.38643383
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.30403544
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.318589
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.41008372
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.36377839
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.34643455
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.3651048
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.35423861
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.40549667
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.41755588
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.43732886
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.47069069
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.38253022
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.4566792
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.48857428
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.51873327
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.46088415
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.46533899
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.45527788
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.44693846
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.38966616
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.30400231
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.46636068
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.48472917
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.4853026
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.40879994
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.39992275
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.44191223
+          }
+        ],
+        "avg_turnover_ex_first": 1.083,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.3166,
+            "保险Ⅱ": 0.1115,
+            "炼化及贸易": 0.1,
+            "证券Ⅱ": 0.0582,
+            "电力": 0.0525,
+            "煤炭开采": 0.0434,
+            "通信服务": 0.035,
+            "航运港口": 0.0328
+          },
+          "bank_avg_weight": 0.3166,
+          "financial_avg_weight": 0.4864
+        },
+        "top_holdings_last": [
+          {
+            "code": "sh.601318",
+            "industry": "保险Ⅱ",
+            "weight": 0.1
+          },
+          {
+            "code": "sh.601998",
+            "industry": "银行Ⅱ",
+            "weight": 0.0768
+          },
+          {
+            "code": "sh.600030",
+            "industry": "证券Ⅱ",
+            "weight": 0.0643
+          },
+          {
+            "code": "sh.601225",
+            "industry": "煤炭开采",
+            "weight": 0.0529
+          },
+          {
+            "code": "sz.000001",
+            "industry": "银行Ⅱ",
+            "weight": 0.0476
+          },
+          {
+            "code": "sz.002142",
+            "industry": "银行Ⅱ",
+            "weight": 0.0454
+          },
+          {
+            "code": "sz.000651",
+            "industry": "白色家电",
+            "weight": 0.0443
+          },
+          {
+            "code": "sh.601919",
+            "industry": "航运港口",
+            "weight": 0.044
+          },
+          {
+            "code": "sh.600025",
+            "industry": "电力",
+            "weight": 0.0425
+          },
+          {
+            "code": "sh.601668",
+            "industry": "房屋建设Ⅱ",
+            "weight": 0.0377
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "gbdt_monthly_high": {
+        "all": {
+          "periods": 48,
+          "total": 1.0337,
+          "cagr": 0.1942,
+          "vol": 0.1496,
+          "sharpe": 1.17,
+          "mdd": -0.115,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0139,
+          "excess_hs_t": 1.84,
+          "excess_hs_ir": 0.92,
+          "win_vs_hs": 0.646,
+          "excess_pool_mean": 0.0137,
+          "excess_pool_t": 1.68,
+          "excess_pool_ir": 0.84,
+          "win_vs_pool": 0.667,
+          "avg_turnover": 1.094,
+          "total_cost": 0.0523,
+          "total_cost_stress2": 0.1045,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.9299,
+          "cagr": 0.1786,
+          "vol": 0.1498,
+          "sharpe": 1.08,
+          "mdd": -0.1201,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0128,
+          "excess_hs_t": 1.69,
+          "excess_hs_ir": 0.85,
+          "win_vs_hs": 0.604,
+          "excess_pool_mean": 0.0126,
+          "excess_pool_t": 1.55,
+          "excess_pool_ir": 0.77,
+          "win_vs_pool": 0.583,
+          "avg_turnover": 1.094,
+          "total_cost": 0.0523,
+          "total_cost_stress2": 0.1045,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.115,
+        "yearly": {
+          "2023": -0.0003,
+          "2024": 0.4072,
+          "2025": 0.1907,
+          "2026": 0.2142
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.02614596
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.02424922
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.03898343
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.09097245
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.04281641
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.05243296
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.12693665
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.07058638
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.07074413
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 0.99767889
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 0.99732577
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 0.9996674
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 1.04231639
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.09764007
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.13420035
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.17056002
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.19039076
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.2048182
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.23200066
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.18616753
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.35938418
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.28576778
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.29514208
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.406708
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.39612194
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.38397769
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.40063522
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.42760685
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.47485513
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.54401268
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.59904298
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.61868914
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.53310177
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.61904304
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.66146411
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.67495155
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.68994189
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.65288645
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.72492856
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.79738001
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.81132272
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.74854955
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.97476604
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 2.04299898
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 2.03474389
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 2.09202339
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 2.16557074
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 2.03365165
+          }
+        ],
+        "avg_turnover_ex_first": 1.096,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.507,
+            "保险Ⅱ": 0.0747,
+            "炼化及贸易": 0.0592,
+            "电力": 0.0329,
+            "证券Ⅱ": 0.0326,
+            "煤炭开采": 0.0285,
+            "航运港口": 0.0204,
+            "白酒Ⅱ": 0.0187
+          },
+          "bank_avg_weight": 0.507,
+          "financial_avg_weight": 0.6143
+        },
+        "top_holdings_last": [
+          {
+            "code": "sz.000333",
+            "industry": "白色家电",
+            "weight": 0.1053
+          },
+          {
+            "code": "sh.601318",
+            "industry": "保险Ⅱ",
+            "weight": 0.0982
+          },
+          {
+            "code": "sz.300308",
+            "industry": "通信设备",
+            "weight": 0.0975
+          },
+          {
+            "code": "sh.601658",
+            "industry": "银行Ⅱ",
+            "weight": 0.0692
+          },
+          {
+            "code": "sh.600030",
+            "industry": "证券Ⅱ",
+            "weight": 0.0528
+          },
+          {
+            "code": "sz.300502",
+            "industry": "通信设备",
+            "weight": 0.0498
+          },
+          {
+            "code": "sh.600150",
+            "industry": "航海装备Ⅱ",
+            "weight": 0.0445
+          },
+          {
+            "code": "sh.600919",
+            "industry": "银行Ⅱ",
+            "weight": 0.0411
+          },
+          {
+            "code": "sz.000001",
+            "industry": "银行Ⅱ",
+            "weight": 0.0392
+          },
+          {
+            "code": "sz.002142",
+            "industry": "银行Ⅱ",
+            "weight": 0.0373
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "gbdt_monthly_balanced": {
+        "all": {
+          "periods": 48,
+          "total": 0.6742,
+          "cagr": 0.1375,
+          "vol": 0.1658,
+          "sharpe": 0.77,
+          "mdd": -0.1392,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.01,
+          "excess_hs_t": 1.6,
+          "excess_hs_ir": 0.8,
+          "win_vs_hs": 0.646,
+          "excess_pool_mean": 0.0098,
+          "excess_pool_t": 1.45,
+          "excess_pool_ir": 0.73,
+          "win_vs_pool": 0.583,
+          "avg_turnover": 1.282,
+          "total_cost": 0.0613,
+          "total_cost_stress2": 0.1225,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.5745,
+          "cagr": 0.1202,
+          "vol": 0.1656,
+          "sharpe": 0.68,
+          "mdd": -0.144,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0088,
+          "excess_hs_t": 1.4,
+          "excess_hs_ir": 0.7,
+          "win_vs_hs": 0.583,
+          "excess_pool_mean": 0.0085,
+          "excess_pool_t": 1.26,
+          "excess_pool_ir": 0.63,
+          "win_vs_pool": 0.562,
+          "avg_turnover": 1.282,
+          "total_cost": 0.0613,
+          "total_cost_stress2": 0.1225,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.1392,
+        "yearly": {
+          "2023": -0.0353,
+          "2024": 0.3199,
+          "2025": 0.1408,
+          "2026": 0.1526
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.02713618
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.02450757
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.04285504
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.07941714
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.03546146
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.04204604
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.11586853
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.05754372
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.05539646
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 0.96882934
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 0.9605588
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 0.96466053
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 0.98789845
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.0491973
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.08255644
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.11403963
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.14197284
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.13935268
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.15453285
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.08872991
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.28031155
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.18863208
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.19167405
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.27321461
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.23509414
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.23097114
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.23017768
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.24164488
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.29594772
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.33168905
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.37047187
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.40105779
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.32893703
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.39407332
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.42784176
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.45249537
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.48005881
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.45657195
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.48913269
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.61030083
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.62499664
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.62163911
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.79247702
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.86949285
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.8061543
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.68174917
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.78157681
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.67417724
+          }
+        ],
+        "avg_turnover_ex_first": 1.288,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.2983,
+            "保险Ⅱ": 0.0959,
+            "证券Ⅱ": 0.0609,
+            "电力": 0.0561,
+            "炼化及贸易": 0.0516,
+            "煤炭开采": 0.0363,
+            "航运港口": 0.0349,
+            "通信服务": 0.0273
+          },
+          "bank_avg_weight": 0.2983,
+          "financial_avg_weight": 0.4551
+        },
+        "top_holdings_last": [
+          {
+            "code": "sh.601318",
+            "industry": "保险Ⅱ",
+            "weight": 0.1
+          },
+          {
+            "code": "sz.300308",
+            "industry": "通信设备",
+            "weight": 0.1
+          },
+          {
+            "code": "sz.000333",
+            "industry": "白色家电",
+            "weight": 0.1
+          },
+          {
+            "code": "sh.601658",
+            "industry": "银行Ⅱ",
+            "weight": 0.0722
+          },
+          {
+            "code": "sh.600030",
+            "industry": "证券Ⅱ",
+            "weight": 0.0551
+          },
+          {
+            "code": "sz.300502",
+            "industry": "通信设备",
+            "weight": 0.052
+          },
+          {
+            "code": "sh.600150",
+            "industry": "航海装备Ⅱ",
+            "weight": 0.0465
+          },
+          {
+            "code": "sh.600919",
+            "industry": "银行Ⅱ",
+            "weight": 0.0428
+          },
+          {
+            "code": "sz.002142",
+            "industry": "银行Ⅱ",
+            "weight": 0.0389
+          },
+          {
+            "code": "sh.601211",
+            "industry": "证券Ⅱ",
+            "weight": 0.0382
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "mlp_monthly_high": {
+        "all": {
+          "periods": 48,
+          "total": 0.3811,
+          "cagr": 0.0841,
+          "vol": 0.1708,
+          "sharpe": 0.47,
+          "mdd": -0.1437,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0061,
+          "excess_hs_t": 0.97,
+          "excess_hs_ir": 0.48,
+          "win_vs_hs": 0.542,
+          "excess_pool_mean": 0.0058,
+          "excess_pool_t": 0.92,
+          "excess_pool_ir": 0.46,
+          "win_vs_pool": 0.458,
+          "avg_turnover": 1.64,
+          "total_cost": 0.0785,
+          "total_cost_stress2": 0.1569,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.2766,
+          "cagr": 0.063,
+          "vol": 0.1705,
+          "sharpe": 0.35,
+          "mdd": -0.151,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0044,
+          "excess_hs_t": 0.71,
+          "excess_hs_ir": 0.35,
+          "win_vs_hs": 0.542,
+          "excess_pool_mean": 0.0042,
+          "excess_pool_t": 0.66,
+          "excess_pool_ir": 0.33,
+          "win_vs_pool": 0.458,
+          "avg_turnover": 1.64,
+          "total_cost": 0.0785,
+          "total_cost_stress2": 0.1569,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.1437,
+        "yearly": {
+          "2023": -0.0685,
+          "2024": 0.1412,
+          "2025": 0.202,
+          "2026": 0.0808
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.03236986
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.03734243
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.06908501
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.08250433
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.00094469
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 0.99989546
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.0423082
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 0.99775519
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 0.98597641
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 0.95303231
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 0.94759374
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 0.93153185
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 0.97533311
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.06195481
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.06728799
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.0874726
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.0858809
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.06138884
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.04248264
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.02305477
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.1951828
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.04768475
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.0350239
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.06309264
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.05361837
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.023486
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.03760327
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.0282297
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.05384928
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.069653
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.1602249
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.238332
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.21077115
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.28354331
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.27846278
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.27782568
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.3165972
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.29848852
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.36595657
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.39581421
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.34819705
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.43282608
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.53351816
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.58915669
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.57782757
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.39072074
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.40780152
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.38105887
+          }
+        ],
+        "avg_turnover_ex_first": 1.653,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.2783,
+            "保险Ⅱ": 0.0617,
+            "炼化及贸易": 0.0486,
+            "白酒Ⅱ": 0.046,
+            "电力": 0.0438,
+            "煤炭开采": 0.0376,
+            "半导体": 0.0364,
+            "证券Ⅱ": 0.0289
+          },
+          "bank_avg_weight": 0.2783,
+          "financial_avg_weight": 0.3688
+        },
+        "top_holdings_last": [
+          {
+            "code": "sz.000333",
+            "industry": "白色家电",
+            "weight": 0.1377
+          },
+          {
+            "code": "sh.688041",
+            "industry": "半导体",
+            "weight": 0.1002
+          },
+          {
+            "code": "sh.603259",
+            "industry": "医疗服务",
+            "weight": 0.082
+          },
+          {
+            "code": "sz.300502",
+            "industry": "通信设备",
+            "weight": 0.0651
+          },
+          {
+            "code": "sh.688012",
+            "industry": "半导体",
+            "weight": 0.0582
+          },
+          {
+            "code": "sh.601319",
+            "industry": "保险Ⅱ",
+            "weight": 0.0567
+          },
+          {
+            "code": "sh.601919",
+            "industry": "航运港口",
+            "weight": 0.0473
+          },
+          {
+            "code": "sz.003816",
+            "industry": "电力",
+            "weight": 0.04
+          },
+          {
+            "code": "sh.601009",
+            "industry": "银行Ⅱ",
+            "weight": 0.035
+          },
+          {
+            "code": "sz.002050",
+            "industry": "家电零部件Ⅱ",
+            "weight": 0.0289
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "mlp_monthly_balanced": {
+        "all": {
+          "periods": 48,
+          "total": 0.2822,
+          "cagr": 0.0641,
+          "vol": 0.1789,
+          "sharpe": 0.35,
+          "mdd": -0.1717,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0046,
+          "excess_hs_t": 0.79,
+          "excess_hs_ir": 0.39,
+          "win_vs_hs": 0.583,
+          "excess_pool_mean": 0.0044,
+          "excess_pool_t": 0.74,
+          "excess_pool_ir": 0.37,
+          "win_vs_pool": 0.5,
+          "avg_turnover": 1.641,
+          "total_cost": 0.0785,
+          "total_cost_stress2": 0.157,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.1852,
+          "cagr": 0.0434,
+          "vol": 0.1786,
+          "sharpe": 0.24,
+          "mdd": -0.1773,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.003,
+          "excess_hs_t": 0.51,
+          "excess_hs_ir": 0.25,
+          "win_vs_hs": 0.562,
+          "excess_pool_mean": 0.0027,
+          "excess_pool_t": 0.46,
+          "excess_pool_ir": 0.23,
+          "win_vs_pool": 0.458,
+          "avg_turnover": 1.641,
+          "total_cost": 0.0785,
+          "total_cost_stress2": 0.157,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.1717,
+        "yearly": {
+          "2023": -0.0869,
+          "2024": 0.1346,
+          "2025": 0.2095,
+          "2026": 0.0233
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.03230132
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.03446818
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.06491673
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.07772365
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 0.99416112
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 0.98958733
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.02815313
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 0.97750565
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 0.96272995
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 0.9290105
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 0.92566488
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 0.91310295
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 0.95311465
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.04288725
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.05174182
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.06819286
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.07235011
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.04818568
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.03795407
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.00814711
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.18328183
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.03715075
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.02456066
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.0359664
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.01680138
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 0.99429518
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.00344379
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 0.98834003
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.01426883
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.03213369
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.12737069
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.23047638
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.20447383
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.24975609
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.24268994
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.25301876
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.29109455
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.27539159
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.32101249
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.35667062
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.30737055
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.38974909
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.48393934
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.5480029
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.4905897
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.29271335
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.30885866
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.28223037
+          }
+        ],
+        "avg_turnover_ex_first": 1.654,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.2102,
+            "保险Ⅱ": 0.0578,
+            "电力": 0.0501,
+            "半导体": 0.0416,
+            "煤炭开采": 0.0406,
+            "白酒Ⅱ": 0.0381,
+            "证券Ⅱ": 0.0348,
+            "炼化及贸易": 0.034
+          },
+          "bank_avg_weight": 0.2102,
+          "financial_avg_weight": 0.3027
+        },
+        "top_holdings_last": [
+          {
+            "code": "sh.688041",
+            "industry": "半导体",
+            "weight": 0.1
+          },
+          {
+            "code": "sz.000333",
+            "industry": "白色家电",
+            "weight": 0.1
+          },
+          {
+            "code": "sh.603259",
+            "industry": "医疗服务",
+            "weight": 0.0861
+          },
+          {
+            "code": "sz.300502",
+            "industry": "通信设备",
+            "weight": 0.0684
+          },
+          {
+            "code": "sh.688012",
+            "industry": "半导体",
+            "weight": 0.0611
+          },
+          {
+            "code": "sh.601319",
+            "industry": "保险Ⅱ",
+            "weight": 0.0595
+          },
+          {
+            "code": "sh.601919",
+            "industry": "航运港口",
+            "weight": 0.0497
+          },
+          {
+            "code": "sz.003816",
+            "industry": "电力",
+            "weight": 0.042
+          },
+          {
+            "code": "sh.601009",
+            "industry": "银行Ⅱ",
+            "weight": 0.0367
+          },
+          {
+            "code": "sz.002050",
+            "industry": "家电零部件Ⅱ",
+            "weight": 0.0304
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "fusion_monthly_high": {
+        "all": {
+          "periods": 48,
+          "total": 0.8513,
+          "cagr": 0.1665,
+          "vol": 0.1558,
+          "sharpe": 0.97,
+          "mdd": -0.1341,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.012,
+          "excess_hs_t": 1.35,
+          "excess_hs_ir": 0.67,
+          "win_vs_hs": 0.625,
+          "excess_pool_mean": 0.0118,
+          "excess_pool_t": 1.26,
+          "excess_pool_ir": 0.63,
+          "win_vs_pool": 0.583,
+          "avg_turnover": 1.148,
+          "total_cost": 0.0549,
+          "total_cost_stress2": 0.1097,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.7522,
+          "cagr": 0.1505,
+          "vol": 0.1557,
+          "sharpe": 0.88,
+          "mdd": -0.14,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0109,
+          "excess_hs_t": 1.22,
+          "excess_hs_ir": 0.61,
+          "win_vs_hs": 0.604,
+          "excess_pool_mean": 0.0106,
+          "excess_pool_t": 1.14,
+          "excess_pool_ir": 0.57,
+          "win_vs_pool": 0.583,
+          "avg_turnover": 1.148,
+          "total_cost": 0.0549,
+          "total_cost_stress2": 0.1097,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.1341,
+        "yearly": {
+          "2023": 0.0027,
+          "2024": 0.4082,
+          "2025": 0.185,
+          "2026": 0.1065
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.03101386
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.04037709
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.06995621
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.14381322
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.08712164
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.07447103
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.15794194
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.10726588
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.120067
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 1.03600893
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 1.02322169
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 1.00267191
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 1.0913755
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.15348808
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.16061741
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.20134133
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.21008233
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.23358123
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.26584083
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.26100964
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.37660952
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.28686039
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.30856926
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.41192672
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.40329285
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.39142205
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.41705221
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.44103651
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.48947863
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.53073898
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.57298748
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.5840045
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.49959174
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.63977954
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.68543302
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.67311514
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.64169866
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.6150265
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.70003851
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.70166059
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.65838929
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.5477343
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.77174431
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.8515804
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.87385888
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.828883
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.85161304
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.85126466
+          }
+        ],
+        "avg_turnover_ex_first": 1.151,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.4955,
+            "炼化及贸易": 0.0825,
+            "保险Ⅱ": 0.0786,
+            "电力": 0.036,
+            "证券Ⅱ": 0.0318,
+            "煤炭开采": 0.031,
+            "通信服务": 0.0213,
+            "航运港口": 0.0201
+          },
+          "bank_avg_weight": 0.4955,
+          "financial_avg_weight": 0.6058
+        },
+        "top_holdings_last": [
+          {
+            "code": "sz.000333",
+            "industry": "白色家电",
+            "weight": 0.1119
+          },
+          {
+            "code": "sh.601318",
+            "industry": "保险Ⅱ",
+            "weight": 0.1044
+          },
+          {
+            "code": "sh.601998",
+            "industry": "银行Ⅱ",
+            "weight": 0.0671
+          },
+          {
+            "code": "sh.600030",
+            "industry": "证券Ⅱ",
+            "weight": 0.0562
+          },
+          {
+            "code": "sz.300502",
+            "industry": "通信设备",
+            "weight": 0.053
+          },
+          {
+            "code": "sh.600150",
+            "industry": "航海装备Ⅱ",
+            "weight": 0.0474
+          },
+          {
+            "code": "sh.601319",
+            "industry": "保险Ⅱ",
+            "weight": 0.0461
+          },
+          {
+            "code": "sh.600919",
+            "industry": "银行Ⅱ",
+            "weight": 0.0437
+          },
+          {
+            "code": "sz.000001",
+            "industry": "银行Ⅱ",
+            "weight": 0.0416
+          },
+          {
+            "code": "sz.000651",
+            "industry": "白色家电",
+            "weight": 0.0387
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      },
+      "fusion_monthly_balanced": {
+        "all": {
+          "periods": 48,
+          "total": 0.555,
+          "cagr": 0.1167,
+          "vol": 0.1556,
+          "sharpe": 0.69,
+          "mdd": -0.138,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0084,
+          "excess_hs_t": 1.05,
+          "excess_hs_ir": 0.53,
+          "win_vs_hs": 0.625,
+          "excess_pool_mean": 0.0081,
+          "excess_pool_t": 0.98,
+          "excess_pool_ir": 0.49,
+          "win_vs_pool": 0.562,
+          "avg_turnover": 1.282,
+          "total_cost": 0.0613,
+          "total_cost_stress2": 0.1226,
+          "avg_exposure": 1.0
+        },
+        "cost_stress2_all": {
+          "periods": 48,
+          "total": 0.4624,
+          "cagr": 0.0997,
+          "vol": 0.1556,
+          "sharpe": 0.59,
+          "mdd": -0.1437,
+          "hs300_total": 0.0295,
+          "pool_total": 0.0385,
+          "excess_hs_mean": 0.0071,
+          "excess_hs_t": 0.89,
+          "excess_hs_ir": 0.45,
+          "win_vs_hs": 0.625,
+          "excess_pool_mean": 0.0068,
+          "excess_pool_t": 0.82,
+          "excess_pool_ir": 0.41,
+          "win_vs_pool": 0.562,
+          "avg_turnover": 1.282,
+          "total_cost": 0.0613,
+          "total_cost_stress2": 0.1226,
+          "avg_exposure": 1.0
+        },
+        "mdd_monthly_path": -0.138,
+        "yearly": {
+          "2023": -0.0052,
+          "2024": 0.3747,
+          "2025": 0.1196,
+          "2026": 0.0156
+        },
+        "monthly_path": [
+          {
+            "date": "2023-01-31",
+            "nav": 1.03104055
+          },
+          {
+            "date": "2023-02-28",
+            "nav": 1.04129436
+          },
+          {
+            "date": "2023-03-31",
+            "nav": 1.06733514
+          },
+          {
+            "date": "2023-04-28",
+            "nav": 1.13047264
+          },
+          {
+            "date": "2023-05-31",
+            "nav": 1.0762586
+          },
+          {
+            "date": "2023-06-30",
+            "nav": 1.07076657
+          },
+          {
+            "date": "2023-07-31",
+            "nav": 1.15403035
+          },
+          {
+            "date": "2023-08-31",
+            "nav": 1.09900163
+          },
+          {
+            "date": "2023-09-28",
+            "nav": 1.11172745
+          },
+          {
+            "date": "2023-10-31",
+            "nav": 1.02496066
+          },
+          {
+            "date": "2023-11-30",
+            "nav": 1.01150637
+          },
+          {
+            "date": "2023-12-29",
+            "nav": 0.99477599
+          },
+          {
+            "date": "2024-01-31",
+            "nav": 1.07139608
+          },
+          {
+            "date": "2024-02-29",
+            "nav": 1.13332559
+          },
+          {
+            "date": "2024-03-29",
+            "nav": 1.15020823
+          },
+          {
+            "date": "2024-04-30",
+            "nav": 1.18326061
+          },
+          {
+            "date": "2024-05-31",
+            "nav": 1.19971453
+          },
+          {
+            "date": "2024-06-28",
+            "nav": 1.20031651
+          },
+          {
+            "date": "2024-07-31",
+            "nav": 1.2318252
+          },
+          {
+            "date": "2024-08-30",
+            "nav": 1.21675445
+          },
+          {
+            "date": "2024-09-30",
+            "nav": 1.36989271
+          },
+          {
+            "date": "2024-10-31",
+            "nav": 1.27695273
+          },
+          {
+            "date": "2024-11-29",
+            "nav": 1.28963441
+          },
+          {
+            "date": "2024-12-31",
+            "nav": 1.36755388
+          },
+          {
+            "date": "2025-01-27",
+            "nav": 1.33278395
+          },
+          {
+            "date": "2025-02-28",
+            "nav": 1.30463466
+          },
+          {
+            "date": "2025-03-31",
+            "nav": 1.31518853
+          },
+          {
+            "date": "2025-04-30",
+            "nav": 1.32339958
+          },
+          {
+            "date": "2025-05-30",
+            "nav": 1.36724356
+          },
+          {
+            "date": "2025-06-30",
+            "nav": 1.39222384
+          },
+          {
+            "date": "2025-07-31",
+            "nav": 1.43046173
+          },
+          {
+            "date": "2025-08-29",
+            "nav": 1.46709704
+          },
+          {
+            "date": "2025-09-30",
+            "nav": 1.37974207
+          },
+          {
+            "date": "2025-10-31",
+            "nav": 1.46241204
+          },
+          {
+            "date": "2025-11-28",
+            "nav": 1.50103621
+          },
+          {
+            "date": "2025-12-31",
+            "nav": 1.53108988
+          },
+          {
+            "date": "2026-01-30",
+            "nav": 1.5025501
+          },
+          {
+            "date": "2026-02-27",
+            "nav": 1.48606969
+          },
+          {
+            "date": "2026-03-31",
+            "nav": 1.5294608
+          },
+          {
+            "date": "2026-04-30",
+            "nav": 1.53463296
+          },
+          {
+            "date": "2026-05-29",
+            "nav": 1.48519401
+          },
+          {
+            "date": "2026-06-30",
+            "nav": 1.39412446
+          },
+          {
+            "date": "2026-07-31",
+            "nav": 1.577159
+          },
+          {
+            "date": "2026-08-31",
+            "nav": 1.64808934
+          },
+          {
+            "date": "2026-09-30",
+            "nav": 1.63838102
+          },
+          {
+            "date": "2026-10-30",
+            "nav": 1.53558945
+          },
+          {
+            "date": "2026-11-30",
+            "nav": 1.55602649
+          },
+          {
+            "date": "2026-12-31",
+            "nav": 1.55503217
+          }
+        ],
+        "avg_turnover_ex_first": 1.288,
+        "dsr": {
+          "n_trials_8": 0.0,
+          "n_trials_78": 0.0
+        },
+        "concentration": {
+          "industry_avg_top": {
+            "银行Ⅱ": 0.3014,
+            "保险Ⅱ": 0.0932,
+            "炼化及贸易": 0.0819,
+            "证券Ⅱ": 0.0584,
+            "电力": 0.0565,
+            "煤炭开采": 0.0451,
+            "航运港口": 0.0332,
+            "通信服务": 0.0299
+          },
+          "bank_avg_weight": 0.3014,
+          "financial_avg_weight": 0.453
+        },
+        "top_holdings_last": [
+          {
+            "code": "sz.000333",
+            "industry": "白色家电",
+            "weight": 0.1
+          },
+          {
+            "code": "sh.601318",
+            "industry": "保险Ⅱ",
+            "weight": 0.1
+          },
+          {
+            "code": "sh.601998",
+            "industry": "银行Ⅱ",
+            "weight": 0.0685
+          },
+          {
+            "code": "sh.600030",
+            "industry": "证券Ⅱ",
+            "weight": 0.0573
+          },
+          {
+            "code": "sz.300502",
+            "industry": "通信设备",
+            "weight": 0.0541
+          },
+          {
+            "code": "sh.600150",
+            "industry": "航海装备Ⅱ",
+            "weight": 0.0483
+          },
+          {
+            "code": "sh.601319",
+            "industry": "保险Ⅱ",
+            "weight": 0.047
+          },
+          {
+            "code": "sh.600919",
+            "industry": "银行Ⅱ",
+            "weight": 0.0446
+          },
+          {
+            "code": "sz.000001",
+            "industry": "银行Ⅱ",
+            "weight": 0.0425
+          },
+          {
+            "code": "sz.000651",
+            "industry": "白色家电",
+            "weight": 0.0395
+          }
+        ],
+        "last_signal_date": "2026-11-30"
+      }
+    }
+  },
+  "caveats": [
+    "2024-2026 repeatedly observed in this project; not a clean OOS. 2027 data is reserved.",
+    "16 quarterly periods and four annual folds; low power; DSR is only a screening diagnostic.",
+    "ML uses all 32 PIT factors while v6 rule selection uses only value+low_risk; the contrast is model+feature-set, not nonlinearity alone.",
+    "Static latest-known industry is used only for portfolio caps, not model features; not fully PIT.",
+    "No intraday execution, limit-up/down, suspension, round lots, minimum commission, impact, capacity or taxes; simple buy7.5/sell12.5bp costs like v6.",
+    "2023-2026 history has been used for design; no promotion to whitelist or production.",
+    "Existing crossmarket ML line (different universe/construction, 2020-2026, cost/capacity-tested) is separate and not directly comparable."
+  ],
+  "elapsed_seconds": 162.3
+}
