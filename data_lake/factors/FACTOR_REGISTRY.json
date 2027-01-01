@@ -68,6 +68,16 @@
     "v6_quarterly_balanced": 0.233,
     "conclusion": "Repair sensitivity: v6 quarterly high 24.82%->25.07%, balanced 22.97%->23.30%; repaired ML v1/v2/v3 all still below repaired v6. No promotion; whitelist empty."
   },
+  "signal_enhance": {
+    "report": "docs/信号增强_隔夜跳空与日内反转量价.md",
+    "protocol": "docs/信号增强_隔夜跳空与日内反转量价_预注册.md",
+    "primary_signal": "E2_family_res",
+    "primary_signal_success": true,
+    "e2_incremental_ic": 0.0323,
+    "b0_incremental_ic": 0.023,
+    "e2_high_cagr": 0.046,
+    "conclusion": "Signal-level enhancement succeeded (E2 incremental IC 0.0323 vs B0 0.0230); pure signal portfolio failed (E2 high 4.60% vs v6 high 25.07%). No promotion; whitelist empty."
+  },
   "factors": [
     {
       "id": "ret_1",

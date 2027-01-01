@@ -366,6 +366,23 @@ def main() -> int:
             }
         except (KeyError, TypeError, ValueError):
             data_repair = {}
+    signal_enhance = {}
+    _sig_path = ROOT / "reports" / "signal_enhance_study.json"
+    if _sig_path.exists():
+        try:
+            _sig = json.loads(_sig_path.read_text(encoding="utf-8"))
+            signal_enhance = {
+                "report": "docs/信号增强_隔夜跳空与日内反转量价.md",
+                "protocol": _sig.get("protocol"),
+                "primary_signal": _sig.get("primary_signal"),
+                "primary_signal_success": _sig.get("primary_signal_success"),
+                "e2_incremental_ic": _sig.get("signal_stats", {}).get("E2_family_res", {}).get("incremental_ic"),
+                "b0_incremental_ic": _sig.get("signal_stats", {}).get("B0_raw", {}).get("incremental_ic"),
+                "e2_high_cagr": _sig.get("portfolio", {}).get("strategies", {}).get("E2_family_res_high", {}).get("all", {}).get("cagr"),
+                "conclusion": "Signal-level enhancement succeeded (E2 incremental IC 0.0323 vs B0 0.0230); pure signal portfolio failed (E2 high 4.60% vs v6 high 25.07%). No promotion; whitelist empty.",
+            }
+        except (KeyError, TypeError, ValueError):
+            signal_enhance = {}
     registry = {
         "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
@@ -380,6 +397,7 @@ def main() -> int:
         "count_policy": "COUNT = cataloged candidates, NOT validated factors; only active whitelist may be used; whitelist is empty",
         "all_factor_audit": all_audit,
         "data_repair": data_repair,
+        "signal_enhance": signal_enhance,
         "factors": entries, "market_channels": market,
         "data_version_warnings": {"fullA_v1": "INVALID for TTM fields ep_ttm/roe_ttm/ocf_yield/ocf_to_eps: Q1-Q3 used same-year annual (lookahead); coverage cliff from 2026-05. Use fullA_v2.", "fullA_v2": "Historical fullA_v2 still requires rebuilding with the disclosure and maturity policy. Known defect (2027-01-01): fullA_factors_v2.py compounded null pctChg as -100% via greatest(1+NULL/100, 1e-6); this contaminates ret_1..ret_250 and fwd_* for up to 250/20 trading days after a no-trade day. Repaired sensitivity panel fullA_repair_v1 (null->0) built 2027-01-02: v6 quarterly high 25.07% vs 24.82%, balanced 23.30% vs 22.97%; repaired ML v1/v2/v3 still all below repaired v6. Published fullA_v2 results remain unchanged and should be treated as defective historical baselines; see docs/fullA复权修复与基线重跑.md."},
         "invalidated_experiments": ["deep_tcn_strategy_v3*", "deep_tcn_strategy_v4", "deep_tcn_strategy_v3_etf", "deep_tcn_daily_train_v1", "deep_tcn_structure_v1", "deep_tcn_multiscale_v1", "deep_tcn_multiscale_v2", "deep_tcn_strategy_v2 (fullA_v1 TTM)", "deep_tcn_strategy (v1 fullA_v1 TTM)"],
