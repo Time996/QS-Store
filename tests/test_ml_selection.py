@@ -183,6 +183,20 @@ class OutputTests(unittest.TestCase):
         self.assertEqual(len(pd.read_csv(root / "reports" / "ml_selection_predictions.csv")), 12000)
         self.assertEqual(len(pd.read_csv(root / "reports" / "ml_selection_monthly_ic.csv")), 192)
 
+    def test_visual_page_exists_with_primary_numbers(self):
+        root = Path(__file__).resolve().parents[1]
+        path = root / "reports" / "ml.html"
+        if not path.exists():
+            self.skipTest("ML visual page absent")
+        txt = path.read_text(encoding="utf-8")
+        self.assertIn("融合 high（预注册主比较）", txt)
+        self.assertIn("14.46%", txt)
+        self.assertIn("24.82%", txt)
+        self.assertIn("8 / 8", txt)
+        self.assertIn("crossmarket 横截面 ML", txt)
+        self.assertIn("更正上一轮遗漏", txt)
+        self.assertEqual(txt.count('id="ql-site-nav"'), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

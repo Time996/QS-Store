@@ -1,6 +1,6 @@
 {
   "schema": "ml_selection_study_v1",
-  "generated_at": "2027-01-01T20:21:17+0800",
+  "generated_at": "2027-01-01T21:22:38+0800",
   "protocol": "docs/横截面机器学习选股研究_预注册.md",
   "data": {
     "panel": "E:\\变现\\系统量化研究平台\\data_lake\\factors\\fullA_v2\\factor_panel.parquet",
@@ -197,7 +197,7 @@
       "test_first": "2022-12-30",
       "test_last": "2023-11-30",
       "train_rows": 8750,
-      "fit_seconds": 15.98
+      "fit_seconds": 35.34
     },
     {
       "fold_year": 2024,
@@ -208,7 +208,7 @@
       "test_first": "2023-12-29",
       "test_last": "2024-11-29",
       "train_rows": 11750,
-      "fit_seconds": 20.83
+      "fit_seconds": 45.7
     },
     {
       "fold_year": 2025,
@@ -219,7 +219,7 @@
       "test_first": "2024-12-31",
       "test_last": "2025-11-28",
       "train_rows": 14750,
-      "fit_seconds": 22.6
+      "fit_seconds": 38.26
     },
     {
       "fold_year": 2026,
@@ -230,7 +230,7 @@
       "test_first": "2025-12-31",
       "test_last": "2026-11-30",
       "train_rows": 17750,
-      "fit_seconds": 26.17
+      "fit_seconds": 56.14
     }
   ],
   "monthly_ic": {
@@ -6873,5 +6873,5 @@
     "2023-2026 history has been used for design; no promotion to whitelist or production.",
     "Existing crossmarket ML line (different universe/construction, 2020-2026, cost/capacity-tested) is separate and not directly comparable."
   ],
-  "elapsed_seconds": 162.3
+  "elapsed_seconds": 312.3
 }
