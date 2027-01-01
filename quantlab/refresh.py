@@ -35,15 +35,11 @@ LOGS = ROOT / "logs"
 LOCK = LOGS / "refresh.lock"
 
 
-def _sqlite_max(table: str, column: str = "date") -> str | None:
+def _iso_day(value) -> str | None:
+    """Malformed or missing dates must not sort ahead of a real target."""
     try:
-        con = sqlite3.connect(str(LEGACY_DB))
-        try:
-            row = con.execute(f"SELECT max({column}) FROM {table}").fetchone()
-            return str(row[0]) if row and row[0] is not None else None
-        finally:
-            con.close()
-    except Exception:
+        return date.fromisoformat(str(value)).isoformat()
+    except ValueError:
         return None
 
 
@@ -57,11 +53,8 @@ def _dashboard_asof(root: Path = ROOT) -> str | None:
             return m.group(1)
     except Exception:
         pass
-    try:
-        data = json.loads((root / "reports" / "data_freshness.json").read_text(encoding="utf-8"))
-        return data.get("local", {}).get("dashboard_report")
-    except Exception:
-        return None
+    # The previous status file can outlive the dashboard it described.
+    return None
 
 
 def local_dates(root: Path = ROOT) -> dict:
@@ -71,7 +64,7 @@ def local_dates(root: Path = ROOT) -> dict:
     out = {"legacy_prices": None, "legacy_index": None, "legacy_fullmarket": None,
            "data_lake_daily": None, "fullA_v2": None, "wealth_panel": None, "dashboard_report": None}
     try:
-        con = sqlite3.connect(str(db))
+        con = sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)
         try:
             for key, table in (("legacy_prices", "prices_daily"), ("legacy_index", "index_daily"), ("legacy_fullmarket", "fm_history")):
                 try:
@@ -102,45 +95,56 @@ def local_dates(root: Path = ROOT) -> dict:
     except Exception:
         pass
     out["dashboard_report"] = _dashboard_asof(root)
-    return out
+    return {key: _iso_day(value) for key, value in out.items()}
 
 
 def latest_available_trading_date(root: Path = ROOT) -> str | None:
-    """Latest date with Baostock data (fallback: local latest date)."""
+    """Only a successful remote response establishes the probe date."""
     try:
         import baostock as bs
         lg = bs.login()
         try:
             if str(lg.error_code) == "0":
-                start = (date.today() - timedelta(days=35)).isoformat()
-                rs = bs.query_history_k_data_plus("sh.600000", "date", start, date.today().isoformat(), frequency="d", adjustflag="3")
+                today = date.today()
+                start = (today - timedelta(days=35)).isoformat()
+                rs = bs.query_history_k_data_plus("sh.600000", "date", start, today.isoformat(), frequency="d", adjustflag="3")
                 rows = []
                 while rs.next():
-                    rows.append(rs.get_row_data())
-                if rows:
-                    return str(max(r[0] for r in rows))
+                    day = _iso_day(rs.get_row_data()[0])
+                    if day is None or not start <= day <= today.isoformat():
+                        return None
+                    rows.append(day)
+                if rows and str(rs.error_code) == "0":
+                    return max(rows)
         finally:
             bs.logout()
     except Exception:
         pass
-    dates = [v for v in local_dates(root).values() if v]
-    return max(dates) if dates else None
+    return None
 
 
 def freshness(target: str | None = None, root: Path = ROOT, probe: bool = False) -> dict:
     root = Path(root)
-    expected = target
-    source = "argument"
-    if expected is None:
-        expected = latest_available_trading_date(root) if probe else None
-        source = "baostock" if probe else "stored"
-    if expected is None:
+    if target is not None:
+        expected = _iso_day(target)
+        if not expected:
+            raise ValueError("Invalid target trading date")
+        source = "argument"
+    elif probe:
+        expected = latest_available_trading_date(root)
+        source = "baostock" if expected else "probe_failed"
+    else:
         try:
-            expected = json.loads((root / "reports" / "data_freshness.json").read_text(encoding="utf-8")).get("expected_date")
+            saved = json.loads((root / "reports" / "data_freshness.json").read_text(encoding="utf-8"))
+            expected = _iso_day(saved.get("expected_date"))
         except Exception:
             expected = None
-    local = local_dates(root)
-    stale = {k: (v is None or (expected is not None and v < expected)) for k, v in local.items()}
+        source = "stored" if expected else "unknown"
+    return _snapshot(expected, source, local_dates(root))
+
+
+def _snapshot(expected: str | None, source: str, local: dict) -> dict:
+    stale = {k: expected is None or v is None or v < expected for k, v in local.items()}
     return {
         "schema": "data_freshness_v1",
         "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -153,8 +157,10 @@ def freshness(target: str | None = None, root: Path = ROOT, probe: bool = False)
 
 
 def write_freshness(target: str | None = None, root: Path = ROOT, probe: bool = False) -> dict:
-    root = Path(root)
-    data = freshness(target, root=root, probe=probe)
+    return _save_snapshot(Path(root), freshness(target, root=root, probe=probe))
+
+
+def _save_snapshot(root: Path, data: dict) -> dict:
     out = root / "reports" / "data_freshness.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -206,30 +212,66 @@ def run_refresh(as_of: str | None = None, *, force: bool = False, skip_legacy: b
     """Run the full refresh pipeline; return a JSON-serialisable status."""
     LOGS.mkdir(parents=True, exist_ok=True)
     log_path = LOGS / "daily_refresh.log"
-    target = as_of or (latest_available_trading_date(ROOT) if probe else None)
-    if not target:
+    if not probe and as_of is None:
         raise RuntimeError("cannot determine target trading date")
+    # Match the actual commands below. The legacy build owns dashboard.html,
+    # while --skip-reports controls the separate wealth and standard reports.
+    required = []
+    if not skip_legacy:
+        required.extend(("legacy_prices", "legacy_index", "dashboard_report"))
+    if not skip_fullmarket:
+        required.append("legacy_fullmarket")
+    if not skip_data_lake:
+        required.append("data_lake_daily")
+        if not skip_fullA:
+            required.append("fullA_v2")
+    if not skip_reports:
+        required.append("wealth_panel")
+    initial = freshness(as_of, ROOT, probe=probe)
+    target = initial["expected_date"]
+    source = initial["expected_source"]
+    before = initial["local"]
     if LOCK.exists() and not force:
         try:
             age = time.time() - LOCK.stat().st_mtime
             if age < 21600:
-                return {"schema": "refresh_status_v1", "target": target, "skipped": "another refresh is running", "lock_age_sec": round(age)}
+                # Leave the active writer's files alone. A busy lock is no proof
+                # that the requested sources have already reached the target.
+                pending = [key for key in required if initial["stale"].get(key, True)]
+                errors = [{"cmd": ["refresh"], "returncode": 2, "tail": "Refresh in progress"}] if pending or not target else []
+                return {"schema": "refresh_status_v1", "target": target, "expected_source": source,
+                        "skipped": "another refresh is running", "lock_age_sec": round(age),
+                        "required_keys": required, "required_stale_keys": pending,
+                        "stale_keys": initial["stale_keys"], "errors": errors}
         except Exception:
             pass
     LOCK.write_text(str(os.getpid()), encoding="utf-8")
     steps: list[dict] = []
+
+    def finish(fresh: dict, skipped: str | None = None) -> dict:
+        _save_snapshot(ROOT, fresh)
+        errors = [s for s in steps if s.get("returncode") != 0]
+        stale = [key for key in required if fresh["stale"].get(key, True)]
+        if target is None:
+            errors.append({"cmd": ["probe"], "returncode": 2, "tail": "Trading date unavailable. Supply --as-of."})
+        elif stale:
+            errors.append({"cmd": ["freshness"], "returncode": 2, "tail": "Stale sources: " + ", ".join(stale)})
+        status = {"schema": "refresh_status_v1", "target": target, "expected_source": source,
+                  "skipped": skipped, "before": before, "after": fresh["local"],
+                  "required_keys": required, "required_stale_keys": stale, "stale_keys": fresh["stale_keys"],
+                  "steps": steps, "errors": errors, "log": str(log_path)}
+        REFRESH_STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+        return status
+
     try:
         with log_path.open("a", encoding="utf-8") as log:
             log.write(f"\n===== refresh start {datetime.now().astimezone().isoformat()} target={target} =====\n")
-            before = local_dates(ROOT)
-            current_keys = ("legacy_prices", "data_lake_daily", "fullA_v2", "wealth_panel", "dashboard_report")
-            if not force and all(before.get(k) == target for k in current_keys):
+            if target is None:
+                log.write("trading date probe failed; no commands run\n")
+                return finish(initial, "probe failed")
+            if not force and all(before.get(k) == target for k in required):
                 log.write("already current; skip\n")
-                status = {"schema": "refresh_status_v1", "target": target, "skipped": "already current",
-                          "before": before, "steps": [], "errors": []}
-                REFRESH_STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
-                write_freshness(target, ROOT, probe=False)
-                return status
+                return finish(initial, "already current")
             # 1) Data updates first.  Legacy build/report assembly happens after the
             # data lake and derived panels, so embedded cards (health, multi_condition)
             # use the same target date instead of yesterday's JSON files.
@@ -278,19 +320,12 @@ def run_refresh(as_of: str | None = None, *, force: bool = False, skip_legacy: b
                 else:
                     log.write("skip fullmarket build: sync failed; keeping previous snapshot\n")
             if not skip_reports:
-                # Write freshness before rendering home/standard so the gateway footer
-                # shows this run's target date rather than "—".
-                write_freshness(target, ROOT, probe=False)
                 steps.append(_run(["quantlab.wealth", "build"], log))
+                # Render the gateway with the rebuilt panel's date and original target source.
+                _save_snapshot(ROOT, _snapshot(target, source, local_dates(ROOT)))
                 steps.append(_run(["quantlab.standard", "site"], log))
             log.write(f"===== refresh end {datetime.now().astimezone().isoformat()} =====\n")
-        errors = [s for s in steps if s.get("returncode") != 0]
-        fresh = write_freshness(target, ROOT, probe=False)
-        status = {"schema": "refresh_status_v1", "target": target, "skipped": None,
-                  "before": before, "after": fresh.get("local"), "stale_keys": fresh.get("stale_keys"),
-                  "steps": steps, "errors": errors, "log": str(log_path)}
-        REFRESH_STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
-        return status
+        return finish(_snapshot(target, source, local_dates(ROOT)))
     finally:
         try:
             LOCK.unlink()
@@ -314,9 +349,9 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     cmd = a.cmd or "status"
     if cmd == "status":
-        d = write_freshness(probe=a.probe, root=ROOT)
+        d = write_freshness(probe=getattr(a, "probe", False), root=ROOT)
         print(json.dumps(d, ensure_ascii=False, indent=2))
-        return 0
+        return 2 if d["expected_source"] == "probe_failed" else 0
     if cmd == "run":
         d = run_refresh(a.as_of, force=a.force, skip_legacy=a.skip_legacy, skip_fullmarket=a.skip_fullmarket,
                         skip_data_lake=a.skip_data_lake, skip_fullA=a.skip_fullA, skip_reports=a.skip_reports)
