@@ -206,13 +206,32 @@ def predict_models(models: dict, frame: pd.DataFrame) -> dict[str, np.ndarray]:
     return {"ridge": ridge, "gbdt": gbdt, "mlp": mlp, "fusion": fusion}
 
 
+def mature_targets(rows: pd.DataFrame, exact_end: pd.DataFrame, cutoff: str) -> pd.DataFrame:
+    """Build the training rank only after the per-stock label clock is checked.
+
+    A late stock can move the percentile of every other stock in the same
+    month. Its outcome must be excluded from both the ranking and the fit.
+    Do not rerank features here: the entire universe was observed at the close.
+    """
+    train = rows.merge(exact_end, on=["date", "code"], how="left", validate="one_to_one")
+    end = pd.to_datetime(train["label_end"], errors="raise")
+    start = pd.to_datetime(train["date"], errors="raise")
+    if (end.notna() & (end <= start)).any() or start.isna().any():
+        raise ValueError("Invalid forward observation dates")
+    usable = (end < pd.Timestamp(cutoff)) & end.notna()
+    train = train.loc[usable].copy()
+    y = pd.to_numeric(train["fwd_20"], errors="coerce")
+    train = train.loc[np.isfinite(y)].copy()
+    train["_target"] = y.loc[train.index].groupby(train["date"]).rank(
+        pct=True, method="average") - .5
+    return train
+
+
 def run_fold(universe: pd.DataFrame, d: pd.DataFrame, me: list[str], fold: dict) -> dict:
     """Train on matured training dates and predict all monthly test dates."""
     train = universe[universe["date"].isin(fold["train_dates"])].copy()
     exact_end = stock_label_end_dates(train[["date", "code"]])
-    train = train.merge(exact_end, on=["date", "code"], how="left")
-    train = train[train["label_end"].notna() & (train["label_end"] < fold["selection_date"])].copy()
-    train = train[train["_target"].notna()].copy()
+    train = mature_targets(train, exact_end, fold["selection_date"])
     if train.empty:
         raise ValueError(f"no training rows for {fold['fold_year']}")
     t0 = time.time()
