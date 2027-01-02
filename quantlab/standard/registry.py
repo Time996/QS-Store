@@ -491,18 +491,25 @@ def main() -> int:
                 "frontier_portfolio_primary_annual": _es_sum.get("frontier_portfolio_primary_annual"),
                 "frontier_portfolio_primary_benchmark_annual": _es_sum.get("frontier_portfolio_primary_benchmark_annual"),
                 "frontier_portfolio_primary_annual_diff_pp": _es_sum.get("frontier_portfolio_primary_annual_diff_pp"),
+                "pit_fill_ratings": _es_sum.get("pit_fill_ratings"),
+                "pit_fill_A_factors": _es_sum.get("pit_fill_A_factors"),
+                "pit_fill_B_factors": _es_sum.get("pit_fill_B_factors"),
                 "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false.",
             }
         except (KeyError, TypeError, ValueError):
             evaluation_standard = {}
     frontier_study = {}
     frontier_portfolio = {}
+    pit_fill_study = {}
     _frontier_path = ROOT / "reports" / "frontier_factor_study.json"
     _frontier_portfolio_path = ROOT / "reports" / "frontier_portfolio_study.json"
+    _pit_fill_path = ROOT / "reports" / "pit_fill_study.json"
     if _frontier_path.exists():
         frontier_study = json.loads(_frontier_path.read_text(encoding="utf-8"))
     if _frontier_portfolio_path.exists():
         frontier_portfolio = json.loads(_frontier_portfolio_path.read_text(encoding="utf-8"))
+    if _pit_fill_path.exists():
+        pit_fill_study = json.loads(_pit_fill_path.read_text(encoding="utf-8"))
     frontier_factors = {}
     if frontier_study:
         frontier_entries = []
@@ -533,6 +540,36 @@ def main() -> int:
             "factors": frontier_entries,
             "note": "17 literature-based frontier factors; separate research layer, NOT counted in the 923 catalog or frozen 691 audit; all allowed_in_new_research=false, promotion_ready=false; whitelist active=[].",
         }
+    pit_fill_layer = {}
+    if pit_fill_study:
+        pit_entries = []
+        for r in pit_fill_study.get("factor_scorecard", []):
+            pit_entries.append({
+                "id": r.get("factor"), "source": "pit_fill_v1",
+                "family": r.get("group"), "label": r.get("label"),
+                "status": "pit_fill_research_candidate", "rating": r.get("rating"),
+                "expected_sign": r.get("expected_sign"), "formula": r.get("formula"),
+                "literature": r.get("literature"), "audit": "pit_fill_study_v1",
+                "coverage_full": r.get("coverage_full"), "mean_ic_full": r.get("mean_ic_full"),
+                "t_full": r.get("t_full"), "q_full": r.get("q_full"),
+                "incremental_ic_full": r.get("incremental_ic_full"),
+                "incremental_ext_ic_full": r.get("incremental_ext_ic_full"),
+                "max_factor_mean_abs_corr_691": r.get("max_factor_mean_abs_corr_691"),
+                "novelty_pass": r.get("novelty_pass"), "gates": r.get("gates"),
+                "allowed_in_new_research": False, "promotion_ready": False,
+            })
+        pit_fill_layer = {
+            "schema": "pit_fill_registry_v1",
+            "catalog_version": "pit_fill_v1",
+            "separate_from_691_and_923": True,
+            "factor_count": len(pit_entries),
+            "summary": pit_fill_study.get("summary"),
+            "data_sources": pit_fill_study.get("data_sources"),
+            "data_quality": pit_fill_study.get("data_quality"),
+            "controls": pit_fill_study.get("controls"),
+            "factors": pit_entries,
+            "note": "5 fundamental/PIT factors from completed balance/cashflow/dividend data; separate research layer, NOT counted in the 923 catalog or frozen 691 audit; all allowed=false, promotion_ready=false; whitelist active=[].",
+        }
     registry = {
         "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
@@ -552,6 +589,7 @@ def main() -> int:
         "hybrid_enhance": hybrid_enhance,
         "evaluation_standard": evaluation_standard,
         "frontier_factors": frontier_factors,
+        "pit_fill": pit_fill_layer,
         "frontier_portfolio": {
             "schema": "frontier_portfolio_registry_v1",
             "report": "docs/前沿因子库升级_v1.md",

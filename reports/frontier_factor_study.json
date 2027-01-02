@@ -1,6 +1,6 @@
 {
   "schema": "frontier_factor_study_v1",
-  "generated_at": "2027-01-02T05:09:19",
+  "generated_at": "2027-01-02T16:07:10",
   "protocol": "docs/前沿因子库升级_预注册.md",
   "scope": "separate frontier factor research layer; does not change frozen 691-factor audit, 50-strategy scorecard, v6, whitelist or promotion",
   "data_version": "fullA_repair_v1 monthly panel + daily_bars 2019-01-02..2026-11-30",
@@ -4584,5 +4584,5 @@
     "2023-2026 has been observed across prior research rounds; 2027 remains the only reserved clean OOS",
     "novelty scanned against all 691 factors; no full 691x691 pairwise dedup was performed"
   ],
-  "elapsed_seconds": 69.64
+  "elapsed_seconds": 67.71
 }
