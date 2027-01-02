@@ -47,6 +47,7 @@ MINUTE_EVIDENCE = REPORTS / "minute_evidence_v1.json"
 MINUTE_FOCUS = REPORTS / "minute_focus_study.json"
 FRONTIER_STUDY = REPORTS / "frontier_factor_study.json"
 FRONTIER_PORTFOLIO = REPORTS / "frontier_portfolio_study.json"
+PIT_FILL_STUDY = REPORTS / "pit_fill_study.json"
 
 
 # ---------------------------------------------------------------------------
@@ -220,6 +221,7 @@ def build_rubric() -> dict:
             "signal_monthly": "8 new / 110 conservative (corrects the pre-registered 102 that omitted the 8 prior quarterly signal trials).",
             "hybrid": "6 new / 116 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6).",
             "frontier": "6 new / 122 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6 + frontier tilt/pure 6); factor family: 17 separate frontier tests, BH within the 17 only.",
+            "data_completion": "5 new fundamental/PIT factor tests / 0 new strategies; BH within the 5 only; independent data-completion layer.",
         },
         "frontier_layer": {
             "scope": "separate 17-factor research layer; does NOT change the frozen 691-factor scorecard, 50-strategy scorecard, v6, whitelist or promotion counts",
@@ -237,6 +239,17 @@ def build_rubric() -> dict:
             "portfolio": "F_all = equal-weight oriented rank of 13 pre-registered non-zero-sign factors, min 8 finite; F10_high (w=10%, high caps) primary vs v6 monthly high daily-close; F20/balanced sensitivity; pure F_all exploratory; 48 monthly signals, same top250/top30/caps/costs.",
             "promotion": "No A-grade factor and no promotion; F_passed not constructed (<3 A factors); full P4 remains 0; 2027 OOS reserved; whitelist active=[].",
         },
+        "data_completion_layer": {
+            "scope": "5 fundamental/PIT factors from newly completed full-A balance sheet, cash flow and dividend data; separate layer; does NOT change frozen 691/50 counts, v6, whitelist or promotion",
+            "data": "balance_pit (151,399 rows / 5,258 codes / 31 quarters), cashflow_pit (154,763 / 5,258 / 31), dividend events (28,041 / 4,949 / 31), fundamentals_pit_ext (154,217 / 5,223 / 31); 93/93 quarterly bulk requests, 0 failures",
+            "pit_rules": "balance/cashflow effective_date=notice_date+1 calendar day; dividends only implemented (实施分配) and ex_date; no negative shift; no future reports; truncation check at 2023-06-30 max_abs_diff=0",
+            "gates": "same G1/G2a/G2b/novelty as frontier layer; A=G1+sign_confirmed+G2a+G2b+novelty",
+            "novelty_coverage": "correlations are computed only in months where the new factor covers >=50% of y-valid rows and >=200 stocks, consistent with the IC coverage rule; this prevents one-observation months from producing spurious |corr|=1",
+            "ratings": {"A": 1, "B": 0, "C": 2, "D": 2, "S": 0},
+            "A_candidates": ["accruals"],
+            "not_built": ["SUE (no analyst consensus)", "true float_mktcap (only float_mcap proxy)", "historical PIT industry (only current snapshot)", "delisted universe", "strict first-release PIT"],
+            "promotion": "accruals is an independent research candidate only; no strategy test, no P4, no 2027 OOS, no promotion; whitelist empty.",
+        },
         "known_limitations": [
             "G1 is a weak discriminator here: overlapping 20-day labels over 83 months make 577/691 factors pass; independence G2 is the binding factor gate (37 pass, 27 also pass G1).",
             "Factor ratings do not include pairwise max-correlation dedup; exact duplicates remain in A.",
@@ -244,6 +257,7 @@ def build_rubric() -> dict:
             "No clean 2027 OOS, no independent replication, no minute execution/capacity for the scored strategies.",
             "Static industry, top250 proxy universe, no limit-up/suspension/T+1/lot/minimum-commission/tax/impact modelling in the scored backtests.",
             "Frontier layer is separate: daily BNS is a coarse proxy; residual momentum is unavailable before 2020-07; top30 controls come from the same 2020-2026 sample; 17-family BH does not correct the full factor-mining history; F_all is not independent of existing 32+size and pure F_all fails; F10_high has no minute replay.",
+            "Data-completion layer: Eastmoney notice dates may be restatements (not strict first-release PIT); accruals is YTD total-asset accrual, not annualized; payout is annual-report-only; dividend_yield is realized ex-date trailing 12m; SUE, true float_mktcap, historical PIT industry and delisted universe remain missing; 5-family BH only.",
         ],
     }
 
@@ -863,6 +877,7 @@ def main() -> int:
     minute_focus = _read_json(MINUTE_FOCUS)
     frontier_study = _read_json(FRONTIER_STUDY)
     frontier_portfolio = _read_json(FRONTIER_PORTFOLIO)
+    pit_fill = _read_json(PIT_FILL_STUDY)
     active = whitelist.get("active", []) if whitelist else []
     allowed = sum(1 for e in registry.get("factors", []) if e.get("allowed_in_new_research")) if registry else None
 
@@ -871,7 +886,7 @@ def main() -> int:
         "version": VERSION,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "protocol": PROTOCOL,
-        "scope": "Standard-setting + retrospective scoring; does not change historical conclusions. A separate 17-factor frontier layer and 6-account frontier portfolio are included; frozen 691-factor and 50-strategy counts are unchanged.",
+        "scope": "Standard-setting + retrospective scoring; does not change historical conclusions. A separate 17-factor frontier layer, 6-account frontier portfolio and 5-factor data-completion layer are included; frozen 691-factor and 50-strategy counts are unchanged.",
         "rubric": rubric,
         "factor_scorecard": factor_sc,
         "strategy_scorecard": strategy_sc,
@@ -905,6 +920,18 @@ def main() -> int:
             "summary": frontier_portfolio.get("summary"),
             "caveats": frontier_portfolio.get("caveats"),
         },
+        "pit_fill": {
+            "report": "docs/基本面数据补全_v1.md",
+            "protocol": pit_fill.get("protocol"),
+            "scope": pit_fill.get("scope"),
+            "summary": pit_fill.get("summary"),
+            "data_sources": pit_fill.get("data_sources"),
+            "data_quality": pit_fill.get("data_quality"),
+            "controls": pit_fill.get("controls"),
+            "factor_scorecard": pit_fill.get("factor_scorecard"),
+            "novelty": pit_fill.get("novelty"),
+            "caveats": pit_fill.get("caveats"),
+        },
         "summary": {
             "factor_ratings": factor_sc["summary"]["ratings"],
             "factor_a_candidates": factor_sc["summary"]["a_candidates"],
@@ -925,6 +952,9 @@ def main() -> int:
             "frontier_portfolio_primary_annual": frontier_portfolio.get("summary", {}).get("primary_annual"),
             "frontier_portfolio_primary_benchmark_annual": frontier_portfolio.get("summary", {}).get("primary_benchmark_annual"),
             "frontier_portfolio_primary_annual_diff_pp": frontier_portfolio.get("summary", {}).get("primary_annual_diff_pp"),
+            "pit_fill_ratings": pit_fill.get("summary", {}).get("rating_counts"),
+            "pit_fill_A_factors": pit_fill.get("summary", {}).get("A_factors", []),
+            "pit_fill_B_factors": pit_fill.get("summary", {}).get("B_factors", []),
             "oos_2027": "none (reserved)",
         },
         "caveats": [
@@ -936,6 +966,7 @@ def main() -> int:
             "Do not interpret signal-layer IC or a B/B0 label as an investment recommendation.",
             "Frontier layer is separate: 17 factors, A=0/B=2/C=4/D=11; F_all=C; no A-grade factor and no promotion. Frozen 691-factor counts (A=27, S=0) and 50-strategy counts (A=0/B=2/B0=4/C=44) are unchanged; whitelist remains empty.",
             "F10_high met only the pre-registered daily-close primary CAGR+Sharpe rule (27.79% vs v6 monthly high 25.14%, +2.65pp; Sharpe 1.53 vs 1.37); monthly difference t=1.63, pure F_all loses heavily, F_all is not independent of existing32+size, DSR=0, 2027 OOS is absent and F10_high has no minute replay. Do not compare 27.79% daily-close with v6 monthly 28.95% minute replay.",
+            "Data-completion layer is separate: 5 fundamental/PIT factors, A=1 (accruals), B=0, C=2, D=2; accruals is an independent research candidate only, not a strategy and not promotion-ready. Balance/cashflow/dividend data completed full-A; SUE, true float_mktcap, historical PIT industry and delisted universe remain missing; frozen 691/50 counts and whitelist are unchanged. Novelty correlations require >=50% factor coverage and >=200 stocks per month (consistent with IC); a first-pass low-coverage spurious corr was corrected before the final rating.",
         ],
         "elapsed_seconds": round(time.time() - t0, 1),
     }

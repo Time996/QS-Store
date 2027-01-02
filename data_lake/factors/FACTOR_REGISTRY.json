@@ -271,6 +271,16 @@
     "frontier_portfolio_primary_annual": 0.2779,
     "frontier_portfolio_primary_benchmark_annual": 0.2514,
     "frontier_portfolio_primary_annual_diff_pp": 2.65,
+    "pit_fill_ratings": {
+      "A": 1,
+      "B": 0,
+      "C": 2,
+      "D": 2
+    },
+    "pit_fill_A_factors": [
+      "accruals"
+    ],
+    "pit_fill_B_factors": [],
     "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false."
   },
   "frontier_factors": {
@@ -1394,6 +1404,666 @@
       }
     ],
     "note": "17 literature-based frontier factors; separate research layer, NOT counted in the 923 catalog or frozen 691 audit; all allowed_in_new_research=false, promotion_ready=false; whitelist active=[]."
+  },
+  "pit_fill": {
+    "schema": "pit_fill_registry_v1",
+    "catalog_version": "pit_fill_v1",
+    "separate_from_691_and_923": true,
+    "factor_count": 5,
+    "summary": {
+      "n_factors": 5,
+      "rating_counts": {
+        "A": 1,
+        "B": 0,
+        "C": 2,
+        "D": 2
+      },
+      "A_factors": [
+        "accruals"
+      ],
+      "B_factors": [],
+      "C_factors": [
+        "dividend_yield",
+        "payout_ratio"
+      ],
+      "D_factors": [
+        "asset_growth",
+        "debt_ratio"
+      ],
+      "g1_pass_count": 3,
+      "g2a_pass_count": 1,
+      "g2b_pass_count": 1,
+      "novelty_pass_count": 5,
+      "sign_confirmed_count": 3,
+      "no_promotion": true,
+      "p4_full": 0,
+      "whitelist_active": [],
+      "factor_count_unchanged": 691,
+      "strategy_count_unchanged": 50
+    },
+    "data_sources": {
+      "schema": "pit_finance_ext_v1",
+      "generated_at": "2027-01-02T16:02:31+08:00",
+      "quarters": [
+        "2019Q1",
+        "2019Q2",
+        "2019Q3",
+        "2019Q4",
+        "2020Q1",
+        "2020Q2",
+        "2020Q3",
+        "2020Q4",
+        "2021Q1",
+        "2021Q2",
+        "2021Q3",
+        "2021Q4",
+        "2022Q1",
+        "2022Q2",
+        "2022Q3",
+        "2022Q4",
+        "2023Q1",
+        "2023Q2",
+        "2023Q3",
+        "2023Q4",
+        "2024Q1",
+        "2024Q2",
+        "2024Q3",
+        "2024Q4",
+        "2025Q1",
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2",
+        "2026Q3"
+      ],
+      "balance": {
+        "rows": 151399,
+        "codes": 5258,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "cashflow": {
+        "rows": 154763,
+        "codes": 5258,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "dividends": {
+        "rows": 28041,
+        "codes": 4949,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "fundamentals_ext": {
+        "rows": 154217,
+        "codes": 5223,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "files": [
+        "data_lake/curated/balance_pit.parquet",
+        "data_lake/curated/cashflow_pit.parquet",
+        "data_lake/curated/dividend_events.parquet",
+        "data_lake/curated/fundamentals_pit_ext.parquet"
+      ],
+      "pit_rule": "balance/cashflow effective_date = notice_date + 1 calendar day; dividend events only implemented (实施分配), ex_date used for PIT; latest notices may include restatements; not a strict first-release PIT source.",
+      "not_covered": [
+        "historical PIT industry",
+        "true historical free-float shares/market cap",
+        "delisted universe",
+        "analyst consensus / SUE"
+      ]
+    },
+    "data_quality": {
+      "n_eligible_rows": 351223,
+      "n_months": 83,
+      "sample_start": "2020-01-23",
+      "sample_end": "2026-11-30",
+      "matched_any_share": 1.0,
+      "truncation": {
+        "cutoff": "2023-06-30",
+        "rows_compared": 229740,
+        "max_abs_diff": 0.0,
+        "nan_mismatch": 0,
+        "allclose_1e-8": true,
+        "method": "rebuild factor panel after deleting all report rows with effective_date > cutoff and all events with ex_date > cutoff"
+      },
+      "raw_meta": {
+        "schema": "pit_finance_ext_v1",
+        "generated_at": "2027-01-02T16:02:31+08:00",
+        "quarters": [
+          "2019Q1",
+          "2019Q2",
+          "2019Q3",
+          "2019Q4",
+          "2020Q1",
+          "2020Q2",
+          "2020Q3",
+          "2020Q4",
+          "2021Q1",
+          "2021Q2",
+          "2021Q3",
+          "2021Q4",
+          "2022Q1",
+          "2022Q2",
+          "2022Q3",
+          "2022Q4",
+          "2023Q1",
+          "2023Q2",
+          "2023Q3",
+          "2023Q4",
+          "2024Q1",
+          "2024Q2",
+          "2024Q3",
+          "2024Q4",
+          "2025Q1",
+          "2025Q2",
+          "2025Q3",
+          "2025Q4",
+          "2026Q1",
+          "2026Q2",
+          "2026Q3"
+        ],
+        "balance": {
+          "rows": 151399,
+          "codes": 5258,
+          "report_min": "2019-03-31",
+          "report_max": "2026-09-30",
+          "quarters": 31
+        },
+        "cashflow": {
+          "rows": 154763,
+          "codes": 5258,
+          "report_min": "2019-03-31",
+          "report_max": "2026-09-30",
+          "quarters": 31
+        },
+        "dividends": {
+          "rows": 28041,
+          "codes": 4949,
+          "report_min": "2019-03-31",
+          "report_max": "2026-09-30",
+          "quarters": 31
+        },
+        "fundamentals_ext": {
+          "rows": 154217,
+          "codes": 5223,
+          "report_min": "2019-03-31",
+          "report_max": "2026-09-30",
+          "quarters": 31
+        },
+        "files": [
+          "data_lake/curated/balance_pit.parquet",
+          "data_lake/curated/cashflow_pit.parquet",
+          "data_lake/curated/dividend_events.parquet",
+          "data_lake/curated/fundamentals_pit_ext.parquet"
+        ],
+        "pit_rule": "balance/cashflow effective_date = notice_date + 1 calendar day; dividend events only implemented (实施分配), ex_date used for PIT; latest notices may include restatements; not a strict first-release PIT source.",
+        "not_covered": [
+          "historical PIT industry",
+          "true historical free-float shares/market cap",
+          "delisted universe",
+          "analyst consensus / SUE"
+        ]
+      },
+      "remaining_gaps": [
+        "SUE / analyst consensus: no analyst forecast history; not built",
+        "true historical free-float shares / float_mktcap: only existing float_mcap proxy; not built",
+        "historical PIT industry: only current snapshot; not built",
+        "delisted universe: ~44 delisted names still not covered",
+        "strict first-release PIT: Eastmoney notice dates may reflect restatements; not first-release",
+        "accruals: YTD cumulative total-asset accruals, not annualized / not Sloan annual exact",
+        "payout_ratio: annual report only; no interim dividends; non-payers set to 0 for positive profit",
+        "dividend_yield: realized trailing 12m ex-date cash dividends, not announced/forward yield"
+      ]
+    },
+    "controls": {
+      "baseline": [
+        "ret_1",
+        "ret_5",
+        "ret_20",
+        "ret_60",
+        "ret_120",
+        "ret_250",
+        "vol_20",
+        "vol_60",
+        "downside_vol_20",
+        "rsi_14",
+        "ma20_gap",
+        "ma60_gap",
+        "ma200_gap",
+        "rsv_20",
+        "high_250_gap",
+        "range_20",
+        "close_pos",
+        "upper_wick",
+        "lower_wick",
+        "turn_20",
+        "turn_ratio_5_20",
+        "amount_20",
+        "amount_ratio_20",
+        "amihud_20",
+        "ep_ttm",
+        "bp",
+        "roe_ttm",
+        "ocf_yield",
+        "ocf_to_eps",
+        "gross_margin",
+        "revenue_yoy",
+        "net_profit_yoy",
+        "float_mcap"
+      ],
+      "extended": [
+        "ret_1",
+        "ret_5",
+        "ret_20",
+        "ret_60",
+        "ret_120",
+        "ret_250",
+        "vol_20",
+        "vol_60",
+        "downside_vol_20",
+        "rsi_14",
+        "ma20_gap",
+        "ma60_gap",
+        "ma200_gap",
+        "rsv_20",
+        "high_250_gap",
+        "range_20",
+        "close_pos",
+        "upper_wick",
+        "lower_wick",
+        "turn_20",
+        "turn_ratio_5_20",
+        "amount_20",
+        "amount_ratio_20",
+        "amihud_20",
+        "ep_ttm",
+        "bp",
+        "roe_ttm",
+        "ocf_yield",
+        "ocf_to_eps",
+        "gross_margin",
+        "revenue_yoy",
+        "net_profit_yoy",
+        "float_mcap",
+        "CORR10",
+        "PV_price_volume_corr_10",
+        "CORR20",
+        "PV_vwap_volume_corr_10",
+        "PV_high_volume_corr_10",
+        "limit_up_20",
+        "gap_open_20",
+        "KMID",
+        "OPEN0",
+        "VWAP0",
+        "Alpha15",
+        "PV_open_gap_1",
+        "Alpha42",
+        "wq006",
+        "PV_open_volume_corr_10",
+        "SUMP20",
+        "SUMD20",
+        "SUMN20",
+        "PV_true_range_mean_6",
+        "Alpha189",
+        "Alpha136",
+        "CORR30",
+        "RANK60",
+        "PV_true_range_mean_12",
+        "KUP",
+        "wq014",
+        "Alpha187",
+        "Alpha54",
+        "MIN60",
+        "MIN30"
+      ],
+      "top30": [
+        {
+          "factor": "CORR10",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.02471,
+          "incremental_t": -5.04
+        },
+        {
+          "factor": "PV_price_volume_corr_10",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.02452,
+          "incremental_t": -4.98
+        },
+        {
+          "factor": "CORR20",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.02249,
+          "incremental_t": -4.24
+        },
+        {
+          "factor": "PV_vwap_volume_corr_10",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.02235,
+          "incremental_t": -4.32
+        },
+        {
+          "factor": "PV_high_volume_corr_10",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.02057,
+          "incremental_t": -3.9
+        },
+        {
+          "factor": "limit_up_20",
+          "source": "derived6_fullA_v2",
+          "incremental_ic_full": -0.01984,
+          "incremental_t": -5.14
+        },
+        {
+          "factor": "gap_open_20",
+          "source": "derived6_fullA_v2",
+          "incremental_ic_full": 0.01957,
+          "incremental_t": 5.29
+        },
+        {
+          "factor": "KMID",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.01854,
+          "incremental_t": -5.38
+        },
+        {
+          "factor": "OPEN0",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": 0.01852,
+          "incremental_t": 5.37
+        },
+        {
+          "factor": "VWAP0",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": 0.0184,
+          "incremental_t": 4.01
+        },
+        {
+          "factor": "Alpha15",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": 0.01803,
+          "incremental_t": 5.09
+        },
+        {
+          "factor": "PV_open_gap_1",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": 0.01803,
+          "incremental_t": 5.09
+        },
+        {
+          "factor": "Alpha42",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": 0.01774,
+          "incremental_t": 3.36
+        },
+        {
+          "factor": "wq006",
+          "source": "worldquant_alpha101_impl",
+          "incremental_ic_full": 0.01688,
+          "incremental_t": 4.11
+        },
+        {
+          "factor": "PV_open_volume_corr_10",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.0166,
+          "incremental_t": -4.02
+        },
+        {
+          "factor": "SUMP20",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": 0.01654,
+          "incremental_t": 3.95
+        },
+        {
+          "factor": "SUMD20",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": 0.01654,
+          "incremental_t": 3.95
+        },
+        {
+          "factor": "SUMN20",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.01654,
+          "incremental_t": -3.95
+        },
+        {
+          "factor": "PV_true_range_mean_6",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.01619,
+          "incremental_t": -1.58
+        },
+        {
+          "factor": "Alpha189",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.01566,
+          "incremental_t": -1.66
+        },
+        {
+          "factor": "Alpha136",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": 0.0155,
+          "incremental_t": 3.74
+        },
+        {
+          "factor": "CORR30",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.01495,
+          "incremental_t": -2.65
+        },
+        {
+          "factor": "RANK60",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": 0.01479,
+          "incremental_t": 4.54
+        },
+        {
+          "factor": "PV_true_range_mean_12",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.01462,
+          "incremental_t": -1.42
+        },
+        {
+          "factor": "KUP",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.01454,
+          "incremental_t": -5.58
+        },
+        {
+          "factor": "wq014",
+          "source": "worldquant_alpha101_impl",
+          "incremental_ic_full": 0.01449,
+          "incremental_t": 3.43
+        },
+        {
+          "factor": "Alpha187",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": -0.01447,
+          "incremental_t": -1.49
+        },
+        {
+          "factor": "Alpha54",
+          "source": "user_alpha_v1",
+          "incremental_ic_full": 0.01437,
+          "incremental_t": 3.06
+        },
+        {
+          "factor": "MIN60",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.01423,
+          "incremental_t": -3.54
+        },
+        {
+          "factor": "MIN30",
+          "source": "qlib_alpha158_impl",
+          "incremental_ic_full": -0.01401,
+          "incremental_t": -3.28
+        }
+      ]
+    },
+    "factors": [
+      {
+        "id": "asset_growth",
+        "source": "pit_fill_v1",
+        "family": "基本面/PIT",
+        "label": "总资产同比增速",
+        "status": "pit_fill_research_candidate",
+        "rating": "D",
+        "expected_sign": -1,
+        "formula": "total_assets_t / total_assets_{same quarter prior year} - 1; both effective_date <= t",
+        "literature": "Cooper, Gulen & Schill (2008) 资产扩张/投资异象",
+        "audit": "pit_fill_study_v1",
+        "coverage_full": 0.9648,
+        "mean_ic_full": -0.021505,
+        "t_full": -1.734,
+        "q_full": 0.10363598030782076,
+        "incremental_ic_full": -0.000268,
+        "incremental_ext_ic_full": 0.002333,
+        "max_factor_mean_abs_corr_691": 0.39808,
+        "novelty_pass": true,
+        "gates": {
+          "G0_study_level": true,
+          "G1": false,
+          "G2a": false,
+          "G2b": false,
+          "novelty": true,
+          "G3_partial": true,
+          "G3_full": false
+        },
+        "allowed_in_new_research": false,
+        "promotion_ready": false
+      },
+      {
+        "id": "accruals",
+        "source": "pit_fill_v1",
+        "family": "基本面/PIT",
+        "label": "总资产应计（YTD）",
+        "status": "pit_fill_research_candidate",
+        "rating": "A",
+        "expected_sign": -1,
+        "formula": "(net_profit - ocf_cum) / total_assets; same report_date, YTD cashflow, effective dates <= t",
+        "literature": "Sloan (1996) 应计异象；总资产应计方向",
+        "audit": "pit_fill_study_v1",
+        "coverage_full": 0.9664,
+        "mean_ic_full": -0.018408,
+        "t_full": -2.481,
+        "q_full": 0.048826101659910165,
+        "incremental_ic_full": -0.009426,
+        "incremental_ext_ic_full": -0.008613,
+        "max_factor_mean_abs_corr_691": 0.46976,
+        "novelty_pass": true,
+        "gates": {
+          "G0_study_level": true,
+          "G1": true,
+          "G2a": true,
+          "G2b": true,
+          "novelty": true,
+          "G3_partial": true,
+          "G3_full": false
+        },
+        "allowed_in_new_research": false,
+        "promotion_ready": false
+      },
+      {
+        "id": "debt_ratio",
+        "source": "pit_fill_v1",
+        "family": "基本面/PIT",
+        "label": "资产负债率",
+        "status": "pit_fill_research_candidate",
+        "rating": "D",
+        "expected_sign": 0,
+        "formula": "total_liabilities / total_assets; effective_date <= t",
+        "literature": "杠杆/财务困境；方向探索（不先验设定）",
+        "audit": "pit_fill_study_v1",
+        "coverage_full": 0.9997,
+        "mean_ic_full": 0.005956,
+        "t_full": 0.547,
+        "q_full": 0.584160533792148,
+        "incremental_ic_full": 0.005146,
+        "incremental_ext_ic_full": 0.003488,
+        "max_factor_mean_abs_corr_691": 0.43911,
+        "novelty_pass": true,
+        "gates": {
+          "G0_study_level": true,
+          "G1": false,
+          "G2a": false,
+          "G2b": false,
+          "novelty": true,
+          "G3_partial": false,
+          "G3_full": false
+        },
+        "allowed_in_new_research": false,
+        "promotion_ready": false
+      },
+      {
+        "id": "dividend_yield",
+        "source": "pit_fill_v1",
+        "family": "基本面/PIT",
+        "label": "过去12个月已实施现金股息率",
+        "status": "pit_fill_research_candidate",
+        "rating": "C",
+        "expected_sign": 1,
+        "formula": "sum(cash_per_share for implemented events with t-365 < ex_date <= t) / close_t",
+        "literature": "股利收益率/价值与派现溢价；A股需检验",
+        "audit": "pit_fill_study_v1",
+        "coverage_full": 1.0,
+        "mean_ic_full": 0.033941,
+        "t_full": 2.266,
+        "q_full": 0.048826101659910165,
+        "incremental_ic_full": 0.003572,
+        "incremental_ext_ic_full": 0.006448,
+        "max_factor_mean_abs_corr_691": 0.64543,
+        "novelty_pass": true,
+        "gates": {
+          "G0_study_level": true,
+          "G1": true,
+          "G2a": false,
+          "G2b": false,
+          "novelty": true,
+          "G3_partial": true,
+          "G3_full": false
+        },
+        "allowed_in_new_research": false,
+        "promotion_ready": false
+      },
+      {
+        "id": "payout_ratio",
+        "source": "pit_fill_v1",
+        "family": "基本面/PIT",
+        "label": "年度现金分红支付率",
+        "status": "pit_fill_research_candidate",
+        "rating": "C",
+        "expected_sign": 0,
+        "formula": "implemented annual cash dividend / annual net_profit; latest annual report effective_date <= t; 0 if no implemented annual dividend",
+        "literature": "派现政策/盈余质量；方向探索（不先验设定）",
+        "audit": "pit_fill_study_v1",
+        "coverage_full": 0.9359,
+        "mean_ic_full": 0.015311,
+        "t_full": 2.179,
+        "q_full": 0.048826101659910165,
+        "incremental_ic_full": 0.005168,
+        "incremental_ext_ic_full": 0.006772,
+        "max_factor_mean_abs_corr_691": 0.19242,
+        "novelty_pass": true,
+        "gates": {
+          "G0_study_level": true,
+          "G1": true,
+          "G2a": false,
+          "G2b": false,
+          "novelty": true,
+          "G3_partial": true,
+          "G3_full": false
+        },
+        "allowed_in_new_research": false,
+        "promotion_ready": false
+      }
+    ],
+    "note": "5 fundamental/PIT factors from completed balance/cashflow/dividend data; separate research layer, NOT counted in the 923 catalog or frozen 691 audit; all allowed=false, promotion_ready=false; whitelist active=[]."
   },
   "frontier_portfolio": {
     "schema": "frontier_portfolio_registry_v1",

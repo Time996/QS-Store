@@ -1,0 +1,1384 @@
+{
+  "schema": "pit_fill_study_v1",
+  "generated_at": "2027-01-02T16:05:51",
+  "protocol": "docs/基本面数据补全_预注册.md",
+  "scope": "independent data-completion layer; does not change frozen 691-factor/50-strategy counts, v6, whitelist or promotion",
+  "data_sources": {
+    "schema": "pit_finance_ext_v1",
+    "generated_at": "2027-01-02T16:02:31+08:00",
+    "quarters": [
+      "2019Q1",
+      "2019Q2",
+      "2019Q3",
+      "2019Q4",
+      "2020Q1",
+      "2020Q2",
+      "2020Q3",
+      "2020Q4",
+      "2021Q1",
+      "2021Q2",
+      "2021Q3",
+      "2021Q4",
+      "2022Q1",
+      "2022Q2",
+      "2022Q3",
+      "2022Q4",
+      "2023Q1",
+      "2023Q2",
+      "2023Q3",
+      "2023Q4",
+      "2024Q1",
+      "2024Q2",
+      "2024Q3",
+      "2024Q4",
+      "2025Q1",
+      "2025Q2",
+      "2025Q3",
+      "2025Q4",
+      "2026Q1",
+      "2026Q2",
+      "2026Q3"
+    ],
+    "balance": {
+      "rows": 151399,
+      "codes": 5258,
+      "report_min": "2019-03-31",
+      "report_max": "2026-09-30",
+      "quarters": 31
+    },
+    "cashflow": {
+      "rows": 154763,
+      "codes": 5258,
+      "report_min": "2019-03-31",
+      "report_max": "2026-09-30",
+      "quarters": 31
+    },
+    "dividends": {
+      "rows": 28041,
+      "codes": 4949,
+      "report_min": "2019-03-31",
+      "report_max": "2026-09-30",
+      "quarters": 31
+    },
+    "fundamentals_ext": {
+      "rows": 154217,
+      "codes": 5223,
+      "report_min": "2019-03-31",
+      "report_max": "2026-09-30",
+      "quarters": 31
+    },
+    "files": [
+      "data_lake/curated/balance_pit.parquet",
+      "data_lake/curated/cashflow_pit.parquet",
+      "data_lake/curated/dividend_events.parquet",
+      "data_lake/curated/fundamentals_pit_ext.parquet"
+    ],
+    "pit_rule": "balance/cashflow effective_date = notice_date + 1 calendar day; dividend events only implemented (实施分配), ex_date used for PIT; latest notices may include restatements; not a strict first-release PIT source.",
+    "not_covered": [
+      "historical PIT industry",
+      "true historical free-float shares/market cap",
+      "delisted universe",
+      "analyst consensus / SUE"
+    ]
+  },
+  "factor_meta": [
+    {
+      "name": "asset_growth",
+      "group": "基本面/PIT",
+      "label": "总资产同比增速",
+      "literature": "Cooper, Gulen & Schill (2008) 资产扩张/投资异象",
+      "formula": "total_assets_t / total_assets_{same quarter prior year} - 1; both effective_date <= t",
+      "expected_sign": -1
+    },
+    {
+      "name": "accruals",
+      "group": "基本面/PIT",
+      "label": "总资产应计（YTD）",
+      "literature": "Sloan (1996) 应计异象；总资产应计方向",
+      "formula": "(net_profit - ocf_cum) / total_assets; same report_date, YTD cashflow, effective dates <= t",
+      "expected_sign": -1
+    },
+    {
+      "name": "debt_ratio",
+      "group": "基本面/PIT",
+      "label": "资产负债率",
+      "literature": "杠杆/财务困境；方向探索（不先验设定）",
+      "formula": "total_liabilities / total_assets; effective_date <= t",
+      "expected_sign": 0
+    },
+    {
+      "name": "dividend_yield",
+      "group": "基本面/PIT",
+      "label": "过去12个月已实施现金股息率",
+      "literature": "股利收益率/价值与派现溢价；A股需检验",
+      "formula": "sum(cash_per_share for implemented events with t-365 < ex_date <= t) / close_t",
+      "expected_sign": 1
+    },
+    {
+      "name": "payout_ratio",
+      "group": "基本面/PIT",
+      "label": "年度现金分红支付率",
+      "literature": "派现政策/盈余质量；方向探索（不先验设定）",
+      "formula": "implemented annual cash dividend / annual net_profit; latest annual report effective_date <= t; 0 if no implemented annual dividend",
+      "expected_sign": 0
+    }
+  ],
+  "controls": {
+    "baseline": [
+      "ret_1",
+      "ret_5",
+      "ret_20",
+      "ret_60",
+      "ret_120",
+      "ret_250",
+      "vol_20",
+      "vol_60",
+      "downside_vol_20",
+      "rsi_14",
+      "ma20_gap",
+      "ma60_gap",
+      "ma200_gap",
+      "rsv_20",
+      "high_250_gap",
+      "range_20",
+      "close_pos",
+      "upper_wick",
+      "lower_wick",
+      "turn_20",
+      "turn_ratio_5_20",
+      "amount_20",
+      "amount_ratio_20",
+      "amihud_20",
+      "ep_ttm",
+      "bp",
+      "roe_ttm",
+      "ocf_yield",
+      "ocf_to_eps",
+      "gross_margin",
+      "revenue_yoy",
+      "net_profit_yoy",
+      "float_mcap"
+    ],
+    "extended": [
+      "ret_1",
+      "ret_5",
+      "ret_20",
+      "ret_60",
+      "ret_120",
+      "ret_250",
+      "vol_20",
+      "vol_60",
+      "downside_vol_20",
+      "rsi_14",
+      "ma20_gap",
+      "ma60_gap",
+      "ma200_gap",
+      "rsv_20",
+      "high_250_gap",
+      "range_20",
+      "close_pos",
+      "upper_wick",
+      "lower_wick",
+      "turn_20",
+      "turn_ratio_5_20",
+      "amount_20",
+      "amount_ratio_20",
+      "amihud_20",
+      "ep_ttm",
+      "bp",
+      "roe_ttm",
+      "ocf_yield",
+      "ocf_to_eps",
+      "gross_margin",
+      "revenue_yoy",
+      "net_profit_yoy",
+      "float_mcap",
+      "CORR10",
+      "PV_price_volume_corr_10",
+      "CORR20",
+      "PV_vwap_volume_corr_10",
+      "PV_high_volume_corr_10",
+      "limit_up_20",
+      "gap_open_20",
+      "KMID",
+      "OPEN0",
+      "VWAP0",
+      "Alpha15",
+      "PV_open_gap_1",
+      "Alpha42",
+      "wq006",
+      "PV_open_volume_corr_10",
+      "SUMP20",
+      "SUMD20",
+      "SUMN20",
+      "PV_true_range_mean_6",
+      "Alpha189",
+      "Alpha136",
+      "CORR30",
+      "RANK60",
+      "PV_true_range_mean_12",
+      "KUP",
+      "wq014",
+      "Alpha187",
+      "Alpha54",
+      "MIN60",
+      "MIN30"
+    ],
+    "top30": [
+      {
+        "factor": "CORR10",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.02471,
+        "incremental_t": -5.04
+      },
+      {
+        "factor": "PV_price_volume_corr_10",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.02452,
+        "incremental_t": -4.98
+      },
+      {
+        "factor": "CORR20",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.02249,
+        "incremental_t": -4.24
+      },
+      {
+        "factor": "PV_vwap_volume_corr_10",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.02235,
+        "incremental_t": -4.32
+      },
+      {
+        "factor": "PV_high_volume_corr_10",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.02057,
+        "incremental_t": -3.9
+      },
+      {
+        "factor": "limit_up_20",
+        "source": "derived6_fullA_v2",
+        "incremental_ic_full": -0.01984,
+        "incremental_t": -5.14
+      },
+      {
+        "factor": "gap_open_20",
+        "source": "derived6_fullA_v2",
+        "incremental_ic_full": 0.01957,
+        "incremental_t": 5.29
+      },
+      {
+        "factor": "KMID",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.01854,
+        "incremental_t": -5.38
+      },
+      {
+        "factor": "OPEN0",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": 0.01852,
+        "incremental_t": 5.37
+      },
+      {
+        "factor": "VWAP0",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": 0.0184,
+        "incremental_t": 4.01
+      },
+      {
+        "factor": "Alpha15",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": 0.01803,
+        "incremental_t": 5.09
+      },
+      {
+        "factor": "PV_open_gap_1",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": 0.01803,
+        "incremental_t": 5.09
+      },
+      {
+        "factor": "Alpha42",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": 0.01774,
+        "incremental_t": 3.36
+      },
+      {
+        "factor": "wq006",
+        "source": "worldquant_alpha101_impl",
+        "incremental_ic_full": 0.01688,
+        "incremental_t": 4.11
+      },
+      {
+        "factor": "PV_open_volume_corr_10",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.0166,
+        "incremental_t": -4.02
+      },
+      {
+        "factor": "SUMP20",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": 0.01654,
+        "incremental_t": 3.95
+      },
+      {
+        "factor": "SUMD20",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": 0.01654,
+        "incremental_t": 3.95
+      },
+      {
+        "factor": "SUMN20",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.01654,
+        "incremental_t": -3.95
+      },
+      {
+        "factor": "PV_true_range_mean_6",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.01619,
+        "incremental_t": -1.58
+      },
+      {
+        "factor": "Alpha189",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.01566,
+        "incremental_t": -1.66
+      },
+      {
+        "factor": "Alpha136",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": 0.0155,
+        "incremental_t": 3.74
+      },
+      {
+        "factor": "CORR30",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.01495,
+        "incremental_t": -2.65
+      },
+      {
+        "factor": "RANK60",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": 0.01479,
+        "incremental_t": 4.54
+      },
+      {
+        "factor": "PV_true_range_mean_12",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.01462,
+        "incremental_t": -1.42
+      },
+      {
+        "factor": "KUP",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.01454,
+        "incremental_t": -5.58
+      },
+      {
+        "factor": "wq014",
+        "source": "worldquant_alpha101_impl",
+        "incremental_ic_full": 0.01449,
+        "incremental_t": 3.43
+      },
+      {
+        "factor": "Alpha187",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": -0.01447,
+        "incremental_t": -1.49
+      },
+      {
+        "factor": "Alpha54",
+        "source": "user_alpha_v1",
+        "incremental_ic_full": 0.01437,
+        "incremental_t": 3.06
+      },
+      {
+        "factor": "MIN60",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.01423,
+        "incremental_t": -3.54
+      },
+      {
+        "factor": "MIN30",
+        "source": "qlib_alpha158_impl",
+        "incremental_ic_full": -0.01401,
+        "incremental_t": -3.28
+      }
+    ]
+  },
+  "data_quality": {
+    "n_eligible_rows": 351223,
+    "n_months": 83,
+    "sample_start": "2020-01-23",
+    "sample_end": "2026-11-30",
+    "matched_any_share": 1.0,
+    "truncation": {
+      "cutoff": "2023-06-30",
+      "rows_compared": 229740,
+      "max_abs_diff": 0.0,
+      "nan_mismatch": 0,
+      "allclose_1e-8": true,
+      "method": "rebuild factor panel after deleting all report rows with effective_date > cutoff and all events with ex_date > cutoff"
+    },
+    "raw_meta": {
+      "schema": "pit_finance_ext_v1",
+      "generated_at": "2027-01-02T16:02:31+08:00",
+      "quarters": [
+        "2019Q1",
+        "2019Q2",
+        "2019Q3",
+        "2019Q4",
+        "2020Q1",
+        "2020Q2",
+        "2020Q3",
+        "2020Q4",
+        "2021Q1",
+        "2021Q2",
+        "2021Q3",
+        "2021Q4",
+        "2022Q1",
+        "2022Q2",
+        "2022Q3",
+        "2022Q4",
+        "2023Q1",
+        "2023Q2",
+        "2023Q3",
+        "2023Q4",
+        "2024Q1",
+        "2024Q2",
+        "2024Q3",
+        "2024Q4",
+        "2025Q1",
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2",
+        "2026Q3"
+      ],
+      "balance": {
+        "rows": 151399,
+        "codes": 5258,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "cashflow": {
+        "rows": 154763,
+        "codes": 5258,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "dividends": {
+        "rows": 28041,
+        "codes": 4949,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "fundamentals_ext": {
+        "rows": 154217,
+        "codes": 5223,
+        "report_min": "2019-03-31",
+        "report_max": "2026-09-30",
+        "quarters": 31
+      },
+      "files": [
+        "data_lake/curated/balance_pit.parquet",
+        "data_lake/curated/cashflow_pit.parquet",
+        "data_lake/curated/dividend_events.parquet",
+        "data_lake/curated/fundamentals_pit_ext.parquet"
+      ],
+      "pit_rule": "balance/cashflow effective_date = notice_date + 1 calendar day; dividend events only implemented (实施分配), ex_date used for PIT; latest notices may include restatements; not a strict first-release PIT source.",
+      "not_covered": [
+        "historical PIT industry",
+        "true historical free-float shares/market cap",
+        "delisted universe",
+        "analyst consensus / SUE"
+      ]
+    },
+    "remaining_gaps": [
+      "SUE / analyst consensus: no analyst forecast history; not built",
+      "true historical free-float shares / float_mktcap: only existing float_mcap proxy; not built",
+      "historical PIT industry: only current snapshot; not built",
+      "delisted universe: ~44 delisted names still not covered",
+      "strict first-release PIT: Eastmoney notice dates may reflect restatements; not first-release",
+      "accruals: YTD cumulative total-asset accruals, not annualized / not Sloan annual exact",
+      "payout_ratio: annual report only; no interim dividends; non-payers set to 0 for positive profit",
+      "dividend_yield: realized trailing 12m ex-date cash dividends, not announced/forward yield"
+    ]
+  },
+  "rating_rubric": {
+    "G1": "coverage>=0.80, |IC|>=0.01, |t|>=2, BH q<=0.10, block p<=0.10, sign-consistent rate>=0.55, early/late same sign (BH across 5)",
+    "G2a": "oriented incremental IC vs existing32+size >0, t>=2, mean |corr existing32|<=0.85",
+    "G2b": "oriented incremental IC vs existing32+size+top30 >0, t>=2",
+    "novelty": "max over 691 existing factors of mean |monthly rank corr|<=0.85 and max single-month |corr|<=0.98",
+    "A": "G1+sign_confirmed+G2a+G2b+novelty",
+    "B": "G1+sign_confirmed+G2a but not A",
+    "C": "G1 but not A/B",
+    "D": "fails G1",
+    "S": 0,
+    "G3_full": false
+  },
+  "summary": {
+    "n_factors": 5,
+    "rating_counts": {
+      "A": 1,
+      "B": 0,
+      "C": 2,
+      "D": 2
+    },
+    "A_factors": [
+      "accruals"
+    ],
+    "B_factors": [],
+    "C_factors": [
+      "dividend_yield",
+      "payout_ratio"
+    ],
+    "D_factors": [
+      "asset_growth",
+      "debt_ratio"
+    ],
+    "g1_pass_count": 3,
+    "g2a_pass_count": 1,
+    "g2b_pass_count": 1,
+    "novelty_pass_count": 5,
+    "sign_confirmed_count": 3,
+    "no_promotion": true,
+    "p4_full": 0,
+    "whitelist_active": [],
+    "factor_count_unchanged": 691,
+    "strategy_count_unchanged": 50
+  },
+  "factor_scorecard": [
+    {
+      "factor": "asset_growth",
+      "group": "基本面/PIT",
+      "label": "总资产同比增速",
+      "literature": "Cooper, Gulen & Schill (2008) 资产扩张/投资异象",
+      "formula": "total_assets_t / total_assets_{same quarter prior year} - 1; both effective_date <= t",
+      "expected_sign": -1,
+      "coverage_full": 0.9648,
+      "coverage_early": 0.9063,
+      "coverage_late": 0.9998,
+      "n_full": 80,
+      "mean_ic_full": -0.021505,
+      "t_full": -1.734,
+      "p_full": 0.08290878424625661,
+      "q_full": 0.10363598030782076,
+      "block_p_full": 0.10005002501250625,
+      "positive_rate_full_raw": 0.425,
+      "sign_consistent_rate": 0.575,
+      "mean_ic_early": -0.024717,
+      "mean_ic_late": -0.01925,
+      "early_late_same_sign": true,
+      "sign_confirmed": true,
+      "mean_abs_corr_existing32": 0.1092,
+      "incremental_ic_full": -0.000268,
+      "incremental_t": -0.052,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": 0.002333,
+      "incremental_ext_t": 0.58,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": 0.000268,
+      "oriented_incremental_t": 0.052,
+      "oriented_incremental_ext_ic_full": -0.002333,
+      "oriented_incremental_ext_t": -0.58,
+      "max_factor_mean_abs_corr_691": 0.39808,
+      "max_factor_mean_abs_corr_691_name": "Alpha72",
+      "max_single_month_abs_corr_691": 0.54467,
+      "mean_abs_corr_all691": 0.16516,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": false,
+      "g2a_pass": false,
+      "g2b_pass": false,
+      "g3_partial": true,
+      "g3_full": false,
+      "rating": "D",
+      "evidence_level": "none",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": false,
+        "G2a": false,
+        "G2b": false,
+        "novelty": true,
+        "G3_partial": true,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.39808,
+          "max_abs_corr": 0.51019,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.39594,
+          "max_abs_corr": 0.50989,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.36019,
+          "max_abs_corr": 0.49778,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_true_range_mean_12",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.34378,
+          "max_abs_corr": 0.47365,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_true_range_mean_6",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.34205,
+          "max_abs_corr": 0.4784,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    {
+      "factor": "accruals",
+      "group": "基本面/PIT",
+      "label": "总资产应计（YTD）",
+      "literature": "Sloan (1996) 应计异象；总资产应计方向",
+      "formula": "(net_profit - ocf_cum) / total_assets; same report_date, YTD cashflow, effective dates <= t",
+      "expected_sign": -1,
+      "coverage_full": 0.9664,
+      "coverage_early": 0.9104,
+      "coverage_late": 0.9999,
+      "n_full": 80,
+      "mean_ic_full": -0.018408,
+      "t_full": -2.481,
+      "p_full": 0.013108355116389275,
+      "q_full": 0.048826101659910165,
+      "block_p_full": 0.0050025012506253125,
+      "positive_rate_full_raw": 0.35,
+      "sign_consistent_rate": 0.65,
+      "mean_ic_early": -0.020015,
+      "mean_ic_late": -0.01728,
+      "early_late_same_sign": true,
+      "sign_confirmed": true,
+      "mean_abs_corr_existing32": 0.0815,
+      "incremental_ic_full": -0.009426,
+      "incremental_t": -2.516,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": -0.008613,
+      "incremental_ext_t": -2.412,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": 0.009426,
+      "oriented_incremental_t": 2.516,
+      "oriented_incremental_ext_ic_full": 0.008613,
+      "oriented_incremental_ext_t": 2.412,
+      "max_factor_mean_abs_corr_691": 0.46976,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.59897,
+      "mean_abs_corr_all691": 0.03963,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": true,
+      "g2a_pass": true,
+      "g2b_pass": true,
+      "g3_partial": true,
+      "g3_full": false,
+      "rating": "A",
+      "evidence_level": "L2_independent_incremental",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": true,
+        "G2a": true,
+        "G2b": true,
+        "novelty": true,
+        "G3_partial": true,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.46976,
+          "max_abs_corr": 0.59897,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.403,
+          "max_abs_corr": 0.54121,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.15064,
+          "max_abs_corr": 0.23904,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.15002,
+          "max_abs_corr": 0.23911,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.14957,
+          "max_abs_corr": 0.20641,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    {
+      "factor": "debt_ratio",
+      "group": "基本面/PIT",
+      "label": "资产负债率",
+      "literature": "杠杆/财务困境；方向探索（不先验设定）",
+      "formula": "total_liabilities / total_assets; effective_date <= t",
+      "expected_sign": 0,
+      "coverage_full": 0.9997,
+      "coverage_early": 0.9991,
+      "coverage_late": 1.0,
+      "n_full": 83,
+      "mean_ic_full": 0.005956,
+      "t_full": 0.547,
+      "p_full": 0.584160533792148,
+      "q_full": 0.584160533792148,
+      "block_p_full": 0.560280140070035,
+      "positive_rate_full_raw": 0.5421686746987951,
+      "sign_consistent_rate": 0.5422,
+      "mean_ic_early": 0.016535,
+      "mean_ic_late": -0.002146,
+      "early_late_same_sign": false,
+      "sign_confirmed": false,
+      "mean_abs_corr_existing32": 0.0952,
+      "incremental_ic_full": 0.005146,
+      "incremental_t": 1.009,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": 0.003488,
+      "incremental_ext_t": 0.906,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": null,
+      "oriented_incremental_t": null,
+      "oriented_incremental_ext_ic_full": null,
+      "oriented_incremental_ext_t": null,
+      "max_factor_mean_abs_corr_691": 0.43911,
+      "max_factor_mean_abs_corr_691_name": "gross_margin",
+      "max_single_month_abs_corr_691": 0.46812,
+      "mean_abs_corr_all691": 0.082,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": false,
+      "g2a_pass": false,
+      "g2b_pass": false,
+      "g3_partial": false,
+      "g3_full": false,
+      "rating": "D",
+      "evidence_level": "none",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": false,
+        "G2a": false,
+        "G2b": false,
+        "novelty": true,
+        "G3_partial": false,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "gross_margin",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.43911,
+          "max_abs_corr": 0.46812,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_volume_volatility_20",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.34318,
+          "max_abs_corr": 0.4172,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.32321,
+          "max_abs_corr": 0.38314,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.32266,
+          "max_abs_corr": 0.38396,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_true_range_mean_12",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.30479,
+          "max_abs_corr": 0.40828,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    {
+      "factor": "dividend_yield",
+      "group": "基本面/PIT",
+      "label": "过去12个月已实施现金股息率",
+      "literature": "股利收益率/价值与派现溢价；A股需检验",
+      "formula": "sum(cash_per_share for implemented events with t-365 < ex_date <= t) / close_t",
+      "expected_sign": 1,
+      "coverage_full": 1.0,
+      "coverage_early": 1.0,
+      "coverage_late": 1.0,
+      "n_full": 83,
+      "mean_ic_full": 0.033941,
+      "t_full": 2.266,
+      "p_full": 0.02343070160310862,
+      "q_full": 0.048826101659910165,
+      "block_p_full": 0.014007003501750876,
+      "positive_rate_full_raw": 0.6265060240963856,
+      "sign_consistent_rate": 0.6265,
+      "mean_ic_early": 0.022645,
+      "mean_ic_late": 0.042593,
+      "early_late_same_sign": true,
+      "sign_confirmed": true,
+      "mean_abs_corr_existing32": 0.1615,
+      "incremental_ic_full": 0.003572,
+      "incremental_t": 0.781,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": 0.006448,
+      "incremental_ext_t": 1.526,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": 0.003572,
+      "oriented_incremental_t": 0.781,
+      "oriented_incremental_ext_ic_full": 0.006448,
+      "oriented_incremental_ext_t": 1.526,
+      "max_factor_mean_abs_corr_691": 0.64543,
+      "max_factor_mean_abs_corr_691_name": "ep_ttm",
+      "max_single_month_abs_corr_691": 0.79801,
+      "mean_abs_corr_all691": 0.08328,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": true,
+      "g2a_pass": false,
+      "g2b_pass": false,
+      "g3_partial": true,
+      "g3_full": false,
+      "rating": "C",
+      "evidence_level": "L1_factor_ic",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": true,
+        "G2a": false,
+        "G2b": false,
+        "novelty": true,
+        "G3_partial": true,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "ep_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.64543,
+          "max_abs_corr": 0.79801,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.51068,
+          "max_abs_corr": 0.65199,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.34521,
+          "max_abs_corr": 0.46339,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "vol_60",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.3068,
+          "max_abs_corr": 0.51776,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "range_20",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.30544,
+          "max_abs_corr": 0.5187,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    {
+      "factor": "payout_ratio",
+      "group": "基本面/PIT",
+      "label": "年度现金分红支付率",
+      "literature": "派现政策/盈余质量；方向探索（不先验设定）",
+      "formula": "implemented annual cash dividend / annual net_profit; latest annual report effective_date <= t; 0 if no implemented annual dividend",
+      "expected_sign": 0,
+      "coverage_full": 0.9359,
+      "coverage_early": 0.8502,
+      "coverage_late": 0.987,
+      "n_full": 78,
+      "mean_ic_full": 0.015311,
+      "t_full": 2.179,
+      "p_full": 0.029295660995946098,
+      "q_full": 0.048826101659910165,
+      "block_p_full": 0.02301150575287644,
+      "positive_rate_full_raw": 0.5897435897435898,
+      "sign_consistent_rate": 0.5897,
+      "mean_ic_early": 0.004799,
+      "mean_ic_late": 0.022245,
+      "early_late_same_sign": true,
+      "sign_confirmed": false,
+      "mean_abs_corr_existing32": 0.0692,
+      "incremental_ic_full": 0.005168,
+      "incremental_t": 1.38,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": 0.006772,
+      "incremental_ext_t": 2.094,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": null,
+      "oriented_incremental_t": null,
+      "oriented_incremental_ext_ic_full": null,
+      "oriented_incremental_ext_t": null,
+      "max_factor_mean_abs_corr_691": 0.19242,
+      "max_factor_mean_abs_corr_691_name": "ep_ttm",
+      "max_single_month_abs_corr_691": 0.27625,
+      "mean_abs_corr_all691": 0.04555,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": true,
+      "g2a_pass": false,
+      "g2b_pass": false,
+      "g3_partial": true,
+      "g3_full": false,
+      "rating": "C",
+      "evidence_level": "L1_factor_ic",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": true,
+        "G2a": false,
+        "G2b": false,
+        "novelty": true,
+        "G3_partial": true,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "ep_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.19242,
+          "max_abs_corr": 0.27625,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.16542,
+          "max_abs_corr": 0.23185,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "turn_20",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.13896,
+          "max_abs_corr": 0.25703,
+          "n_months": 78,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_volume_volatility_20",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.13406,
+          "max_abs_corr": 0.22547,
+          "n_months": 78,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "gross_margin",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.12569,
+          "max_abs_corr": 0.20068,
+          "n_months": 78,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    }
+  ],
+  "novelty": {
+    "asset_growth": {
+      "max_factor_mean_abs_corr_691": 0.39808,
+      "max_factor_mean_abs_corr_691_name": "Alpha72",
+      "max_single_month_abs_corr_691": 0.54467,
+      "mean_abs_corr_all691": 0.16516,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 55002,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.39808,
+          "max_abs_corr": 0.51019,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.39594,
+          "max_abs_corr": 0.50989,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.36019,
+          "max_abs_corr": 0.49778,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_true_range_mean_12",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.34378,
+          "max_abs_corr": 0.47365,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_true_range_mean_6",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.34205,
+          "max_abs_corr": 0.4784,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    "accruals": {
+      "max_factor_mean_abs_corr_691": 0.46976,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.59897,
+      "mean_abs_corr_all691": 0.03963,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 55002,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.46976,
+          "max_abs_corr": 0.59897,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.403,
+          "max_abs_corr": 0.54121,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.15064,
+          "max_abs_corr": 0.23904,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.15002,
+          "max_abs_corr": 0.23911,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.14957,
+          "max_abs_corr": 0.20641,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    "debt_ratio": {
+      "max_factor_mean_abs_corr_691": 0.43911,
+      "max_factor_mean_abs_corr_691_name": "gross_margin",
+      "max_single_month_abs_corr_691": 0.46812,
+      "mean_abs_corr_all691": 0.082,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 57053,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "gross_margin",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.43911,
+          "max_abs_corr": 0.46812,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_volume_volatility_20",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.34318,
+          "max_abs_corr": 0.4172,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.32321,
+          "max_abs_corr": 0.38314,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.32266,
+          "max_abs_corr": 0.38396,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_true_range_mean_12",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.30479,
+          "max_abs_corr": 0.40828,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    "dividend_yield": {
+      "max_factor_mean_abs_corr_691": 0.64543,
+      "max_factor_mean_abs_corr_691_name": "ep_ttm",
+      "max_single_month_abs_corr_691": 0.79801,
+      "mean_abs_corr_all691": 0.08328,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 57053,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "ep_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.64543,
+          "max_abs_corr": 0.79801,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.51068,
+          "max_abs_corr": 0.65199,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.34521,
+          "max_abs_corr": 0.46339,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "vol_60",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.3068,
+          "max_abs_corr": 0.51776,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "range_20",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.30544,
+          "max_abs_corr": 0.5187,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    "payout_ratio": {
+      "max_factor_mean_abs_corr_691": 0.19242,
+      "max_factor_mean_abs_corr_691_name": "ep_ttm",
+      "max_single_month_abs_corr_691": 0.27625,
+      "mean_abs_corr_all691": 0.04555,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 53638,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "ep_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.19242,
+          "max_abs_corr": 0.27625,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.16542,
+          "max_abs_corr": 0.23185,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "turn_20",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.13896,
+          "max_abs_corr": 0.25703,
+          "n_months": 78,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "PV_volume_volatility_20",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.13406,
+          "max_abs_corr": 0.22547,
+          "n_months": 78,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "gross_margin",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.12569,
+          "max_abs_corr": 0.20068,
+          "n_months": 78,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    }
+  },
+  "caveats": [
+    "data completion layer only; no strategy/portfolio test and no promotion",
+    "Eastmoney notices can be restatements; not strict first-release PIT",
+    "accruals is YTD total-asset accrual, not annualized; payout is annual-report-only",
+    "dividend_yield uses realized ex-date cash dividends; no forward/announced yield",
+    "SUE, true float_mktcap, historical PIT industry and delisted universe remain missing",
+    "5 frontier-factor BH tests only; no correction of full factor-mining history"
+  ],
+  "elapsed_seconds": 68.62
+}

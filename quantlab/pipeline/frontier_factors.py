@@ -716,7 +716,11 @@ def _novelty_scan(d: pd.DataFrame, months: list[dict], names: list[str]) -> dict
         y = new_arr[rows]
         yr = pd.DataFrame(y).rank(pct=True, method="average").fillna(0.5).to_numpy(dtype=float)
         sd = yr.std(axis=0, ddof=1)
-        ok = sd > 0
+        # Match the IC coverage rule: correlations are undefined/meaningless in
+        # months where a factor is present for only a handful of stocks.  Without
+        # this guard a one-observation month can produce a spurious |corr|=1.
+        finite = np.isfinite(y).sum(axis=0)
+        ok = (sd > 0) & (finite >= np.maximum(MIN_N, int(0.5 * len(rows))))
         ys = np.zeros_like(yr)
         if ok.any():
             ys[:, ok] = (yr[:, ok] - yr[:, ok].mean(axis=0)) / sd[ok]
