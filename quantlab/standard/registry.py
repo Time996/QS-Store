@@ -494,6 +494,9 @@ def main() -> int:
                 "pit_fill_ratings": _es_sum.get("pit_fill_ratings"),
                 "pit_fill_A_factors": _es_sum.get("pit_fill_A_factors"),
                 "pit_fill_B_factors": _es_sum.get("pit_fill_B_factors"),
+                "quality_v2_ratings": _es_sum.get("quality_v2_ratings"),
+                "quality_v2_F_quality_rating": _es_sum.get("quality_v2_F_quality_rating"),
+                "quality_v2_primary_pass": _es_sum.get("quality_v2_primary_pass"),
                 "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false.",
             }
         except (KeyError, TypeError, ValueError):
@@ -501,15 +504,27 @@ def main() -> int:
     frontier_study = {}
     frontier_portfolio = {}
     pit_fill_study = {}
+    quality_study = {}
+    quality_cycle2 = {}
+    quality_portfolio = {}
     _frontier_path = ROOT / "reports" / "frontier_factor_study.json"
     _frontier_portfolio_path = ROOT / "reports" / "frontier_portfolio_study.json"
     _pit_fill_path = ROOT / "reports" / "pit_fill_study.json"
+    _quality_path = ROOT / "reports" / "quality_v2_study.json"
+    _quality_cycle2_path = ROOT / "reports" / "quality_cycle2_portfolio_study.json"
+    _quality_portfolio_path = ROOT / "reports" / "quality_v2_portfolio_study.json"
     if _frontier_path.exists():
         frontier_study = json.loads(_frontier_path.read_text(encoding="utf-8"))
     if _frontier_portfolio_path.exists():
         frontier_portfolio = json.loads(_frontier_portfolio_path.read_text(encoding="utf-8"))
     if _pit_fill_path.exists():
         pit_fill_study = json.loads(_pit_fill_path.read_text(encoding="utf-8"))
+    if _quality_path.exists():
+        quality_study = json.loads(_quality_path.read_text(encoding="utf-8"))
+    if _quality_cycle2_path.exists():
+        quality_cycle2 = json.loads(_quality_cycle2_path.read_text(encoding="utf-8"))
+    if _quality_portfolio_path.exists():
+        quality_portfolio = json.loads(_quality_portfolio_path.read_text(encoding="utf-8"))
     frontier_factors = {}
     if frontier_study:
         frontier_entries = []
@@ -570,6 +585,32 @@ def main() -> int:
             "factors": pit_entries,
             "note": "5 fundamental/PIT factors from completed balance/cashflow/dividend data; separate research layer, NOT counted in the 923 catalog or frozen 691 audit; all allowed=false, promotion_ready=false; whitelist active=[].",
         }
+    quality_layer = {}
+    if quality_study:
+        q_entries = []
+        for r in quality_study.get("factor_scorecard", []):
+            q_entries.append({
+                "id": r.get("factor"), "source": "quality_v2", "family": r.get("group"),
+                "label": r.get("label"), "status": "quality_research_candidate", "rating": r.get("rating"),
+                "expected_sign": r.get("expected_sign"), "formula": r.get("formula"),
+                "literature": r.get("literature"), "audit": "quality_v2_study_v1",
+                "coverage_full": r.get("coverage_full"), "mean_ic_full": r.get("mean_ic_full"),
+                "t_full": r.get("t_full"), "q_full": r.get("q_full"),
+                "incremental_ic_full": r.get("incremental_ic_full"),
+                "incremental_ext_ic_full": r.get("incremental_ext_ic_full"),
+                "novelty_pass": r.get("novelty_pass"), "gates": r.get("gates"),
+                "allowed_in_new_research": False, "promotion_ready": False,
+            })
+        quality_layer = {
+            "schema": "quality_v2_registry_v1", "catalog_version": "quality_v2",
+            "separate_from_691_and_923": True, "factor_count": len(q_entries),
+            "summary": quality_study.get("summary"), "F_quality": quality_study.get("F_quality"),
+            "portfolio": {"summary": quality_portfolio.get("summary"),
+                          "comparisons": quality_portfolio.get("comparisons")},
+            "cycle2": quality_cycle2.get("summary"),
+            "factors": q_entries,
+            "note": "6 top-journal quality/profitability/investment factors + F_quality; all D; quality tilts failed to enhance v6; same-sample exploratory; no promotion; not counted in 923/691; all allowed=false.",
+        }
     registry = {
         "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
@@ -590,6 +631,7 @@ def main() -> int:
         "evaluation_standard": evaluation_standard,
         "frontier_factors": frontier_factors,
         "pit_fill": pit_fill_layer,
+        "quality_v2": quality_layer,
         "frontier_portfolio": {
             "schema": "frontier_portfolio_registry_v1",
             "report": "docs/前沿因子库升级_v1.md",

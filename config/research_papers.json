@@ -1363,5 +1363,79 @@
     "scope": "中国A股；10个常用因子的因子动量。",
     "finding": "基于10个常用因子的A股因子动量策略年化收益9.91%、夏普1.15，吸收个股动量、高价股动量与行业动量并解释多种异象；错误定价修正与因子溢价/可预测性是其来源。",
     "application": "作为A股因子动量的近期证据，用于动量择时及与严格残差动量的对照。"
+  },
+  {
+    "id": "novy-marx-2013",
+    "category": "基本面/质量",
+    "authors": [
+      "Robert Novy-Marx"
+    ],
+    "title": "The other side of value: The gross profitability premium",
+    "venue": "Journal of Financial Economics",
+    "year": 2013,
+    "url": "https://doi.org/10.1016/j.jfineco.2013.01.003",
+    "scope": "美国股票；毛利润/总资产与横截面收益。",
+    "finding": "毛利润/总资产（GP/A）比净利润/净资产更干净地捕获盈利能力；高 GP/A 股票未来收益更高。",
+    "application": "本平台 quality_v2 的 gross_profitability 因子；用 revenue×gross_margin/total_assets 计算。"
+  },
+  {
+    "id": "cooper-gulen-ion-2024",
+    "category": "基本面/质量",
+    "authors": [
+      "Michael J. Cooper",
+      "Huseyin Gulen",
+      "Mihai Ion"
+    ],
+    "title": "The use of asset growth in empirical asset pricing models",
+    "venue": "Journal of Financial Economics",
+    "year": 2024,
+    "url": "https://doi.org/10.1016/j.jfineco.2023.103746",
+    "scope": "美国股票；总资产增长分解为现金、存货、应收、PPE、无形等子项。",
+    "finding": "存货增长（INVT）与应收账款增长（AREC）包含了资产增长因子的大部分定价信息。",
+    "application": "本平台 quality_v2 的 inventory_growth 与 receivables_growth；按上年总资产标准化。"
+  },
+  {
+    "id": "thomas-zhang-2002",
+    "category": "基本面/质量",
+    "authors": [
+      "Jacob K. Thomas",
+      "Huai Zhang"
+    ],
+    "title": "Inventory changes and future returns",
+    "venue": "Review of Accounting Studies",
+    "year": 2002,
+    "url": "https://doi.org/10.1023/A:1020221918065",
+    "scope": "美国股票；存货变化与未来收益。",
+    "finding": "存货增加与未来收益负相关；应计与存货变化包含未来收益信息。",
+    "application": "作为 inventory_growth 负向预期的会计文献依据。"
+  },
+  {
+    "id": "piotroski-2000",
+    "category": "基本面/质量",
+    "authors": [
+      "Joseph D. Piotroski"
+    ],
+    "title": "Value investing: The use of historical financial statement information to separate winners from losers",
+    "venue": "Journal of Accounting Research",
+    "year": 2000,
+    "url": "https://doi.org/10.2307/2672906",
+    "scope": "美国高账面市值比股票；9个基本面信号（F-score）。",
+    "finding": "盈利能力、杠杆/流动性、运营效率改善能区分赢家与输家；毛利率改善是质量信号之一。",
+    "application": "本平台用 gross_margin_change 作为质量/盈利改善代理；不声称完整 F-score。"
+  },
+  {
+    "id": "fama-french-2015",
+    "category": "基本面/质量",
+    "authors": [
+      "Eugene F. Fama",
+      "Kenneth R. French"
+    ],
+    "title": "A five-factor asset pricing model",
+    "venue": "Journal of Financial Economics",
+    "year": 2015,
+    "url": "https://doi.org/10.1016/j.jfineco.2014.10.010",
+    "scope": "美国股票；五因子模型（市场、规模、价值、盈利能力、投资）。",
+    "finding": "盈利能力与投资因子显著改善对平均收益的解释；价值因子仍重要。",
+    "application": "作为 ROA、CFO/A 与投资类因子（资产增长/存货/应收增长）吸收进质量增强层的理论背景；ROA/CFO/A 不是原文 OP 的精确复制。"
   }
 ]

@@ -1198,19 +1198,20 @@ def _v6_selected_profile(se, profile: str) -> dict[str, list[dict]]:
 
 def _build_frontier_selections(d: pd.DataFrame, signal_dates: list[str],
                                selected_map: dict[str, list[dict]], weight: float,
-                               profile: str, pure: bool = False) -> pd.DataFrame:
+                               profile: str, pure: bool = False,
+                               factor_col: str = "F_all") -> pd.DataFrame:
     from . import hybrid_enhance as hy
     pcfg = PROFILES[profile]
     rows = []
     for sig in signal_dates:
         day = d[d["date"] == sig].copy().reset_index(drop=True)
         if pure:
-            score = hy._rank01(day["F_all"]).to_numpy(dtype=float)
+            score = hy._rank01(day[factor_col]).to_numpy(dtype=float)
             day["tilt_score"] = score
         else:
             v6s = hy._v6_score(day, selected_map[sig])
             v6r = hy._rank01(v6s).to_numpy(dtype=float)
-            fr = hy._rank01(day["F_all"]).fillna(0.5).to_numpy(dtype=float)
+            fr = hy._rank01(day[factor_col]).fillna(0.5).to_numpy(dtype=float)
             score = (1.0 - weight) * v6r + weight * fr
             score = np.where(np.isfinite(v6r), score, np.nan)
             day["tilt_score"] = score
