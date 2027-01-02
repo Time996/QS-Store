@@ -48,6 +48,9 @@ MINUTE_FOCUS = REPORTS / "minute_focus_study.json"
 FRONTIER_STUDY = REPORTS / "frontier_factor_study.json"
 FRONTIER_PORTFOLIO = REPORTS / "frontier_portfolio_study.json"
 PIT_FILL_STUDY = REPORTS / "pit_fill_study.json"
+QUALITY_V2_STUDY = REPORTS / "quality_v2_study.json"
+QUALITY_V2_PORTFOLIO = REPORTS / "quality_v2_portfolio_study.json"
+QUALITY_CYCLE2_PORTFOLIO = REPORTS / "quality_cycle2_portfolio_study.json"
 
 
 # ---------------------------------------------------------------------------
@@ -222,6 +225,7 @@ def build_rubric() -> dict:
             "hybrid": "6 new / 116 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6).",
             "frontier": "6 new / 122 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6 + frontier tilt/pure 6); factor family: 17 separate frontier tests, BH within the 17 only.",
             "data_completion": "5 new fundamental/PIT factor tests / 0 new strategies; BH within the 5 only; independent data-completion layer.",
+            "quality_v2": "6 new quality/profitability/investment factor tests + 4 v6 tilt accounts (Cycle 1) + 4 Cycle-2 exploratory accounts; conservative DSR 130; same-sample exploratory.",
         },
         "frontier_layer": {
             "scope": "separate 17-factor research layer; does NOT change the frozen 691-factor scorecard, 50-strategy scorecard, v6, whitelist or promotion counts",
@@ -250,6 +254,13 @@ def build_rubric() -> dict:
             "not_built": ["SUE (no analyst consensus)", "true float_mktcap (only float_mcap proxy)", "historical PIT industry (only current snapshot)", "delisted universe", "strict first-release PIT"],
             "promotion": "accruals is an independent research candidate only; no strategy test, no P4, no 2027 OOS, no promotion; whitelist empty.",
         },
+        "quality_enhancement_layer": {
+            "scope": "top-journal quality/profitability/investment factors intended to strengthen the current strongest v6 value+low_risk cluster; separate; no change to 691/50 counts, v6 or whitelist",
+            "factors": "gross_profitability, roa, cfo_to_assets, gross_margin_change, inventory_growth, receivables_growth; F_quality = accruals(-) + six factors equal-weight oriented rank; minimum 5/7 finite",
+            "ratings": {"A": 0, "B": 0, "C": 0, "D": 6, "S": 0, "F_quality": "D"},
+            "portfolio": "Q10_high (F_quality 10%) 22.43% vs v6 25.14% (-2.71pp); Q10_balanced 17.79% vs 19.04%; all four Cycle-1 tilts fail; Cycle-2 A10_high 24.35% (-0.79pp), C10_high 22.91% (-2.23pp); C10_balanced +0.34pp is noise (t=0.21)",
+            "verdict": "top-journal quality factors did NOT systematically enhance v6; current strongest cluster remains value+low_risk; no promotion; Cycle 2 is same-sample exploratory, not confirmatory.",
+        },
         "known_limitations": [
             "G1 is a weak discriminator here: overlapping 20-day labels over 83 months make 577/691 factors pass; independence G2 is the binding factor gate (37 pass, 27 also pass G1).",
             "Factor ratings do not include pairwise max-correlation dedup; exact duplicates remain in A.",
@@ -258,6 +269,7 @@ def build_rubric() -> dict:
             "Static industry, top250 proxy universe, no limit-up/suspension/T+1/lot/minimum-commission/tax/impact modelling in the scored backtests.",
             "Frontier layer is separate: daily BNS is a coarse proxy; residual momentum is unavailable before 2020-07; top30 controls come from the same 2020-2026 sample; 17-family BH does not correct the full factor-mining history; F_all is not independent of existing 32+size and pure F_all fails; F10_high has no minute replay.",
             "Data-completion layer: Eastmoney notice dates may be restatements (not strict first-release PIT); accruals is YTD total-asset accrual, not annualized; payout is annual-report-only; dividend_yield is realized ex-date trailing 12m; SUE, true float_mktcap, historical PIT industry and delisted universe remain missing; 5-family BH only.",
+            "Quality enhancement layer: all 6 top-journal factors fail G1 (D); F_quality D (IC +0.0081, t 0.77); quality tilts hurt v6 (Q10_high -2.71pp); Cycle 2 same-sample exploratory accruals/core-quality tilts fail primary (A10_high -0.79pp; C10_high -2.23pp); only balanced core +0.34pp is noise. No promotion.",
         ],
     }
 
@@ -878,6 +890,9 @@ def main() -> int:
     frontier_study = _read_json(FRONTIER_STUDY)
     frontier_portfolio = _read_json(FRONTIER_PORTFOLIO)
     pit_fill = _read_json(PIT_FILL_STUDY)
+    quality_study = _read_json(QUALITY_V2_STUDY)
+    quality_portfolio = _read_json(QUALITY_V2_PORTFOLIO)
+    quality_cycle2 = _read_json(QUALITY_CYCLE2_PORTFOLIO)
     active = whitelist.get("active", []) if whitelist else []
     allowed = sum(1 for e in registry.get("factors", []) if e.get("allowed_in_new_research")) if registry else None
 
@@ -932,6 +947,17 @@ def main() -> int:
             "novelty": pit_fill.get("novelty"),
             "caveats": pit_fill.get("caveats"),
         },
+        "quality_v2": {
+            "report": "docs/质量因子强化_v1.md",
+            "protocol": quality_study.get("protocol"),
+            "cycle2_protocol": quality_cycle2.get("protocol"),
+            "summary": quality_study.get("summary"),
+            "factor_scorecard": quality_study.get("factor_scorecard"),
+            "F_quality": quality_study.get("F_quality"),
+            "portfolio": quality_portfolio.get("summary"),
+            "cycle2": quality_cycle2.get("summary"),
+            "caveats": quality_study.get("caveats"),
+        },
         "summary": {
             "factor_ratings": factor_sc["summary"]["ratings"],
             "factor_a_candidates": factor_sc["summary"]["a_candidates"],
@@ -955,6 +981,11 @@ def main() -> int:
             "pit_fill_ratings": pit_fill.get("summary", {}).get("rating_counts"),
             "pit_fill_A_factors": pit_fill.get("summary", {}).get("A_factors", []),
             "pit_fill_B_factors": pit_fill.get("summary", {}).get("B_factors", []),
+            "quality_v2_ratings": quality_study.get("summary", {}).get("rating_counts"),
+            "quality_v2_F_quality_rating": quality_study.get("summary", {}).get("F_quality_rating"),
+            "quality_v2_Q10_high_diff_pp": quality_portfolio.get("summary", {}).get("primary_annual_diff_pp"),
+            "quality_v2_A10_high_diff_pp": quality_cycle2.get("summary", {}).get("primary_annual_diff_pp"),
+            "quality_v2_primary_pass": quality_cycle2.get("summary", {}).get("primary_pass"),
             "oos_2027": "none (reserved)",
         },
         "caveats": [
@@ -967,6 +998,7 @@ def main() -> int:
             "Frontier layer is separate: 17 factors, A=0/B=2/C=4/D=11; F_all=C; no A-grade factor and no promotion. Frozen 691-factor counts (A=27, S=0) and 50-strategy counts (A=0/B=2/B0=4/C=44) are unchanged; whitelist remains empty.",
             "F10_high met only the pre-registered daily-close primary CAGR+Sharpe rule (27.79% vs v6 monthly high 25.14%, +2.65pp; Sharpe 1.53 vs 1.37); monthly difference t=1.63, pure F_all loses heavily, F_all is not independent of existing32+size, DSR=0, 2027 OOS is absent and F10_high has no minute replay. Do not compare 27.79% daily-close with v6 monthly 28.95% minute replay.",
             "Data-completion layer is separate: 5 fundamental/PIT factors, A=1 (accruals), B=0, C=2, D=2; accruals is an independent research candidate only, not a strategy and not promotion-ready. Balance/cashflow/dividend data completed full-A; SUE, true float_mktcap, historical PIT industry and delisted universe remain missing; frozen 691/50 counts and whitelist are unchanged. Novelty correlations require >=50% factor coverage and >=200 stocks per month (consistent with IC); a first-pass low-coverage spurious corr was corrected before the final rating.",
+            "Quality enhancement layer is separate and negative: 6 top-journal quality/profitability/investment factors all D; F_quality D; Cycle-1 quality tilts hurt v6 (Q10_high -2.71pp); Cycle-2 accruals/core-quality tilts fail primary (A10_high -0.79pp, C10_high -2.23pp); only C10_balanced +0.34pp is noise. No promotion; the strongest v6 value+low_risk cluster was not enhanced.",
         ],
         "elapsed_seconds": round(time.time() - t0, 1),
     }

@@ -1,0 +1,208 @@
+{
+  "schema": "quality_cycle2_portfolio_study_v1",
+  "generated_at": "2027-01-02T16:29:34",
+  "protocol": "docs/质量因子强化_v2_预注册.md",
+  "scope": "same-sample exploratory cycle 2; NOT confirmatory, NOT OOS, NOT promotion",
+  "design": {
+    "weights": [
+      0.1
+    ],
+    "primary": "A10_high vs v6_monthly_high",
+    "secondary": "C10_high vs v6_monthly_high",
+    "accounts": [
+      "A10_high",
+      "A10_balanced",
+      "C10_high",
+      "C10_balanced"
+    ],
+    "trial_accounting": {
+      "new_accounts": 4,
+      "new_trials": 4,
+      "conservative_trials": 130
+    }
+  },
+  "v6_reconstruction_check_w0": {
+    "high": {
+      "picks_same_all_48": true,
+      "max_weight_diff": 0.0,
+      "zero_cagr": 0.2514,
+      "published": 0.2514,
+      "abs_diff": 0.0
+    },
+    "balanced": {
+      "picks_same_all_48": true,
+      "max_weight_diff": 0.0,
+      "zero_cagr": 0.1904,
+      "published": 0.1904,
+      "abs_diff": 0.0
+    }
+  },
+  "v6_benchmarks": {
+    "v6_monthly_high": {
+      "annual": 0.2514,
+      "sharpe": 1.37,
+      "mdd": -0.0848,
+      "stress2": 0.2388,
+      "win": {
+        "n": 48,
+        "win_count": 30,
+        "win_rate": 0.625,
+        "loss_count": 18,
+        "mean_net": 0.01989,
+        "median_net": 0.0133,
+        "std_net": 0.04724,
+        "min_net": -0.04922,
+        "max_net": 0.17831,
+        "avg_win": 0.04399,
+        "avg_loss": -0.02027,
+        "payoff_ratio": 2.17,
+        "profit_factor": 3.617,
+        "geometric_period_return": 0.01886,
+        "annualized_geometric": 0.25139,
+        "yearly_win_rate": {
+          "2023": 0.667,
+          "2024": 0.75,
+          "2025": 0.667,
+          "2026": 0.417
+        }
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.5593,
+          "炼化及贸易": 0.0649,
+          "证券Ⅱ": 0.0595,
+          "航运港口": 0.0304,
+          "乘用车": 0.0298,
+          "保险Ⅱ": 0.0298,
+          "电力": 0.0274,
+          "基础建设": 0.0266
+        },
+        "bank_avg_weight": 0.5593,
+        "financial_avg_weight": 0.6486
+      }
+    },
+    "v6_monthly_balanced": {
+      "annual": 0.1904,
+      "sharpe": 1.09,
+      "mdd": -0.0874,
+      "stress2": 0.1775,
+      "win": {
+        "n": 48,
+        "win_count": 28,
+        "win_rate": 0.5833,
+        "loss_count": 20,
+        "mean_net": 0.01557,
+        "median_net": 0.00906,
+        "std_net": 0.04536,
+        "min_net": -0.05294,
+        "max_net": 0.19212,
+        "avg_win": 0.04123,
+        "avg_loss": -0.02034,
+        "payoff_ratio": 2.027,
+        "profit_factor": 2.837,
+        "geometric_period_return": 0.01463,
+        "annualized_geometric": 0.19037,
+        "yearly_win_rate": {
+          "2023": 0.583,
+          "2024": 0.667,
+          "2025": 0.583,
+          "2026": 0.5
+        }
+      },
+      "concentration": {
+        "industry_avg_top": {
+          "银行Ⅱ": 0.3107,
+          "证券Ⅱ": 0.0985,
+          "炼化及贸易": 0.0696,
+          "保险Ⅱ": 0.0509,
+          "航运港口": 0.0509,
+          "电力": 0.0503,
+          "铁路公路": 0.0492,
+          "乘用车": 0.0484
+        },
+        "bank_avg_weight": 0.3107,
+        "financial_avg_weight": 0.4601
+      }
+    }
+  },
+  "comparisons": {
+    "A10_high": {
+      "benchmark": "v6_monthly_high",
+      "periods": 48,
+      "annual_new": 0.2435,
+      "annual_benchmark": 0.2514,
+      "annual_diff_pp": -0.79,
+      "sharpe_new": 1.39,
+      "sharpe_benchmark": 1.37,
+      "sharpe_diff": 0.02,
+      "monthly_diff_t": -0.674,
+      "win_rate_vs_v6": 0.4375,
+      "primary": true,
+      "secondary": false
+    },
+    "A10_balanced": {
+      "benchmark": "v6_monthly_balanced",
+      "periods": 48,
+      "annual_new": 0.182,
+      "annual_benchmark": 0.1904,
+      "annual_diff_pp": -0.84,
+      "sharpe_new": 1.06,
+      "sharpe_benchmark": 1.09,
+      "sharpe_diff": -0.03,
+      "monthly_diff_t": -0.557,
+      "win_rate_vs_v6": 0.4583,
+      "primary": false,
+      "secondary": false
+    },
+    "C10_high": {
+      "benchmark": "v6_monthly_high",
+      "periods": 48,
+      "annual_new": 0.2291,
+      "annual_benchmark": 0.2514,
+      "annual_diff_pp": -2.23,
+      "sharpe_new": 1.28,
+      "sharpe_benchmark": 1.37,
+      "sharpe_diff": -0.09,
+      "monthly_diff_t": -1.679,
+      "win_rate_vs_v6": 0.375,
+      "primary": false,
+      "secondary": true
+    },
+    "C10_balanced": {
+      "benchmark": "v6_monthly_balanced",
+      "periods": 48,
+      "annual_new": 0.1938,
+      "annual_benchmark": 0.1904,
+      "annual_diff_pp": 0.34,
+      "sharpe_new": 1.13,
+      "sharpe_benchmark": 1.09,
+      "sharpe_diff": 0.04,
+      "monthly_diff_t": 0.209,
+      "win_rate_vs_v6": 0.4583,
+      "primary": false,
+      "secondary": false
+    }
+  },
+  "summary": {
+    "primary": "A10_high",
+    "primary_annual": 0.2435,
+    "primary_benchmark": 0.2514,
+    "primary_annual_diff_pp": -0.79,
+    "primary_pass": false,
+    "secondary": "C10_high",
+    "secondary_annual_diff_pp": -2.23,
+    "secondary_pass": false,
+    "exploratory_same_sample": true,
+    "no_promotion": true,
+    "p4_full": 0,
+    "in_50_scorecard": false,
+    "whitelist_active": []
+  },
+  "caveats": [
+    "same-sample exploratory; hypothesis generated from cycle 1",
+    "accruals is A but YTD total-asset accrual; core quality is GP/A+ΔGM",
+    "daily-close only; no P4, no OOS, no promotion",
+    "if positive, must be treated as a new hypothesis for 2027 OOS, not evidence"
+  ],
+  "elapsed_seconds": 54.35
+}
