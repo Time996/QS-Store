@@ -1,0 +1,5 @@
+group,stocks,titles,unclassified,report_periods,sessions,observed_sessions,event_sessions,regular,revision,forecast,flash,forecast_revision,flash_revision
+all,36,5188,272,2148,148068,128976,3025,1967,107,687,297,81,5
+primary,1,166,3,68,4113,4078,100,65,1,9,18,8,1
+other_core,5,789,30,300,20565,18062,449,266,16,119,60,20,2
+vintage,30,4233,239,1780,123390,106836,2476,1636,90,559,219,53,2
