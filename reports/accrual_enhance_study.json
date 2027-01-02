@@ -1,0 +1,746 @@
+{
+  "schema": "accrual_enhance_study_v1",
+  "generated_at": "2027-01-02T18:33:21",
+  "protocol": "docs/accrual信号增强_预注册.md",
+  "scope": "accrual signal enhancement; separate research layer; no change to v6/691/50/whitelist; same-sample exploratory",
+  "factor_meta": [
+    {
+      "name": "accruals_ttm",
+      "group": "应计增强",
+      "label": "TTM 总资产应计",
+      "literature": "Sloan (1996); 12-month accrual quality",
+      "formula": "(sum last 4 single-quarter net_profit - sum last 4 single-quarter ocf) / total_assets",
+      "expected_sign": -1
+    },
+    {
+      "name": "accruals_annual",
+      "group": "应计增强",
+      "label": "年度总资产应计(平均资产)",
+      "literature": "Sloan (1996) annual accrual anomaly",
+      "formula": "(annual net_profit - annual ocf) / average(total_assets_t, total_assets_{t-4q})",
+      "expected_sign": -1
+    },
+    {
+      "name": "accruals_ps",
+      "group": "应计增强",
+      "label": "每股应计/账面价值",
+      "literature": "per-share accrual proxy; avoids cash-flow notice lag",
+      "formula": "(eps - ocf_ps) / bps; same performance report",
+      "expected_sign": -1
+    },
+    {
+      "name": "accruals_sales",
+      "group": "应计增强",
+      "label": "应计/营业收入",
+      "literature": "revenue-scaled accrual robustness (not Sloan asset-scaled)",
+      "formula": "(net_profit - ocf_cum) / revenue",
+      "expected_sign": -1
+    }
+  ],
+  "data_quality": {
+    "n_eligible_rows": 351223,
+    "n_months": 83,
+    "sample_start": "2020-01-23",
+    "sample_end": "2026-11-30",
+    "truncation": {
+      "cutoff": "2023-06-30",
+      "rows_compared": 229740,
+      "max_abs_diff": 0.0,
+      "nan_mismatch": 0,
+      "allclose_1e-8": true
+    }
+  },
+  "summary": {
+    "n_factors": 4,
+    "rating_counts": {
+      "A": 2,
+      "B": 0,
+      "C": 0,
+      "D": 2
+    },
+    "A_factors": [
+      "accruals_ps",
+      "accruals_sales"
+    ],
+    "B_factors": [],
+    "C_factors": [],
+    "D_factors": [
+      "accruals_ttm",
+      "accruals_annual"
+    ],
+    "g1_pass_count": 2,
+    "g2a_pass_count": 2,
+    "g2b_pass_count": 2,
+    "novelty_pass_count": 4,
+    "sign_confirmed_count": 4,
+    "no_promotion": true,
+    "p4_full": 0,
+    "whitelist_active": [],
+    "factor_count_unchanged": 691,
+    "strategy_count_unchanged": 50
+  },
+  "factor_scorecard": [
+    {
+      "factor": "accruals_ttm",
+      "group": "应计增强",
+      "label": "TTM 总资产应计",
+      "literature": "Sloan (1996); 12-month accrual quality",
+      "formula": "(sum last 4 single-quarter net_profit - sum last 4 single-quarter ocf) / total_assets",
+      "expected_sign": -1,
+      "coverage_full": 0.8382,
+      "coverage_early": 0.5898,
+      "coverage_late": 0.9864,
+      "n_full": 68,
+      "mean_ic_full": -0.007261,
+      "t_full": -0.899,
+      "p_full": 0.36888402552216937,
+      "q_full": 0.49184536736289247,
+      "block_p_full": 0.3141570785392696,
+      "positive_rate_full_raw": 0.47058823529411764,
+      "sign_consistent_rate": 0.5294,
+      "mean_ic_early": -0.005986,
+      "mean_ic_late": -0.007831,
+      "early_late_same_sign": true,
+      "sign_confirmed": true,
+      "mean_abs_corr_existing32": 0.1012,
+      "incremental_ic_full": -0.002631,
+      "incremental_t": -0.784,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": -0.000923,
+      "incremental_ext_t": -0.33,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": 0.002631,
+      "oriented_incremental_t": 0.784,
+      "oriented_incremental_ext_ic_full": 0.000923,
+      "oriented_incremental_ext_t": 0.33,
+      "max_factor_mean_abs_corr_691": 0.68172,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.79739,
+      "mean_abs_corr_all691": 0.05054,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": false,
+      "g2a_pass": false,
+      "g2b_pass": false,
+      "g3_partial": true,
+      "g3_full": false,
+      "rating": "D",
+      "evidence_level": "none",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": false,
+        "G2a": false,
+        "G2b": false,
+        "novelty": true,
+        "G3_partial": true,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.68172,
+          "max_abs_corr": 0.79739,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.52574,
+          "max_abs_corr": 0.61121,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.28531,
+          "max_abs_corr": 0.35964,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ep_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.23669,
+          "max_abs_corr": 0.31346,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.21194,
+          "max_abs_corr": 0.28355,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    {
+      "factor": "accruals_annual",
+      "group": "应计增强",
+      "label": "年度总资产应计(平均资产)",
+      "literature": "Sloan (1996) annual accrual anomaly",
+      "formula": "(annual net_profit - annual ocf) / average(total_assets_t, total_assets_{t-4q})",
+      "expected_sign": -1,
+      "coverage_full": 0.7196,
+      "coverage_early": 0.269,
+      "coverage_late": 0.9887,
+      "n_full": 56,
+      "mean_ic_full": -0.001488,
+      "t_full": -0.167,
+      "p_full": 0.867027739514124,
+      "q_full": 0.867027739514124,
+      "block_p_full": 0.8564282141070535,
+      "positive_rate_full_raw": 0.5357142857142857,
+      "sign_consistent_rate": 0.4643,
+      "mean_ic_early": 0.012566,
+      "mean_ic_late": -0.004179,
+      "early_late_same_sign": false,
+      "sign_confirmed": true,
+      "mean_abs_corr_existing32": 0.0801,
+      "incremental_ic_full": -0.001146,
+      "incremental_t": -0.351,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": -0.000174,
+      "incremental_ext_t": -0.067,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": 0.001146,
+      "oriented_incremental_t": 0.351,
+      "oriented_incremental_ext_ic_full": 0.000174,
+      "oriented_incremental_ext_t": 0.067,
+      "max_factor_mean_abs_corr_691": 0.45632,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.61681,
+      "mean_abs_corr_all691": 0.03783,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": false,
+      "g2a_pass": false,
+      "g2b_pass": false,
+      "g3_partial": false,
+      "g3_full": false,
+      "rating": "D",
+      "evidence_level": "none",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": false,
+        "G2a": false,
+        "G2b": false,
+        "novelty": true,
+        "G3_partial": false,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.45632,
+          "max_abs_corr": 0.61681,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.35817,
+          "max_abs_corr": 0.48026,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.20795,
+          "max_abs_corr": 0.26178,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.20721,
+          "max_abs_corr": 0.25999,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.20327,
+          "max_abs_corr": 0.26223,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    {
+      "factor": "accruals_ps",
+      "group": "应计增强",
+      "label": "每股应计/账面价值",
+      "literature": "per-share accrual proxy; avoids cash-flow notice lag",
+      "formula": "(eps - ocf_ps) / bps; same performance report",
+      "expected_sign": -1,
+      "coverage_full": 0.9999,
+      "coverage_early": 0.9997,
+      "coverage_late": 1.0,
+      "n_full": 83,
+      "mean_ic_full": -0.020107,
+      "t_full": -3.048,
+      "p_full": 0.002303079590042853,
+      "q_full": 0.009212318360171412,
+      "block_p_full": 0.0,
+      "positive_rate_full_raw": 0.37349397590361444,
+      "sign_consistent_rate": 0.6265,
+      "mean_ic_early": -0.022113,
+      "mean_ic_late": -0.018571,
+      "early_late_same_sign": true,
+      "sign_confirmed": true,
+      "mean_abs_corr_existing32": 0.0559,
+      "incremental_ic_full": -0.011511,
+      "incremental_t": -2.941,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": -0.010125,
+      "incremental_ext_t": -2.731,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": 0.011511,
+      "oriented_incremental_t": 2.941,
+      "oriented_incremental_ext_ic_full": 0.010125,
+      "oriented_incremental_ext_t": 2.731,
+      "max_factor_mean_abs_corr_691": 0.22371,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.55929,
+      "mean_abs_corr_all691": 0.04757,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": true,
+      "g2a_pass": true,
+      "g2b_pass": true,
+      "g3_partial": true,
+      "g3_full": false,
+      "rating": "A",
+      "evidence_level": "L2_independent_incremental",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": true,
+        "G2a": true,
+        "G2b": true,
+        "novelty": true,
+        "G3_partial": true,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.22371,
+          "max_abs_corr": 0.55929,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.19429,
+          "max_abs_corr": 0.53903,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.13231,
+          "max_abs_corr": 0.22693,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.132,
+          "max_abs_corr": 0.22581,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha30",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.12268,
+          "max_abs_corr": 0.23562,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    {
+      "factor": "accruals_sales",
+      "group": "应计增强",
+      "label": "应计/营业收入",
+      "literature": "revenue-scaled accrual robustness (not Sloan asset-scaled)",
+      "formula": "(net_profit - ocf_cum) / revenue",
+      "expected_sign": -1,
+      "coverage_full": 0.9681,
+      "coverage_early": 0.915,
+      "coverage_late": 0.9999,
+      "n_full": 80,
+      "mean_ic_full": -0.017154,
+      "t_full": -2.287,
+      "p_full": 0.02218817200783312,
+      "q_full": 0.04437634401566624,
+      "block_p_full": 0.011005502751375688,
+      "positive_rate_full_raw": 0.325,
+      "sign_consistent_rate": 0.675,
+      "mean_ic_early": -0.019961,
+      "mean_ic_late": -0.015184,
+      "early_late_same_sign": true,
+      "sign_confirmed": true,
+      "mean_abs_corr_existing32": 0.0808,
+      "incremental_ic_full": -0.009184,
+      "incremental_t": -2.433,
+      "incremental_n": 83,
+      "incremental_ext_ic_full": -0.008499,
+      "incremental_ext_t": -2.392,
+      "incremental_ext_n": 83,
+      "oriented_incremental_ic_full": 0.009184,
+      "oriented_incremental_t": 2.433,
+      "oriented_incremental_ext_ic_full": 0.008499,
+      "oriented_incremental_ext_t": 2.392,
+      "max_factor_mean_abs_corr_691": 0.45764,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.58353,
+      "mean_abs_corr_all691": 0.03699,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "novelty_pass": true,
+      "g1_pass": true,
+      "g2a_pass": true,
+      "g2b_pass": true,
+      "g3_partial": true,
+      "g3_full": false,
+      "rating": "A",
+      "evidence_level": "L2_independent_incremental",
+      "promotion_ready": false,
+      "gates": {
+        "G0_study_level": true,
+        "G1": true,
+        "G2a": true,
+        "G2b": true,
+        "novelty": true,
+        "G3_partial": true,
+        "G3_full": false
+      },
+      "top5_existing_matches": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.45764,
+          "max_abs_corr": 0.58353,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.40647,
+          "max_abs_corr": 0.52061,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.1484,
+          "max_abs_corr": 0.23877,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.1478,
+          "max_abs_corr": 0.23871,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha30",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.13988,
+          "max_abs_corr": 0.25211,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    }
+  ],
+  "novelty": {
+    "accruals_ttm": {
+      "max_factor_mean_abs_corr_691": 0.68172,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.79739,
+      "mean_abs_corr_all691": 0.05054,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 46780,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.68172,
+          "max_abs_corr": 0.79739,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.52574,
+          "max_abs_corr": 0.61121,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.28531,
+          "max_abs_corr": 0.35964,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ep_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.23669,
+          "max_abs_corr": 0.31346,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.21194,
+          "max_abs_corr": 0.28355,
+          "n_months": 68,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    "accruals_annual": {
+      "max_factor_mean_abs_corr_691": 0.45632,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.61681,
+      "mean_abs_corr_all691": 0.03783,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 38512,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.45632,
+          "max_abs_corr": 0.61681,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.35817,
+          "max_abs_corr": 0.48026,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.20795,
+          "max_abs_corr": 0.26178,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.20721,
+          "max_abs_corr": 0.25999,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "roe_ttm",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.20327,
+          "max_abs_corr": 0.26223,
+          "n_months": 56,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    "accruals_ps": {
+      "max_factor_mean_abs_corr_691": 0.22371,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.55929,
+      "mean_abs_corr_all691": 0.04757,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 57053,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.22371,
+          "max_abs_corr": 0.55929,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.19429,
+          "max_abs_corr": 0.53903,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.13231,
+          "max_abs_corr": 0.22693,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.132,
+          "max_abs_corr": 0.22581,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha30",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.12268,
+          "max_abs_corr": 0.23562,
+          "n_months": 83,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    },
+    "accruals_sales": {
+      "max_factor_mean_abs_corr_691": 0.45764,
+      "max_factor_mean_abs_corr_691_name": "ocf_to_eps",
+      "max_single_month_abs_corr_691": 0.58353,
+      "mean_abs_corr_all691": 0.03699,
+      "monthly_pairs_gt_085": 0,
+      "monthly_pairs_gt_095": 0,
+      "n_existing_factors": 691,
+      "n_pair_months": 55002,
+      "novelty_pass": true,
+      "top5": [
+        {
+          "existing_factor": "ocf_to_eps",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.45764,
+          "max_abs_corr": 0.58353,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "ocf_yield",
+          "existing_source": "existing_fullA_v2",
+          "mean_abs_corr": 0.40647,
+          "max_abs_corr": 0.52061,
+          "n_months": 71,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha72",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.1484,
+          "max_abs_corr": 0.23877,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha3",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.1478,
+          "max_abs_corr": 0.23871,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        },
+        {
+          "existing_factor": "Alpha30",
+          "existing_source": "user_alpha_v1",
+          "mean_abs_corr": 0.13988,
+          "max_abs_corr": 0.25211,
+          "n_months": 80,
+          "gt085_months": 0,
+          "gt095_months": 0
+        }
+      ]
+    }
+  },
+  "caveats": [
+    "accrual enhancements are alternative accounting constructions; all sample-in",
+    "TTM/annual use cashflow notice dates, which can be restatement dates; effective dates may be late",
+    "accruals_ps is per-share accrual/book equity, not Sloan total-asset accrual",
+    "accruals_sales uses revenue denominator; not standard Sloan and weak for banks",
+    "same-sample exploratory; no OOS, no P4, no promotion"
+  ],
+  "elapsed_seconds": 71.09
+}

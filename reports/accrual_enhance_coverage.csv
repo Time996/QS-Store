@@ -1,0 +1,5 @@
+﻿factor,coverage_full,coverage_early,coverage_late,n_full,mean_ic_full,t_full,q_full,rating
+accruals_ttm,0.8382,0.5898,0.9864,68,-0.007261,-0.899,0.49184536736289247,D
+accruals_annual,0.7196,0.269,0.9887,56,-0.001488,-0.167,0.867027739514124,D
+accruals_ps,0.9999,0.9997,1.0,83,-0.020107,-3.048,0.009212318360171412,A
+accruals_sales,0.9681,0.915,0.9999,80,-0.017154,-2.287,0.04437634401566624,A
