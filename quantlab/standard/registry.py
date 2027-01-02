@@ -497,6 +497,10 @@ def main() -> int:
                 "quality_v2_ratings": _es_sum.get("quality_v2_ratings"),
                 "quality_v2_F_quality_rating": _es_sum.get("quality_v2_F_quality_rating"),
                 "quality_v2_primary_pass": _es_sum.get("quality_v2_primary_pass"),
+                "accrual_enhance_ratings": _es_sum.get("accrual_enhance_ratings"),
+                "accrual_enhance_A_factors": _es_sum.get("accrual_enhance_A_factors"),
+                "accrual_enhance_primary_pass": _es_sum.get("accrual_enhance_primary_pass"),
+                "accrual_enhance_primary_diff_pp": _es_sum.get("accrual_enhance_primary_diff_pp"),
                 "conclusion": "No A-grade strategy (A=0); B=2 (H10/H20 balanced), B0=4 (v6), C=44; factor A=27 independent research candidates (not promotion-ready); whitelist empty, all allowed=false.",
             }
         except (KeyError, TypeError, ValueError):
@@ -507,12 +511,16 @@ def main() -> int:
     quality_study = {}
     quality_cycle2 = {}
     quality_portfolio = {}
+    accrual_study = {}
+    accrual_portfolio = {}
     _frontier_path = ROOT / "reports" / "frontier_factor_study.json"
     _frontier_portfolio_path = ROOT / "reports" / "frontier_portfolio_study.json"
     _pit_fill_path = ROOT / "reports" / "pit_fill_study.json"
     _quality_path = ROOT / "reports" / "quality_v2_study.json"
     _quality_cycle2_path = ROOT / "reports" / "quality_cycle2_portfolio_study.json"
     _quality_portfolio_path = ROOT / "reports" / "quality_v2_portfolio_study.json"
+    _accrual_path = ROOT / "reports" / "accrual_enhance_study.json"
+    _accrual_portfolio_path = ROOT / "reports" / "accrual_enhance_portfolio_study.json"
     if _frontier_path.exists():
         frontier_study = json.loads(_frontier_path.read_text(encoding="utf-8"))
     if _frontier_portfolio_path.exists():
@@ -525,6 +533,10 @@ def main() -> int:
         quality_cycle2 = json.loads(_quality_cycle2_path.read_text(encoding="utf-8"))
     if _quality_portfolio_path.exists():
         quality_portfolio = json.loads(_quality_portfolio_path.read_text(encoding="utf-8"))
+    if _accrual_path.exists():
+        accrual_study = json.loads(_accrual_path.read_text(encoding="utf-8"))
+    if _accrual_portfolio_path.exists():
+        accrual_portfolio = json.loads(_accrual_portfolio_path.read_text(encoding="utf-8"))
     frontier_factors = {}
     if frontier_study:
         frontier_entries = []
@@ -611,6 +623,39 @@ def main() -> int:
             "factors": q_entries,
             "note": "6 top-journal quality/profitability/investment factors + F_quality; all D; quality tilts failed to enhance v6; same-sample exploratory; no promotion; not counted in 923/691; all allowed=false.",
         }
+    accrual_layer = {}
+    if accrual_study:
+        a_entries = []
+        for r in accrual_study.get("factor_scorecard", []):
+            a_entries.append({
+                "id": r.get("factor"), "source": "accrual_enhance_v1",
+                "family": r.get("group"), "label": r.get("label"),
+                "status": "accrual_enhance_research_candidate", "rating": r.get("rating"),
+                "expected_sign": r.get("expected_sign"), "formula": r.get("formula"),
+                "literature": r.get("literature"), "audit": "accrual_enhance_study_v1",
+                "coverage_full": r.get("coverage_full"), "coverage_early": r.get("coverage_early"),
+                "coverage_late": r.get("coverage_late"), "mean_ic_full": r.get("mean_ic_full"),
+                "t_full": r.get("t_full"), "q_full": r.get("q_full"),
+                "block_p_full": r.get("block_p_full"),
+                "incremental_ic_full": r.get("incremental_ic_full"),
+                "incremental_t": r.get("incremental_t"),
+                "incremental_ext_ic_full": r.get("incremental_ext_ic_full"),
+                "incremental_ext_t": r.get("incremental_ext_t"),
+                "max_factor_mean_abs_corr_691": r.get("max_factor_mean_abs_corr_691"),
+                "max_factor_mean_abs_corr_691_name": r.get("max_factor_mean_abs_corr_691_name"),
+                "novelty_pass": r.get("novelty_pass"), "gates": r.get("gates"),
+                "allowed_in_new_research": False, "promotion_ready": False,
+            })
+        accrual_layer = {
+            "schema": "accrual_enhance_registry_v1", "catalog_version": "accrual_enhance_v1",
+            "separate_from_691_and_923": True, "factor_count": len(a_entries),
+            "summary": accrual_study.get("summary"),
+            "data_quality": accrual_study.get("data_quality"),
+            "portfolio": {"summary": accrual_portfolio.get("summary"),
+                          "comparisons": accrual_portfolio.get("comparisons")},
+            "factors": a_entries,
+            "note": "4 accrual constructions (TTM, annual, per-share/book, sales-scaled); A=2 (accruals_ps, accruals_sales), D=2 (TTM, annual); all four 10% v6 tilts fail (TTM -2.15pp, Annual -5.01pp, PS -6.77pp, Sales -8.39pp); same-sample exploratory; no promotion; not counted in 923/691; all allowed=false.",
+        }
     registry = {
         "schema": "factor_registry_v1", "catalog_version": "v3-all-factor-import", "source_inventory": origin, "archive_asof": "2027-01-01", "policy": {
             "allowed_in_new_research": "false until factor is audited (causal/truncation) and approved; Alpha183 banned",
@@ -632,6 +677,7 @@ def main() -> int:
         "frontier_factors": frontier_factors,
         "pit_fill": pit_fill_layer,
         "quality_v2": quality_layer,
+        "accrual_enhance": accrual_layer,
         "frontier_portfolio": {
             "schema": "frontier_portfolio_registry_v1",
             "report": "docs/前沿因子库升级_v1.md",

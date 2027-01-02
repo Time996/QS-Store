@@ -51,6 +51,8 @@ PIT_FILL_STUDY = REPORTS / "pit_fill_study.json"
 QUALITY_V2_STUDY = REPORTS / "quality_v2_study.json"
 QUALITY_V2_PORTFOLIO = REPORTS / "quality_v2_portfolio_study.json"
 QUALITY_CYCLE2_PORTFOLIO = REPORTS / "quality_cycle2_portfolio_study.json"
+ACCRUAL_ENHANCE_STUDY = REPORTS / "accrual_enhance_study.json"
+ACCRUAL_ENHANCE_PORTFOLIO = REPORTS / "accrual_enhance_portfolio_study.json"
 
 
 # ---------------------------------------------------------------------------
@@ -226,6 +228,7 @@ def build_rubric() -> dict:
             "frontier": "6 new / 122 conservative (v6 70 + ML 24 + signal 8+8 + hybrid 6 + frontier tilt/pure 6); factor family: 17 separate frontier tests, BH within the 17 only.",
             "data_completion": "5 new fundamental/PIT factor tests / 0 new strategies; BH within the 5 only; independent data-completion layer.",
             "quality_v2": "6 new quality/profitability/investment factor tests + 4 v6 tilt accounts (Cycle 1) + 4 Cycle-2 exploratory accounts; conservative DSR 130; same-sample exploratory.",
+            "accrual_enhance": "4 new accrual-construction factor tests + 4 v6 tilt accounts; conservative DSR 134; same-sample exploratory; factor BH within the 4 only.",
         },
         "frontier_layer": {
             "scope": "separate 17-factor research layer; does NOT change the frozen 691-factor scorecard, 50-strategy scorecard, v6, whitelist or promotion counts",
@@ -261,6 +264,13 @@ def build_rubric() -> dict:
             "portfolio": "Q10_high (F_quality 10%) 22.43% vs v6 25.14% (-2.71pp); Q10_balanced 17.79% vs 19.04%; all four Cycle-1 tilts fail; Cycle-2 A10_high 24.35% (-0.79pp), C10_high 22.91% (-2.23pp); C10_balanced +0.34pp is noise (t=0.21)",
             "verdict": "top-journal quality factors did NOT systematically enhance v6; current strongest cluster remains value+low_risk; no promotion; Cycle 2 is same-sample exploratory, not confirmatory.",
         },
+        "accrual_enhancement_layer": {
+            "scope": "four accrual constructions around the only A-grade new factor accruals, intended to improve signal quality and v6 conversion; separate; no change to 691/50 counts, v6 or whitelist",
+            "factors": "accruals_ttm (4-quarter sum of single-quarter net_profit minus ocf / total assets), accruals_annual (annual net_profit minus ocf / average total assets), accruals_ps ((eps - ocf_ps)/bps), accruals_sales ((net_profit - ocf_cum)/revenue); all expected sign negative",
+            "ratings": {"A": 2, "B": 0, "C": 0, "D": 2, "S": 0, "A_factors": ["accruals_ps", "accruals_sales"]},
+            "portfolio": "all four 10% v6 monthly-high tilts fail: TTM10 22.99% (-2.15pp; Sharpe 1.30 vs 1.37; MDD -6.40% vs -8.48%), Annual10 20.13% (-5.01pp), PS10 18.37% (-6.77pp), Sales10 16.75% (-8.39pp); DSR (4/134) all 0; w=0 reconciliation exact",
+            "verdict": "accrual construction enhancements did NOT enhance v6; primary (TTM) and secondary (annual) pre-registered comparisons fail; A-grade PS/Sales are sensitivity accounts and also fail; original YTD accruals A10_high 24.35% (-0.79pp) remains the least-bad accrual tilt and also fails; v6 remains strongest; no promotion.",
+        },
         "known_limitations": [
             "G1 is a weak discriminator here: overlapping 20-day labels over 83 months make 577/691 factors pass; independence G2 is the binding factor gate (37 pass, 27 also pass G1).",
             "Factor ratings do not include pairwise max-correlation dedup; exact duplicates remain in A.",
@@ -270,6 +280,7 @@ def build_rubric() -> dict:
             "Frontier layer is separate: daily BNS is a coarse proxy; residual momentum is unavailable before 2020-07; top30 controls come from the same 2020-2026 sample; 17-family BH does not correct the full factor-mining history; F_all is not independent of existing 32+size and pure F_all fails; F10_high has no minute replay.",
             "Data-completion layer: Eastmoney notice dates may be restatements (not strict first-release PIT); accruals is YTD total-asset accrual, not annualized; payout is annual-report-only; dividend_yield is realized ex-date trailing 12m; SUE, true float_mktcap, historical PIT industry and delisted universe remain missing; 5-family BH only.",
             "Quality enhancement layer: all 6 top-journal factors fail G1 (D); F_quality D (IC +0.0081, t 0.77); quality tilts hurt v6 (Q10_high -2.71pp); Cycle 2 same-sample exploratory accruals/core-quality tilts fail primary (A10_high -0.79pp; C10_high -2.23pp); only balanced core +0.34pp is noise. No promotion.",
+            "Accrual-enhancement layer is separate and negative in portfolio: 4 accrual constructions, A=2 (accruals_ps, accruals_sales), D=2 (accruals_ttm, accruals_annual); TTM/annual suffer from cashflow notice-date lag and low early coverage (58.98%/26.90%); all four 10% v6 tilts fail (TTM10 -2.15pp, Annual10 -5.01pp, PS10 -6.77pp, Sales10 -8.39pp); DSR 4/134 all 0; original YTD accruals A10_high -0.79pp also fails. A-grade factor status is not portfolio increment; no promotion.",
         ],
     }
 
@@ -893,6 +904,8 @@ def main() -> int:
     quality_study = _read_json(QUALITY_V2_STUDY)
     quality_portfolio = _read_json(QUALITY_V2_PORTFOLIO)
     quality_cycle2 = _read_json(QUALITY_CYCLE2_PORTFOLIO)
+    accrual_study = _read_json(ACCRUAL_ENHANCE_STUDY)
+    accrual_portfolio = _read_json(ACCRUAL_ENHANCE_PORTFOLIO)
     active = whitelist.get("active", []) if whitelist else []
     allowed = sum(1 for e in registry.get("factors", []) if e.get("allowed_in_new_research")) if registry else None
 
@@ -901,7 +914,7 @@ def main() -> int:
         "version": VERSION,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "protocol": PROTOCOL,
-        "scope": "Standard-setting + retrospective scoring; does not change historical conclusions. A separate 17-factor frontier layer, 6-account frontier portfolio and 5-factor data-completion layer are included; frozen 691-factor and 50-strategy counts are unchanged.",
+        "scope": "Standard-setting + retrospective scoring; does not change historical conclusions. Separate layers included: 17-factor frontier, 6-account frontier portfolio, 5-factor data completion, 6-factor quality enhancement and 4-construction accrual enhancement; frozen 691-factor and 50-strategy counts are unchanged.",
         "rubric": rubric,
         "factor_scorecard": factor_sc,
         "strategy_scorecard": strategy_sc,
@@ -958,6 +971,20 @@ def main() -> int:
             "cycle2": quality_cycle2.get("summary"),
             "caveats": quality_study.get("caveats"),
         },
+        "accrual_enhance": {
+            "report": "docs/accrual信号增强_v1.md",
+            "protocol": accrual_study.get("protocol"),
+            "scope": accrual_study.get("scope"),
+            "summary": accrual_study.get("summary"),
+            "data_quality": accrual_study.get("data_quality"),
+            "factor_scorecard": accrual_study.get("factor_scorecard"),
+            "novelty": accrual_study.get("novelty"),
+            "portfolio": {"summary": accrual_portfolio.get("summary"),
+                          "design": accrual_portfolio.get("design"),
+                          "comparisons": accrual_portfolio.get("comparisons"),
+                          "v6_reconstruction_check_w0": accrual_portfolio.get("v6_reconstruction_check_w0")},
+            "caveats": accrual_study.get("caveats"),
+        },
         "summary": {
             "factor_ratings": factor_sc["summary"]["ratings"],
             "factor_a_candidates": factor_sc["summary"]["a_candidates"],
@@ -986,6 +1013,14 @@ def main() -> int:
             "quality_v2_Q10_high_diff_pp": quality_portfolio.get("summary", {}).get("primary_annual_diff_pp"),
             "quality_v2_A10_high_diff_pp": quality_cycle2.get("summary", {}).get("primary_annual_diff_pp"),
             "quality_v2_primary_pass": quality_cycle2.get("summary", {}).get("primary_pass"),
+            "accrual_enhance_ratings": accrual_study.get("summary", {}).get("rating_counts"),
+            "accrual_enhance_A_factors": accrual_study.get("summary", {}).get("A_factors"),
+            "accrual_enhance_D_factors": accrual_study.get("summary", {}).get("D_factors"),
+            "accrual_enhance_primary": accrual_portfolio.get("summary", {}).get("primary"),
+            "accrual_enhance_primary_diff_pp": accrual_portfolio.get("summary", {}).get("primary_annual_diff_pp"),
+            "accrual_enhance_primary_pass": accrual_portfolio.get("summary", {}).get("primary_pass"),
+            "accrual_enhance_secondary_diff_pp": accrual_portfolio.get("summary", {}).get("secondary_annual_diff_pp"),
+            "accrual_enhance_secondary_pass": accrual_portfolio.get("summary", {}).get("secondary_pass"),
             "oos_2027": "none (reserved)",
         },
         "caveats": [
@@ -999,6 +1034,7 @@ def main() -> int:
             "F10_high met only the pre-registered daily-close primary CAGR+Sharpe rule (27.79% vs v6 monthly high 25.14%, +2.65pp; Sharpe 1.53 vs 1.37); monthly difference t=1.63, pure F_all loses heavily, F_all is not independent of existing32+size, DSR=0, 2027 OOS is absent and F10_high has no minute replay. Do not compare 27.79% daily-close with v6 monthly 28.95% minute replay.",
             "Data-completion layer is separate: 5 fundamental/PIT factors, A=1 (accruals), B=0, C=2, D=2; accruals is an independent research candidate only, not a strategy and not promotion-ready. Balance/cashflow/dividend data completed full-A; SUE, true float_mktcap, historical PIT industry and delisted universe remain missing; frozen 691/50 counts and whitelist are unchanged. Novelty correlations require >=50% factor coverage and >=200 stocks per month (consistent with IC); a first-pass low-coverage spurious corr was corrected before the final rating.",
             "Quality enhancement layer is separate and negative: 6 top-journal quality/profitability/investment factors all D; F_quality D; Cycle-1 quality tilts hurt v6 (Q10_high -2.71pp); Cycle-2 accruals/core-quality tilts fail primary (A10_high -0.79pp, C10_high -2.23pp); only C10_balanced +0.34pp is noise. No promotion; the strongest v6 value+low_risk cluster was not enhanced.",
+            "Accrual-enhancement layer is separate: 4 accrual constructions, A=2 (accruals_ps, accruals_sales), D=2 (accruals_ttm, accruals_annual); TTM/annual fail due to cashflow notice-date lag and low early coverage (58.98%/26.90%); all four 10% v6 tilts fail (TTM10 22.99% vs 25.14%, -2.15pp; Annual10 -5.01pp; PS10 -6.77pp; Sales10 -8.39pp); DSR 4/134 all 0; original YTD accruals A10_high -0.79pp also fails. A-grade factor status is not portfolio increment; no promotion; v6 remains strongest.",
         ],
         "elapsed_seconds": round(time.time() - t0, 1),
     }
